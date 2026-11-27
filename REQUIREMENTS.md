@@ -24,12 +24,12 @@ Todos os requisitos desta seção pertencem ao escopo essencial previsto. Os cri
 | RF-04 | Registro de receitas e despesas | Uma movimentação válida contém valor, data, tipo e vínculo à conta ou cartão, conforme as regras aprovadas; aparece nos registros e atualiza os indicadores pertinentes. |
 | RF-05 | Categorização de transações | Cada transação usa uma categoria predefinida existente, compatível com receita ou despesa. Somente categorias de despesa podem ser usadas em orçamentos. |
 | RF-06 | Orçamentos mensais por categoria de despesa | O usuário define um limite mensal e visualiza o consumo derivado das despesas elegíveis da categoria no mês correspondente. |
-| RF-07 | Metas de economia | O usuário define uma meta e visualiza o progresso derivado de contribuições vinculadas ao saldo de contas, conforme a regra detalhada a aprovar. |
+| RF-07 | Metas de economia | O usuário define uma meta e visualiza o progresso derivado das contribuições e retiradas vinculadas às reservas das contas, conforme E04-D07. |
 | RF-08 | Dashboard financeiro | Exibe saldo consolidado, receitas, despesas e progresso de orçamentos e metas, coerentes com os registros do aplicativo. |
 | RF-09 | Relatórios visuais | Exibe distribuição de despesas por categoria e evolução financeira, com valores coerentes com os registros e períodos aprovados. |
 | RF-10 | Validação de formulários | Campos obrigatórios ausentes ou inválidos impedem o registro e recebem mensagens compreensíveis; entradas válidas são aceitas. |
 
-Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtros básicos estão aprovados. Alterações e exclusões válidas atualizam indicadores afetados e preservam referências. Filtros e tratamento de registros referenciados dependem de aprovação. Exclusão automática em cascata e categorias personalizáveis estão excluídas.
+Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtros básicos estão aprovados. Alterações e exclusões válidas atualizam indicadores afetados e preservam referências. Aplicam-se E04-D04 para filtros de transação e E04-D08 para integridade e exclusão. Exclusão automática em cascata e categorias personalizáveis estão excluídas.
 
 ## 4. Regras de negócio (RN)
 
@@ -37,16 +37,16 @@ Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtro
 | --- | --- | --- |
 | RN-01 | Contas e cartões são registros informados manualmente; não representam conexão ou saldo consultado em instituições financeiras. | RF-02, RF-03 |
 | RN-02 | Uma movimentação deve possuir valor monetário válido e positivo, data válida, tipo (receita ou despesa), categoria e vínculo financeiro conforme o modelo aprovado. | RF-04, RF-05, RF-10 |
-| RN-03 | Uma compra registrada no cartão reduz imediatamente o saldo da conta à qual o cartão está vinculado. A compra é uma única despesa nas agregações. Saldo inicial e demais regras de cartão seguem pendentes. | RF-04, RF-08, RF-09 |
+| RN-03 | Uma compra registrada no cartão reduz imediatamente o saldo da conta à qual o cartão está vinculado. A compra é uma única despesa nas agregações. Aplicam-se E04-D02 e E04-D03 para data-base, saldo inicial e alteração de vínculo. | RF-04, RF-08, RF-09 |
 | RN-04 | Consumo do orçamento é a soma das despesas elegíveis da categoria no mês correspondente, na mesma unidade monetária do limite. | RF-06, RF-08 |
-| RN-05 | O progresso da meta relaciona o acumulado ao valor-alvo. Contribuições são vinculadas ao saldo de contas. As regras de movimentação, reserva, retirada e patrimônio aguardam aprovação. | RF-07, RF-08 |
+| RN-05 | O progresso da meta relaciona o acumulado ao valor-alvo. Contribuições e retiradas alteram a reserva da conta sem alterar receitas, despesas ou patrimônio, conforme E04-D07. | RF-07, RF-08 |
 | RN-06 | Dashboard e relatórios devem derivar dos mesmos registros e critérios de agregação; não usar indicadores fixos desconectados dos dados. | RF-08, RF-09 |
 | RN-07 | Cálculos devem tratar arredondamento monetário, ausência de registros e divisão por zero. Não exibir NaN ou Infinity. | RF-06 a RF-09 |
 | RN-08 | Dados fictícios usados em demonstrações devem ser identificados como exemplos. Nenhuma operação movimenta dinheiro real. | Todos |
 
 Cartões cadastrados devem referenciar uma conta existente. Uma compra é vinculada ao cartão, e as regras de domínio identificam a conta afetada por esse vínculo.
 
-RN-02 e RN-07 explicitam validações técnicas mínimas propostas para evitar inconsistências. A definição detalhada de campos, períodos, saldos e cartões será feita em `DATA_MODELS.md` após aprovação das decisões pendentes. Não criar regras financeiras por suposição.
+As decisões aprovadas E04-D01 a E04-D14 detalham os contratos e as regras em `DATA_MODELS.md`. O registro de aprovação está em `PROGRESS.md`. Os critérios CT referem-se às etapas correspondentes de validação funcional ou integrada.
 
 ## 5. Requisitos não funcionais (RNF)
 
@@ -80,13 +80,13 @@ Persistir os registros localmente via AsyncStorage entre sessões. Tratar falhas
 | ID | Situação e detalhamento | Impacto |
 | --- | --- | --- |
 | DP-01 | Assistente e funcionalidades conversacionais excluídos. | Escopo |
-| DP-02 | Catálogo inicial por tipo e campos obrigatórios a aprovar. | Modelagem e formulários |
-| DP-03 | Vínculo de cartão com conta e débito imediato aprovados. Saldo inicial e regras complementares de cartão pendentes. | Saldo e cartões |
-| DP-04 | Orçamento mensal aprovado. Definir unicidade, limites do mês, arredondamento, excedentes e períodos/métricas dos relatórios. | Agregações e indicadores |
-| DP-05 | Vínculo ao saldo de contas aprovado. Detalhar movimentação, reserva, retirada e impacto patrimonial. | Progresso e saldo |
-| DP-06 | Operações básicas aprovadas nos módulos pertinentes. Definir filtros e exclusão de registros referenciados. | Operações e integridade |
-| DP-07 | AsyncStorage aprovado. Definir formato e tratamento de falhas e dados inválidos. | Persistência local |
-| DP-08 | Stack aprovada. Verificar ambiente, versões e dependências de cada etapa; definir geração de IDs. | Ambiente e dependências |
+| DP-02 | Campos e catálogo inicial aprovados em E04-D01, D03, D04, D05, D06 e D07. | Modelagem e formulários |
+| DP-03 | Data-base e saldo inicial, vínculo de cartão e origem da transação aprovados em E04-D02, D03 e D04. | Saldo e cartões |
+| DP-04 | Unicidade mensal, consumo e excedente aprovados em E04-D06. Precisão em D09. Períodos e métricas dos relatórios seguem pendentes. | Agregações e indicadores |
+| DP-05 | Reserva por conta, retirada e preservação do patrimônio aprovadas em E04-D07. | Progresso e saldo |
+| DP-06 | Filtros de transação e política de integridade e exclusão aprovados em E04-D04 e D08. A interface os aplica nos módulos pertinentes. | Operações e integridade |
+| DP-07 | AsyncStorage, contrato do snapshot e recuperação aprovados em E04-D12 e D13. | Persistência local |
+| DP-08 | Stack aprovada. Datas e sequência de IDs em E04-D10, representação do estado em D11 e testes incrementais em D14. Verificar compatibilidade por etapa. | Ambiente e dependências |
 | DP-09 | Design system, tema claro, pt-BR, BRL e mapa de navegação da E03.1 aprovados. Validar acessibilidade nas plataformas escolhidas, detalhes de datas e especificação dos gráficos. | Interface e validação |
 | DP-10 | Cinco pilares de POO e critérios de Avaliação de Software pendentes; não bloqueiam E02. | Modelagem e avaliação acadêmica |
 

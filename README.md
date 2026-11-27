@@ -93,9 +93,9 @@ Os arquivos de contexto serão elaborados progressivamente. Consulte `AGENTS.md`
 
 ## Estado atual e execução
 
-O projeto encontra-se na consolidação das decisões técnicas (E01). O `AGENTS.md` foi preparado e o Codex foi ativado no VS Code. A estrutura de código e o ambiente de execução do React Native ainda não foram confirmados.
+O projeto tem a navegação e a base visual da E03 validadas no iPhone. A E04.1 aprovou as regras de domínio, e a E04.2 implementou os contratos e as validações locais em revisão. Consulte `PROGRESS.md` para as evidências e pendências.
 
-As instruções de instalação, execução e testes serão acrescentadas após a configuração e validação do ambiente. Não há comandos de execução confirmados nesta etapa.
+Na raiz, use `npm.cmd ci` no Windows para restaurar as dependências do lockfile e `npm.cmd run start` para iniciar o Expo. Execute os testes unitários do domínio com `npm.cmd test` e verifique a tipagem com `npx.cmd tsc --noEmit`.
 
 ## Equipe
 

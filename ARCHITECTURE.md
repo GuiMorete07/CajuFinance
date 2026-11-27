@@ -97,7 +97,7 @@ A pilha raiz em `src/app/_layout.tsx` abriga o grupo `(tabs)` com `Tabs` do Expo
 
 Voltar ou cancelar retorna à origem. Um acesso direto sem histórico retorna à listagem ou aba do módulo. Uma rota desconhecida oferece retorno ao Início. A edição de registro inexistente informa o problema e oferece retorno ao módulo. Cadastro e edição compartilham o formulário de cada módulo.
 
-A E03.4 implementará as quatro abas e as listagens complementares iniciais. Os formulários funcionais e as rotas dinâmicas entram nas etapas dos módulos. Filtros ficam nas listagens e a exclusão parte de uma ação contextual com confirmação, conforme DP-06. Os filtros e as regras de exclusão de registros referenciados ainda precisam ser detalhados. As exclusões de escopo do REQUIREMENTS.md continuam aplicáveis.
+A E03 entregou as quatro abas e as listagens complementares iniciais. Os formulários funcionais e as rotas dinâmicas entram nas etapas dos módulos. Filtros ficam nas listagens e a exclusão parte de uma ação contextual com confirmação, conforme DP-06 e E04-D04/D08. As exclusões de escopo do REQUIREMENTS.md continuam aplicáveis.
 
 ## 7. Modelagem e Programação Orientada a Objetos
 
@@ -107,7 +107,13 @@ Usar classes de domínio quando houver comportamento e invariantes que justifiqu
 
 ## 8. Regras financeiras e tratamento de erros
 
-Centralizar cálculos e validações compartilhadas em `domain/rules`. Construtores ou fábricas podem aplicar as mesmas regras para proteger invariantes. O saldo da conta vinculada é reduzido imediatamente por cada compra em cartão, contabilizada uma única vez. Orçamentos são mensais e contribuições para metas se vinculam ao saldo das contas. As demais fórmulas dependem dos detalhamentos DP-03 a DP-05. Centavos inteiros continuam como proposta. BRL e pt-BR estão aprovados.
+Centralizar operações entre registros em `domain/rules`, usando os contratos de `domain/models` e os códigos de `domain/errors`. As fórmulas de saldo, orçamento e reservas e a representação em centavos foram aprovadas em E04-D02 a D09 e estão em `DATA_MODELS.md`.
+
+Na E04.2, fábricas validam os campos de cada entidade, e `Transaction` encapsula um contrato imutável, com reconstrução validada e saída serializável. Os formatos de referência são verificados na criação. A existência dos registros relacionados, os limites de datas contra a conta efetiva, as reservas, as exclusões e os resultados agregados pertencem à E04.3. O domínio permanece independente de React, React Native, navegação e persistência.
+
+E04-D16 define que a E04.3 deve validar os centavos de entrada, convertê-los para `BigInt` e manter a precisão inteira durante toda a agregação. Antes de expor o resultado, a regra deve conferir a faixa de inteiros seguros, converter para `number` quando possível ou emitir erro estruturado. Assim, `MAX_SAFE_INTEGER + 2 − 2` é representável independentemente da ordem dos registros. Os helpers de adição e subtração da E04.2 continuam verificando cada resultado individual. Contratos serializáveis, estado global, atributos persistidos, snapshots do AsyncStorage e JSON continuam usando somente `number` para dinheiro.
+
+E04-D17 aceita registros simples do ambiente atual e objetos com protótipo nulo, que também podem representar mapas de dados próprios. As fábricas validam uma cópia sem protótipo, obtida por descritores, e rejeitam arrays, nulos, instâncias com outros protótipos e acessores, inclusive em origens aninhadas. As fábricas continuam retornando apenas os campos validados e congelados. A inspeção de descritores não constitui isolamento de objetos JavaScript ativos, como proxies.
 
 Não solicitar credenciais, CVV ou número completo de cartão. Não transmitir registros financeiros a serviços externos. Mensagens de erro devem ser compreensíveis e não expor dados sensíveis.
 
@@ -119,8 +125,8 @@ Manter funções de domínio testáveis independentemente da interface. Validar 
 
 ## 10. Decisões que condicionam a implementação
 
-Consultar REQUIREMENTS.md e PROGRESS.md para as decisões consolidadas e os detalhamentos por etapa. A stack foi aprovada em E01. O formato persistido, os contratos do domínio, as regras financeiras complementares e a configuração real do projeto ainda precisam ser especificados ou verificados nas tarefas correspondentes.
+Consultar REQUIREMENTS.md e PROGRESS.md para as decisões consolidadas. Os contratos, as regras financeiras e a estratégia de estado e persistência foram aprovados em E04-D01 a E04-D13. Em E04.4, o estado usará objetos simples e imutáveis. Em E04.5, o adaptador AsyncStorage lerá um snapshot versionado, validará o conjunto antes de habilitar escrita e serializará gravações. Totais e catálogo não entram no snapshot. O reducer permanece puro e a recuperação segue E04-D13.
 
 ## 11. Próximos passos
 
-Aguardar autorização de E02 para inspecionar o ambiente e configurar a base. Validar a estrutura proposta no projeto real e seguir o ROADMAP.md nas tarefas autorizadas.
+Revisar a implementação local da E04.2 e aguardar autorização para os serviços da E04.3. Executar testes incrementalmente conforme E04-D14.

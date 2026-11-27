@@ -2,118 +2,67 @@
 
 ## 1. Finalidade e status
 
-Proposta de modelagem do domínio financeiro em TypeScript, alinhada a AGENTS.md, README.md, REQUIREMENTS.md, ARCHITECTURE.md e DESIGN_SYSTEM.md e às seções de POO e funcionalidades do Projeto Integrador. Os documentos acadêmicos identificam seis entidades, mas não especificam todos os seus atributos e regras. Os campos e contratos abaixo são propostas para aprovação, não código implementado nem decisões financeiras definitivas.
+As decisões E04-D01 a E04-D14 foram aprovadas na E04.1. A E04.2 implementa entidades e validações locais em `src/domain/`. A E04.3 aplicará as regras que dependem do conjunto de registros. O modelo descreve contratos TypeScript para um aplicativo front-end com persistência local via AsyncStorage.
 
-Não criar banco de dados, tabelas físicas, back-end, APIs, autenticação ou integração bancária. AsyncStorage foi aprovado para persistência local, isolada do domínio. Não iniciar programação pela leitura deste documento.
+## 2. Contratos e invariantes locais
 
-## 2. Convenções técnicas propostas
+Os registros editáveis têm `createdAt` e `updatedAt` UTC obrigatórios e em ordem cronológica. Todos os campos da tabela são obrigatórios, exceto os marcados com `?`. A validação aceita entradas desconhecidas, seleciona os campos do contrato e reconstrói os valores validando-os novamente. Os retornos são somente leitura e congelados.
 
-- Identificadores de código em inglês, consistentes com os nomes dos componentes; interface em português brasileiro.
-- `EntityId`: string única e estável no conjunto de registros, gerada localmente. Estratégia de geração a definir sem dependências não aprovadas.
-- `Money`: number representando centavos inteiros seguros (`Number.isSafeInteger`). Valores de movimentação e limites devem ser positivos; saldos podem ser negativos. Converter entradas decimais sem acumular erros de ponto flutuante. Exemplo: R$ 125,90 corresponde a 12590 centavos.
-- `LocalDate`: string de data civil válida no formato YYYY-MM-DD, sem conversão implícita para UTC. Validar calendário, não apenas formato.
-- `TransactionType`: união literal `'income' | 'expense'`.
-- `FinancialSource`: união discriminada `{ kind: 'account'; id: EntityId } | { kind: 'card'; id: EntityId }`. Exatamente um vínculo por transação; combinações permitidas dependem de DP-03.
-- Usar BRL e pt-BR na apresentação. A formatação detalhada de datas continua pendente.
-- Usar tipagem explícita, sem `any` injustificado; não usar strings formatadas como valores de cálculo.
-
-## 3. Entidades e atributos candidatos (DP-02)
-
-Todos os campos listados são candidatos mínimos; obrigatoriedade definitiva depende da equipe. Campos condicionais não devem ser implementados antes da decisão indicada.
-
-| Entidade | Atributos propostos | Responsabilidade |
+| Entidade | Campos próprios | Garantia local da E04.2 |
 | --- | --- | --- |
-| Account (Conta) | id: EntityId; name: string; openingBalance: Money (DP-03) | Identificar uma conta manual e representar seu saldo inicial se aprovado. |
-| Card (Cartão) | id: EntityId; name: string; accountId: EntityId (vínculo aprovado) | Identificar um cartão manual vinculado a uma conta existente. Outros campos e regras dependem de DP-02/03. |
-| Transaction (Transação) | id: EntityId; type: TransactionType; amount: Money; date: LocalDate; categoryId: EntityId; source: FinancialSource | Representar uma receita ou despesa válida e seu vínculo financeiro. |
-| Category (Categoria) | id: EntityId; name: string; tipo compatível com TransactionType (representação proposta) | Classificar receitas e despesas com categorias predefinidas distintas. O catálogo inicial aguarda aprovação. |
-| Budget (Orçamento) | id: EntityId; categoryId: EntityId; limit: Money; mês de referência (representação pendente) | Representar limite mensal associado a uma categoria de despesa. |
-| Goal (Meta) | id: EntityId; name: string; targetAmount: Money | Representar um objetivo de economia. Origem do valor acumulado depende de DP-05. |
+| Account | `id: EntityId<'account'>`, `name: string`, `openingBalance: Money`, `openingDate: LocalDate`, `type?: AccountType` | Nome aparado e preenchido, saldo inicial inteiro seguro, data civil válida e tipo predefinido, se informado. |
+| Card | `id: EntityId<'card'>`, `name: string`, `accountId: EntityId<'account'>` | Nome aparado e preenchido, identificação e formato da referência de conta. |
+| Transaction | `id: EntityId<'transaction'>`, `type: TransactionType`, `amount: Money`, `date: LocalDate`, `categoryId: CategoryId`, `source: FinancialSource`, `description?: string` | Valor positivo e data válidos, categoria existente e compatível, origem discriminada. Receita exige conta. Descrição aparada, quando preenchida. |
+| Category | `id: CategoryId`, `name: string`, `type: 'income' ou 'expense'` | Catálogo fixo e imutável, sem metadados de edição. |
+| Budget | `id: EntityId<'budget'>`, `categoryId: CategoryId`, `period: YearMonth`, `limit: Money` | Período civil válido, categoria de despesa e limite positivo. |
+| Goal | `id: EntityId<'goal'>`, `name: string`, `targetAmount: Money`, `dueDate?: LocalDate` | Nome aparado e preenchido, alvo positivo e prazo válido, se informado. |
+| GoalMovement | `id: EntityId<'goal-movement'>`, `goalId: EntityId<'goal'>`, `accountId: EntityId<'account'>`, `kind: 'contribution' ou 'withdrawal'`, `amount: Money`, `date: LocalDate` | Formato das duas referências, tipo conhecido, valor positivo e data válida. Somente `createdAt` como metadado. |
 
-Descrição de transação, instituição, tipo de conta, prazo da meta, limite de cartão e outros campos não são obrigatórios por este documento. Não solicitar agência, número de conta, número completo de cartão, CVV, senha ou credenciais reais. Não copiar dados da interface fictícia.
+### Regras aprovadas por decisão
 
-## 4. Relacionamentos lógicos
-
-```mermaid
-flowchart LR
-    A[Conta] ---|conta vinculada| C[Cartão]
-    A ---|vínculo direto| T[Transação]
-    C[Cartão] ---|vínculo alternativo| T
-    K[Categoria] ---|classifica| T
-    K ---|define categoria| B[Orçamento]
-    T -.->|despesas elegíveis| B
-    A -.->|contribuições vinculadas ao saldo| G[Meta]
-```
-
-- Uma categoria pode classificar várias transações; cada transação possui uma categoria existente.
-- Uma conta ou cartão pode estar associado a várias transações. Cada transação tem exatamente uma origem financeira. Para uma compra, essa origem é o cartão e a conta afetada é obtida pelo vínculo do cartão.
-- Um orçamento referencia uma categoria existente. A quantidade de orçamentos por categoria/período depende de DP-04.
-- Cada cartão referencia uma conta existente. Uma compra referencia o cartão como origem e afeta o saldo da conta vinculada sem criar outra despesa. Contribuições a metas se vinculam ao saldo das contas. A separação entre saldo disponível e valor reservado, sem registrar contribuições como despesas, continua como proposta.
-- Relacionamentos são referências por identificador em memória, não chaves estrangeiras de banco de dados.
-
-## 5. POO e organização do domínio
-
-Localização proposta: `src/domain/models/` para entidades e contratos; `src/domain/rules/` para cálculos e validações. O domínio não depende de React Native, telas, navegação ou estado.
-
-| Classe candidata | Comportamento proposto |
+| ID | Regra e etapa de aplicação |
 | --- | --- |
-| Account | Validar identificação e saldo inicial, se aprovado. |
-| Card | Validar identificação manual. |
-| Transaction | Validar valor, data e tipo; expor consultas como `isExpense()`. |
-| Category | Validar nome e identificação. |
-| Budget | Validar limite e categoria; delegar cálculo de consumo às regras. |
-| Goal | Validar nome e valor-alvo; delegar cálculo de progresso às regras. |
+| E04-D01 | Contas têm nome obrigatório, saldo inicial, data-base e metadados. Tipo opcional: Conta corrente, Poupança, Carteira ou Outra. Nomes iguais são aceitos com IDs distintos. |
+| E04-D02 | O saldo inicial representa o início da data-base e pode ser positivo, zero ou negativo. Transações na data-base entram no cálculo. Saldo inicial fica fora das receitas. Saldo total = inicial + receitas − despesas. Edição de valor ou data-base revalida histórico e reservas. Saldo negativo é permitido quando não comprometer reserva ativa. |
+| E04-D03 | Cartão tem nome e vínculo obrigatório com conta, sem número completo, CVV, senha, limite, tipo, fatura ou parcelamento. A conta do cartão só pode mudar enquanto não houver compras vinculadas. Cada compra é uma única despesa e reduz imediatamente o saldo da conta do cartão. |
+| E04-D04 | Transação usa origem exclusiva de conta ou cartão. Receita usa conta; despesa usa qualquer uma das duas origens. A data fica entre a data-base da conta efetiva e o dia atual, inclusive. Edição e exclusão validam o estado resultante. Filtros futuros combinam por interseção período inclusivo, tipo, categoria, conta efetiva e cartão quando pertinente. |
+| E04-D05 | Catálogo em código com IDs fixos e tipos distintos, sem criação, edição ou exclusão pelo usuário. Reembolsos são receitas manuais sem vínculo automático com despesa anterior. O catálogo fica fora do snapshot. |
+| E04-D06 | Orçamento é único por categoria de despesa e mês civil. Consumo soma despesas elegíveis. Restante = máximo de limite menos consumo e zero. Excedente = máximo de consumo menos limite e zero. Percentual = consumo dividido pelo limite × 100, inclusive acima de 100%. O limite visual da barra pode ser 100%. Excedente não bloqueia a despesa. |
+| E04-D07 | Movimento de meta na data corrente reserva saldo disponível ou libera a reserva da mesma combinação de meta e conta. A contribuição não supera o disponível, e a retirada não supera a reserva. Nenhuma operação deixa reserva ativa sem cobertura. Alcançar ou superar o alvo conclui a meta. Retirar ou mudar o alvo pode reabri-la. Prazo é informativo. |
+| E04-D08 | Sem exclusão em cascata. Bloquear exclusão de conta referenciada por cartão, transação ou movimento, de cartão com compras e de meta com qualquer histórico de movimentos. Excluir transação apenas com estado resultante válido. Excluir orçamento mantém despesas. Permitir retirada parcial. Corrigir movimentos por lançamento compensatório explícito. Nas futuras telas, pedir confirmação de exclusão permitida e explicar bloqueios com base em códigos estruturados. |
+| E04-D09 | Dinheiro em centavos inteiros seguros serializáveis como `number`. Rejeitar entradas inválidas, mais de duas casas e resultados de operações fora da faixa. Arredondamento de percentuais é de apresentação. Comparações de limite e meta usam os valores em centavos. |
+| E04-D10 | Datas financeiras em `YYYY-MM-DD`, meses em `YYYY-MM` e metadados em ISO UTC. IDs locais com prefixo por tipo e sequência global persistível, sem reutilização após exclusão. O catálogo usa namespace separado. Geração fora do reducer. |
+| E04-D11 | Classes para invariantes e comportamento justificados; tipos discriminados e funções puras para os demais contratos. Futuro estado com objetos imutáveis e fábricas para reconstrução validada. Herança e polimorfismo apenas quando houver caso técnico. Requisitos acadêmicos dos cinco pilares seguem em DP-10. |
+| E04-D12 | AsyncStorage com snapshot único, `schemaVersion: 1`, coleções financeiras e sequência. Validação integral antes da hidratação, fila serial de escrita e distinção entre versão em memória e persistida. Totais derivados e catálogo ficam fora do snapshot. |
+| E04-D13 | Chave ausente inicia vazia. Falha de leitura, dado inválido ou versão futura impede sobrescrita. Permitir nova tentativa em falha transitória e exigir confirmação para reiniciar. Migração com falha preserva o original. Cópia anterior permanece proposta futura. |
+| E04-D14 | Testes desde a E04.2 e durante cada subtarefa. E04.6 consolida integração, recuperação de falhas e cobertura. |
+| E04-D16 | Validar os centavos inteiros seguros de entrada, converter para `BigInt` e agregar com precisão inteira na E04.3. Verificar os limites seguros do resultado final antes de converter para `number`. Emitir erro estruturado quando a saída não for representável. |
+| E04-D17 | Validar em execução o tipo dos IDs e aceitar somente registros de dados próprios, inclusive na origem aninhada da transação. Verificar o limite monetário textual antes de converter para `number`. |
 
-Usar construtores ou fábricas para garantir invariantes, atributos privados ou somente leitura quando pertinentes e métodos com responsabilidade clara. Interfaces e tipos representam contratos. Não criar setters irrestritos e aplicar as regras aprovadas de edição e exclusão por operação.
+## 3. Catálogo fixo
 
-- Abstração: representar apenas informações necessárias ao domínio financeiro.
-- Encapsulamento: proteger invariantes e evitar alterações inválidas de atributos.
-- Herança e polimorfismo: avaliar somente quando houver comportamento comum e substituição coerente; não criar hierarquias artificiais.
-- A lista dos cinco pilares exigidos pelo professor permanece pendente (DP-10). Não inventar o quinto nem declarar aplicação de pilares sem código verificável.
+- Receitas: Salário, Trabalho autônomo, Rendimentos, Reembolsos e Outras receitas.
+- Despesas: Alimentação, Moradia, Transporte, Saúde, Educação, Lazer, Compras, Serviços e assinaturas e Outras despesas.
 
-## 6. Estado compartilhado
+Os IDs começam com `cat:` e são constantes em `src/domain/models/category.ts`. Referências de conta, cartão e meta seguem o padrão `tipo:sequência`. O alocador local recebe o último número emitido e retorna o novo ID e o próximo valor da sequência. A manutenção de uma sequência única entre operações e sessões entra nas etapas de estado e persistência.
 
-Proposta de contrato conceitual, não implementação:
+## 4. Indicadores derivados e validações entre registros
 
-```ts
-interface FinanceState {
-  accounts: readonly Account[];
-  cards: readonly Card[];
-  transactions: readonly Transaction[];
-  categories: readonly Category[];
-  budgets: readonly Budget[];
-  goals: readonly Goal[];
-}
-```
+- Saldo total da conta = saldo inicial + receitas − despesas, com compra por cartão contabilizada uma vez.
+- Saldo reservado da conta = contribuições − retiradas vinculadas à conta. Saldo disponível = saldo total − reservado.
+- Patrimônio consolidado = soma dos saldos totais. Acumulado da meta = contribuições − retiradas vinculadas à meta. Reserva e liberação não geram receitas, despesas ou consumo de orçamento.
+- Percentual de orçamento e progresso de metas são derivados dos registros. Dashboard e relatórios devem usar as mesmas regras de agregação. Períodos e métricas detalhadas dos relatórios seguem para E09/E10.
 
-Manter uma fonte de verdade. Atualizar coleções de forma imutável; se forem usadas instâncias de classes, preservar seus invariantes e protótipos, evitando cópias por spread que eliminem métodos. Não duplicar saldo, totais ou progresso em estados independentes. Estado temporário de formulários permanece separado. Context API e useReducer foram aprovados. A persistência via AsyncStorage é separada do domínio e do reducer. O formato persistido e a restauração validada de dados, inclusive de invariantes de classes quando adotadas, ainda precisam ser detalhados.
+A E04.2 valida o formato dos IDs, a origem permitida e a categoria do catálogo. A existência das contas, cartões e metas referenciados, a conta efetiva da compra, a janela de datas, a unicidade do orçamento, a ausência de IDs duplicados, as reservas, os saldos agregados e as políticas de exclusão dependem dos serviços da E04.3. A validação da hidratação dependerá das mesmas regras na E04.5. Os saldos, os totais, a reserva e o progresso não são atributos persistidos.
 
-## 7. Regras de cálculo e indicadores derivados
+## 5. Representação técnica na E04.2
 
-| Indicador | Regra ou condição |
-| --- | --- |
-| Receitas | Soma dos valores das transações do tipo income elegíveis no período aprovado. |
-| Despesas | Soma dos valores das transações do tipo expense elegíveis no período aprovado. |
-| Saldo consolidado | A compra de cartão reduz imediatamente o saldo da conta vinculada e integra as despesas uma única vez. O limite do cartão não entra no patrimônio. Saldo inicial e fórmula patrimonial completa aguardam detalhamento. |
-| Consumo do orçamento | Soma das despesas elegíveis da categoria no mês correspondente, inclusive compras de cartão registradas uma única vez (RN-04). |
-| Percentual do orçamento | Consumo / limite × 100. Precisão, arredondamento e tratamento de valores excedentes dependem do detalhamento de DP-04. |
-| Progresso da meta | Valor acumulado segundo DP-05 / valor-alvo × 100. Não inventar contribuições. |
-| Distribuição de despesas | Agrupar despesas elegíveis por categoria; percentual sobre total de despesas, tratando total zero. |
-| Evolução financeira | Agregar registros por intervalo e métrica aprovados (DP-03/04). |
+- `Money` aceita centavos inteiros seguros. O parser pt-BR aceita vírgula decimal com até duas casas e sinal negativo, sem agrupadores de milhares. As fábricas exigem positividade nos contextos aplicáveis. Soma e subtração verificam os limites de segurança.
+- `LocalDate` e `YearMonth` preservam a data como texto e validam calendário. Metadados UTC são representados com milissegundos, acrescentados quando omitidos na entrada. O domínio não utiliza relógio real para criar registros.
+- `Transaction` encapsula dados mediante fábrica, fornece `isExpense()` e expõe um objeto imutável por `toData()`. A reconstrução chama a fábrica novamente. Outras entidades usam contratos e fábricas. O estado futuro compõe os objetos por ID.
+- `DomainError` distingue dados inválidos de violações de invariantes e fornece código, campo e mensagem. As regras globais adicionarão os códigos necessários na E04.3.
 
-Os indicadores de dashboard e relatórios devem compartilhar regras e critérios de período. Não exibir NaN ou Infinity. Tratar ausência de registros com estado vazio ou zero quando matematicamente adequado. Não substituir decisões pendentes por números fictícios. O design deve apresentar o excesso de forma textual, conforme o tratamento de excedentes que for aprovado.
-
-## 8. Validação e integridade
-
-- Rejeitar nomes obrigatórios vazios, valores não finitos, centavos não inteiros ou fora do intervalo seguro, datas inválidas e tipos desconhecidos.
-- Rejeitar referências inexistentes, identificadores duplicados e vínculos incompatíveis com as regras aprovadas.
-- Validar antes de alterar o estado; uma operação inválida não altera registros nem indicadores.
-- Limites e valores-alvo devem ser positivos para evitar divisão por zero. Saldo inicial, se aprovado, pode ser zero ou negativo.
-- Validar somas para evitar estouro do intervalo de inteiros seguros.
-- Exibir mensagens compreensíveis em português, sem expor dados sensíveis.
-- Preservar referências ao editar ou excluir registros e recalcular indicadores afetados. Exclusão automática em cascata está excluída. Filtros e regras para registros referenciados aguardam aprovação.
-
-## 9. Testes planejados
+## 6. Rastreabilidade dos testes
 
 | Caso | Cenário | Resultado esperado |
 | --- | --- | --- |
@@ -128,14 +77,10 @@ Os indicadores de dashboard e relatórios devem compartilhar regras e critérios
 | DM-09 | Mesmos registros e período em dashboard e relatório | Totais coerentes. |
 | DM-10 | Registrar despesas elegíveis da mesma categoria em meses distintos | O orçamento considera apenas o mês correspondente; validar fronteiras após detalhamento de DP-04. |
 | DM-11 | Usar categoria de tipo incompatível na transação ou categoria de receita no orçamento | Rejeição sem alterar os registros. |
-| DM-12 | Tentar criar cartão com conta inexistente ou alterar registro com referência incompatível | Rejeição sem alterar os registros. Validar exclusão de referências após aprovação da política. |
+| DM-12 | Tentar criar cartão com conta inexistente ou alterar registro com referência incompatível | Rejeição sem alterar os registros. Validar também as restrições de exclusão aprovadas em E04-D08 na E04.3. |
 
-Casos planejados, não executados. Complementam os casos CT de REQUIREMENTS.md. Jest e React Native Testing Library estão aprovados; critérios acadêmicos dependem de DP-10.
+A tabela mantém os identificadores planejados. A E04.2 testa conversão, aritmética, datas, IDs, contratos, categoria e origem locais, imutabilidade e reconstrução com JSON. Cenários com agregações ou referências reais permanecem para a E04.3 e etapas de integração, conforme `PROGRESS.md`. O teste integral CT-10 permanece vinculado à persistência.
 
-## 10. Decisões pendentes antes de implementar
+## 7. Próxima etapa
 
-Consultar REQUIREMENTS.md e PROGRESS.md para os detalhamentos pendentes por decisão. Centavos inteiros, estratégia de IDs, data civil e identificadores em inglês permanecem propostas técnicas. A exclusão das funcionalidades conversacionais foi aprovada.
-
-## 11. Próxima etapa
-
-Seguir o ROADMAP.md e aprovar os detalhamentos que bloqueiam cada módulo. A configuração inicial de E02 depende de autorização.
+A E04.2 aguarda revisão. A E04.3 implementará serviços e invariantes entre registros autorizados. A E04.4 adicionará o estado global, e a E04.5 integrará o adaptador AsyncStorage.

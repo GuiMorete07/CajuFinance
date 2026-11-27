@@ -14,7 +14,7 @@ O escopo permanece exclusivamente front-end, com React Native e TypeScript como 
 | E01 | Aprovação técnica | Consolidar escopo, stack, regras e detalhamentos pendentes | Aprovar decisões aplicáveis antes de cada tarefa afetada |
 | E02 | Ambiente | Inspecionar repositório; configurar base Expo/React Native/TypeScript e scripts aplicáveis | Autorização específica, versões verificadas e execução básica no ambiente disponível |
 | E03 | Fundação visual e navegação | Tokens, componentes básicos, estados vazios e árvore única do Expo Router | Validar rotas e componentes disponíveis; CT-01 completo em E11 |
-| E04 | Domínio, estado e persistência | Modelos, validações, Context API/useReducer e integração local via AsyncStorage | Detalhamentos DP-02 a DP-05 conforme módulo; definir contrato persistido e recuperação antes da integração; testes DM e CT-10 |
+| E04 | Domínio, estado e persistência | Modelos, validações, Context API/useReducer e integração local via AsyncStorage | Aplicar os contratos e as regras aprovadas, incluindo E04-D12/D13 na integração do snapshot e da recuperação. Cobrir os testes DM e CT-10. |
 | E05 | Contas e cartões | Cadastro e listagem manuais; edição, exclusão e filtros conforme regras aprovadas | RF-02/03/10, RN-01, CT-02/03; DP-02/03. DP-06 para operações afetadas e CT-09 |
 | E06 | Transações e categorias | Receitas/despesas, vínculos, categorias distintas e operações aprovadas | E04/E05 e catálogo aprovado; RF-04/05/10, CT-03/04; CT-09 conforme DP-06 |
 | E07 | Orçamentos | Limites mensais por categoria de despesa e consumo | RF-06, RN-04, CT-05; detalhamento DP-04 e E06; operações conforme DP-06 |
@@ -35,6 +35,18 @@ As etapas E04 a E10 podem ser divididas em tarefas menores. E04 pode evoluir jun
 | E03.3 | Criar os componentes reutilizáveis básicos e seus estados visuais. |
 | E03.4 | Implementar a navegação e as telas iniciais em pt-BR, incluindo o logotipo oficial no cabeçalho do Início. Os formulários funcionais entram nas etapas dos respectivos módulos. |
 | E03.5 | Validar aparência, navegação e acessibilidade nas plataformas disponíveis, com evidências das verificações realizadas. |
+
+### Divisão aprovada da E04
+
+| Tarefa | Entrega e aceite |
+| --- | --- |
+| E04.1 | Analisar o domínio e aprovar E04-D01 a E04-D14. |
+| E04.2 | Implementar entidades, contratos, invariantes locais e testes unitários. |
+| E04.3 | Aplicar regras, cálculos e validações entre registros. Testar operações e resultados derivados. |
+| E04.4 | Implementar Context API, reducer, ações e seletores, com testes de imutabilidade e transições. |
+| E04.5 | Integrar AsyncStorage com formato validado, recuperação e testes de falha. |
+| E04.6 | Consolidar testes de integração, recuperação e cobertura a partir dos testes incrementais. |
+| E04.7 | Revisar contratos, integração, documentação e evidências DM e CT. |
 
 ## 3. Decisões e bloqueios
 
@@ -66,4 +78,4 @@ PROGRESS.md será o registro vivo das etapas, tarefas, decisões, testes, bloque
 
 ## 7. Próxima ação
 
-Aguardar autorização para E02. Conferir o estado real do workspace e a compatibilidade da configuração antes de inicializar o projeto.
+A E04.1, a E04.2 e as revisões E04.2.1 e E04.2.2 estão concluídas. A próxima subtarefa é a E04.3, que aguarda autorização para aplicar as regras entre registros e implementar a precisão de agregações aprovada em E04-D16. A reavaliação de segurança segue E04-D15, registrada em `PROGRESS.md`.
