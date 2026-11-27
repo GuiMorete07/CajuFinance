@@ -347,3 +347,67 @@ Próxima ação proposta:
 - As oito suítes passaram com 245 testes e zero reprovações. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram. A cobertura registrada na E04.3.5 foi de 100% em instruções, funções e linhas e 99,64% em ramificações.
 - A auditoria completa manteve 22 registros moderados e a de produção, três. Ambas retornaram código 1 pelos avisos conhecidos, sem altos ou críticos. A reavaliação segue a E04-D15.
 - A validação cobre o estado resultante, sem reconstituir o histórico financeiro por dia. Permanecem pendentes estado global, sequência persistente, codec, armazenamento, confirmações visuais, DP-10, execução de `BigInt` em dispositivos e os testes físicos e de acessibilidade já registrados.
+
+## 34. Contrato de estado e reducer da E04.4.2 — 27/11/2026
+
+- A execução começou com a árvore limpa em `main`, no commit `3c4a8df`, com seis commits e sem remoto. A linha de base confirmou oito suítes, 245 testes aprovados e tipagem aprovada.
+- O contrato em memória combina `FinancialCollections` e `lastSequence`. O reducer publica os dois juntos a partir de uma transição preparada sobre o estado atual, preserva a referência em transições rejeitadas ou sem alterações e impede regressão da sequência.
+- A configuração do Jest agora inclui `tests/state/`. A validação final aprovou nove suítes, 256 testes e a tipagem. Ações financeiras seguem na E04.4.3, e o armazenamento segue na E04.5.
+
+## 35. Ações financeiras e sequência global da E04.4.3 — 27/11/2026
+
+- A linha de base em `main`, no commit `3c4a8df`, confirmou as alterações locais da E04.4.2, nove suítes, 256 testes aprovados e tipagem aprovada.
+- A preparação pura cobre criação, edição e exclusão de contas, cartões, transações, orçamentos e metas, além de contribuições e retiradas. Usa data civil e timestamp UTC explícitos, valida propostas no domínio e devolve a transição preparada ou o `DomainError` original.
+- O alocador do domínio usa o contador do estado de referência. As coleções validadas e a sequência são publicadas juntas pelo reducer existente. O caminho de preparação congela a transição e usa os registros reconstruídos pelo domínio. O despacho interno e a confirmação sob comandos consecutivos ficam para a E04.4.5.
+- As dez suítes aprovaram 269 testes, incluindo 13 novos. A tipagem passou. A etapa aguarda revisão e aprovação.
+
+## 36. Seletores e consistência dos indicadores da E04.4.4 — 27/11/2026
+
+- A linha de base em `main`, no commit `3c4a8df`, confirmou as alterações locais da E04.4.2 e E04.4.3, dez suítes, 269 testes aprovados e tipagem aprovada.
+- Os seletores consultam as seis coleções e o catálogo fixo. Reutilizam o domínio para vínculos, filtros, indicadores por conta, metas, orçamentos e patrimônio. Os totais de receitas e despesas combinam o filtro existente com a soma exata. Reservas e saldo disponível seguem os contratos por conta e por par conta–meta, conforme aplicável.
+- A validação aprovou onze suítes, 276 testes e a tipagem. Os novos testes cobrem consultas, transições, precisão monetária, imutabilidade e propagação de erros, incluindo `MONEY_OVERFLOW`.
+- Permanecem pendentes da E04.4.3 o tratamento de discriminante desconhecido, as asserções adicionais de campos na criação, os testes de timestamps inválidos e de duas criações do mesmo tipo sobre a mesma base. O encapsulamento do despacho e a coordenação de comandos no React seguem para a E04.4.5.
+
+## 37. Revisão intermediária de robustez da E04.4 — 27/11/2026
+
+- A linha de base confirmou `main` em `3c4a8df`, onze suítes, 276 testes aprovados e tipagem aprovada.
+- Os testes reproduziram a edição preparada com tipo de comando desconhecido e a exceção na exclusão com entidade desconhecida. A preparação agora trata a edição explicitamente e rejeita esses discriminantes com `INVALID_DATA`, sem produzir transição.
+- As asserções passaram a cobrir todos os campos de criação, rejeições temporais, duas criações do mesmo tipo sobre a mesma base, filtros e estouro de totais, leitura após erro, congelamento de coleções e indicadores e separação de movimentos por meta.
+- A validação final aprovou onze suítes, 283 testes e a tipagem. A implementação dos seletores, o domínio, o estado e o reducer foram preservados. A integração do provedor e a confirmação da publicação seguem para a E04.4.5.
+
+## 38. Complementação da revisão de robustez da E04.4 — 27/11/2026
+
+- As verificações estáticas cobrem as seis coleções, os IDs aceitos, os retornos opcionais e as coleções somente leitura. O arquivo aparece na lista do TypeScript e fica fora da descoberta do Jest.
+- Seis casos de filtragem demonstram quais registros entram quando cada critério é omitido na chamada. Um caso adicional verifica interseção, recorte vazio, conta efetiva, contabilização única da compra, precedência do tipo e consistência com os totais.
+- A validação passou com onze suítes, 290 testes, tipagem e verificação de espaços aprovadas. As implementações financeiras e os manifestos foram preservados. A E04.4.5 permanece suspensa até aprovação explícita.
+
+## 39. Infraestrutura de testes React da E04.4.5 — 27/11/2026
+
+- A linha de base confirmou onze suítes, 290 testes, tipagem e verificação de espaços aprovadas. Foram fixados em desenvolvimento `@testing-library/react-native@14.1.0` e `test-renderer@1.3.0`. O npm reutilizou a resolução do renderer e preservou todas as versões já registradas no lockfile.
+- O Jest passou a descobrir `tests/state/**/*.test.tsx` com o preset existente. A suíte TSX valida renderização, matchers, atualização por hook, dois consumidores do mesmo contexto e desmontagem. A sonda sob Strict Mode registrou setup, cleanup e novo setup na montagem, seguido do cleanup final e de zero inscrições ativas na desmontagem.
+- A suíte isolada aprovou quatro testes. A suíte completa aprovou doze suítes e 294 testes. Tipagem, verificação de espaços, árvore de dependências e Expo Doctor (20/20 com acesso à rede) passaram. O arquivo de verificações estáticas continua incluído pelo TypeScript e fora da descoberta do Jest.
+- A instalação reportou 22 ocorrências moderadas de auditoria e aviso de script não autorizado para `@parcel/watcher@2.6.0`. Os testes exercitam o renderer em memória. A implementação do provedor e a validação de navegação no dispositivo continuam pendentes.
+
+## 40. Provedor financeiro e navegação da E04.4.5 — 27/11/2026
+
+- A linha de base confirmou `main` em `3c4a8df`, índice vazio, lockfile da infraestrutura presente como alteração local, doze suítes e 294 testes aprovados. Os manifestos, o domínio, o estado, o reducer, as ações, os seletores e os testes anteriores foram preservados.
+- `useFinancialState` fornece o estado somente leitura, e `useFinancialCommands` fornece a execução tipada em contexto separado. O `useReducer` publica registros e sequência juntos. A fila FIFO prepara um comando por vez sobre a referência do último commit React. Um recibo interno confirma em efeito de layout a aplicação ou falha, inclusive quando a referência financeira permanece igual.
+- A execução resolve com `applied`, `rejected` ou `failed`. Erros de domínio são preservados, e falhas inesperadas ou transições recusadas permitem avançar a fila. O ciclo extra de Strict Mode preserva pedidos. A desmontagem definitiva encerra a tentativa em curso e os pedidos enfileirados.
+- A data civil local e o instante UTC são derivados da mesma leitura do relógio no início do processamento. Uma instância do provedor envolve a pilha raiz. A navegação simulada confirmou que uma conta criada na rota inicial fica disponível na rota complementar.
+- A auditoria npm reportou 22 ocorrências moderadas no total e 20 com `--omit=dev`, sem altas ou críticas. A auditoria anterior à instalação já registrava 22 no total e três com `--omit=dev`. O lockfile preservou as versões preexistentes, e a árvore atual liga o Jest ao peer opcional da RNTL no Expo Router. O módulo instalado do `@parcel/watcher` carregou normalmente sem executar seu script de compilação sob demanda.
+- A suíte isolada aprovou 11 testes. A suíte completa aprovou 13 suítes e 305 testes. Tipagem, verificação de espaços e Expo Doctor (20/20) passaram. A exportação iOS gerou bytecode Hermes em diretório temporário. A execução no dispositivo, a persistência e as próximas etapas da E04.4 continuam pendentes.
+
+## 41. Revisão final de robustez do provedor financeiro — 27/11/2026
+
+- Um teste reproduziu a publicação de nome e saldo alterados pelo chamador depois da solicitação. O provedor agora captura os registros de dados próprios e as origens aninhadas ao receber o comando. Somente as cópias são congeladas. Acessores são rejeitados sem invocação. Falhas de captura concluem o pedido antes da fila e preservam a sequência.
+- O relógio continua sendo lido no processamento, e a validação financeira continua usando a última base confirmada. Os testes exercitaram criação, edição, exclusão, origem de transação e movimento de meta, além de exceção do relógio e data inválida seguidas por uma criação válida.
+- Uma suspensão controlada mostrou que o cleanup de layout podia encerrar pedidos que ainda seriam publicados. O ciclo de vida da instância passou a usar efeito passivo. O efeito de layout continua confirmando os commits. Na suspensão testada, nenhum resultado foi comunicado e o próximo pedido aguardou até a liberação e o commit. A conclusão de um pedido despachado depende do commit ou do encerramento da instância, sem timeout.
+- Em Strict Mode, a repetição dos efeitos preservou o pedido original e também permitiu duas solicitações intencionais, uma por setup, em ordem e com IDs distintos. O provedor não torna efeitos dos consumidores idempotentes. Testes com falhas determinísticas de publicação preservaram a base nas reexecuções. Chamadas durante a limpeza foram encerradas, e referências antigas não alteraram uma nova instância.
+- Linha de base de 13 suítes e 305 testes. Validação final de 13 suítes e 312 testes, incluindo 18 na suíte do provedor. Tipagem, verificação de espaços e Expo Doctor 20/20 aprovados. Execução em dispositivo e aprovação definitiva da E04.4.5 permanecem pendentes.
+
+## 42. Verificação integrada do estado financeiro global da E04.4.6 — 27/11/2026
+
+- A equipe aprovou a E04.4.5. A linha de base da E04.4.6 confirmou `main` em `3c4a8df`, seis commits, índice vazio, 13 suítes, 312 testes, tipagem e verificação de espaços aprovadas. A revisão confirmou a separação entre domínio, estado, reducer, ações, seletores, provedor e layout.
+- A suíte `tests/state/financial-flow.test.tsx` integra conta, cartão, receitas, despesas, orçamento e meta pelos hooks públicos. Verifica os indicadores antes e depois da contribuição, retirada, edição e exclusão, além de referências e sequência diante de rejeições. Essa evidência cobre a base em memória de RF-02 a RF-08 e de CT-02 a CT-06 e CT-09. A validação visual e os formulários seguem nas respectivas etapas.
+- A validação final passou com 14 suítes, 313 testes, tipagem, verificação de espaços e Expo Doctor 20/20. O Metro exportou bundles iOS e Android com bytecode Hermes após a revisão de robustez, em diretório temporário. Navegação real, splash e execução financeira no dispositivo permanecem pendentes. CT-10 e a restauração da sequência pertencem à E04.5.
+- O teste integrado e este registro são as alterações incrementais da E04.4.6. O domínio, as telas, os manifestos e os demais testes foram preservados. O sétimo commit aguarda autorização.
