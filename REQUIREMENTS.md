@@ -1,0 +1,114 @@
+# REQUIREMENTS.md — CajuFinance
+
+## 1. Finalidade e status
+
+Este documento especifica os requisitos previstos para o front-end mobile acadêmico do CajuFinance. Deve ser consultado em conjunto com `AGENTS.md` e `README.md`. Nenhum requisito é considerado implementado ou testado apenas por estar documentado.
+
+Base: artigo e Projeto Integrador enviados pela equipe (seções 1.2, 1.3, 3, 5 e 6), com as orientações posteriores da equipe. Os identificadores e critérios abaixo organizam os requisitos existentes; detalhes não definidos nas fontes permanecem pendentes de aprovação.
+
+## 2. Escopo
+
+Aplicativo de gestão financeira pessoal, com registros manuais, navegação, formulários, cálculos e visualizações executados no front-end. Público-alvo: pessoas que desejam organizar suas finanças pessoais, sem nicho específico.
+
+Stack aprovada conforme README.md e ARCHITECTURE.md. Versões e instalação devem ser verificadas na etapa autorizada.
+
+## 3. Requisitos funcionais (RF)
+
+Todos os requisitos desta seção pertencem ao escopo essencial previsto. Os critérios de aceite são condições para validação futura, não resultados de testes.
+
+| ID | Requisito | Critério de aceite |
+| --- | --- | --- |
+| RF-01 | Navegação entre telas | Todas as telas aprovadas são acessíveis pelos fluxos definidos, sem rotas quebradas. |
+| RF-02 | Cadastro e visualização de contas | Uma conta com campos obrigatórios válidos pode ser registrada e aparece na listagem. Não há conexão bancária. |
+| RF-03 | Cadastro e visualização de cartões | Um cartão com campos obrigatórios válidos pode ser registrado e aparece na listagem, sem solicitar dados sensíveis. |
+| RF-04 | Registro de receitas e despesas | Uma movimentação válida contém valor, data, tipo e vínculo à conta ou cartão, conforme as regras aprovadas; aparece nos registros e atualiza os indicadores pertinentes. |
+| RF-05 | Categorização de transações | Cada transação usa uma categoria predefinida existente, compatível com receita ou despesa. Somente categorias de despesa podem ser usadas em orçamentos. |
+| RF-06 | Orçamentos mensais por categoria de despesa | O usuário define um limite mensal e visualiza o consumo derivado das despesas elegíveis da categoria no mês correspondente. |
+| RF-07 | Metas de economia | O usuário define uma meta e visualiza o progresso derivado de contribuições vinculadas ao saldo de contas, conforme a regra detalhada a aprovar. |
+| RF-08 | Dashboard financeiro | Exibe saldo consolidado, receitas, despesas e progresso de orçamentos e metas, coerentes com os registros do aplicativo. |
+| RF-09 | Relatórios visuais | Exibe distribuição de despesas por categoria e evolução financeira, com valores coerentes com os registros e períodos aprovados. |
+| RF-10 | Validação de formulários | Campos obrigatórios ausentes ou inválidos impedem o registro e recebem mensagens compreensíveis; entradas válidas são aceitas. |
+
+Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtros básicos estão aprovados. Alterações e exclusões válidas atualizam indicadores afetados e preservam referências. Filtros e tratamento de registros referenciados dependem de aprovação. Exclusão automática em cascata e categorias personalizáveis estão excluídas.
+
+## 4. Regras de negócio (RN)
+
+| ID | Regra | Requisitos relacionados |
+| --- | --- | --- |
+| RN-01 | Contas e cartões são registros informados manualmente; não representam conexão ou saldo consultado em instituições financeiras. | RF-02, RF-03 |
+| RN-02 | Uma movimentação deve possuir valor monetário válido e positivo, data válida, tipo (receita ou despesa), categoria e vínculo financeiro conforme o modelo aprovado. | RF-04, RF-05, RF-10 |
+| RN-03 | Uma compra registrada no cartão reduz imediatamente o saldo da conta à qual o cartão está vinculado. A compra é uma única despesa nas agregações. Saldo inicial e demais regras de cartão seguem pendentes. | RF-04, RF-08, RF-09 |
+| RN-04 | Consumo do orçamento é a soma das despesas elegíveis da categoria no mês correspondente, na mesma unidade monetária do limite. | RF-06, RF-08 |
+| RN-05 | O progresso da meta relaciona o acumulado ao valor-alvo. Contribuições são vinculadas ao saldo de contas. As regras de movimentação, reserva, retirada e patrimônio aguardam aprovação. | RF-07, RF-08 |
+| RN-06 | Dashboard e relatórios devem derivar dos mesmos registros e critérios de agregação; não usar indicadores fixos desconectados dos dados. | RF-08, RF-09 |
+| RN-07 | Cálculos devem tratar arredondamento monetário, ausência de registros e divisão por zero. Não exibir NaN ou Infinity. | RF-06 a RF-09 |
+| RN-08 | Dados fictícios usados em demonstrações devem ser identificados como exemplos. Nenhuma operação movimenta dinheiro real. | Todos |
+
+Cartões cadastrados devem referenciar uma conta existente. Uma compra é vinculada ao cartão, e as regras de domínio identificam a conta afetada por esse vínculo.
+
+RN-02 e RN-07 explicitam validações técnicas mínimas propostas para evitar inconsistências. A definição detalhada de campos, períodos, saldos e cartões será feita em `DATA_MODELS.md` após aprovação das decisões pendentes. Não criar regras financeiras por suposição.
+
+## 5. Requisitos não funcionais (RNF)
+
+| ID | Requisito | Critério de verificação |
+| --- | --- | --- |
+| RNF-01 | Usabilidade | Navegação compreensível, rótulos claros e feedback de sucesso ou erro nos formulários. |
+| RNF-02 | Consistência visual | Telas seguem os componentes e padrões aprovados em `DESIGN_SYSTEM.md`. |
+| RNF-03 | Acessibilidade básica | Textos legíveis, contraste adequado, controles identificáveis e áreas de toque apropriadas. |
+| RNF-04 | Adequação mobile | Telas utilizáveis nas dimensões de dispositivo escolhidas para validação, sem conteúdo essencial inacessível por teclado ou rolagem. |
+| RNF-05 | Manutenibilidade | Componentes reutilizáveis, tipos explícitos e regras de negócio separadas da apresentação conforme arquitetura aprovada. |
+| RNF-06 | Confiabilidade | Entradas inválidas são tratadas e fluxos essenciais não apresentam falhas bloqueantes nos testes realizados. |
+| RNF-07 | Privacidade | Não solicitar credenciais bancárias, número completo de cartão, CVV ou senhas; não transmitir dados financeiros a serviços externos. |
+| RNF-08 | Compatibilidade | Usar React Native; validar nos dispositivos/plataformas efetivamente disponíveis e registrar limitações. |
+| RNF-09 | Rastreabilidade | Associar funcionalidades e testes aos IDs deste documento e registrar resultados reais em `PROGRESS.md` quando disponível. |
+
+Os critérios de acessibilidade, privacidade e qualidade operacional detalham as diretrizes do AGENTS.md. Não há metas numéricas de desempenho nem matriz de dispositivos aprovadas; não inventar resultados ou certificações.
+
+## 6. Exclusões obrigatórias
+
+- Back-end, servidores e bancos de dados, inclusive bancos locais.
+- Firebase, Supabase e serviços equivalentes.
+- Integração bancária, Open Finance, pagamentos e transferências reais.
+- Autenticação real, APIs externas e IA generativa.
+- Assistente financeiro, chatbot, funcionalidades conversacionais e categorias personalizáveis.
+- Pagamento de faturas, parcelamento e liquidação fora do escopo autorizado.
+
+Persistir os registros localmente via AsyncStorage entre sessões. Tratar falhas de leitura e gravação e dados inválidos. Não armazenar credenciais, senhas, CVV ou números completos de cartões. Identificar exemplos fictícios.
+
+## 7. Decisões e detalhamentos pendentes
+
+| ID | Situação e detalhamento | Impacto |
+| --- | --- | --- |
+| DP-01 | Assistente e funcionalidades conversacionais excluídos. | Escopo |
+| DP-02 | Catálogo inicial por tipo e campos obrigatórios a aprovar. | Modelagem e formulários |
+| DP-03 | Vínculo de cartão com conta e débito imediato aprovados. Saldo inicial e regras complementares de cartão pendentes. | Saldo e cartões |
+| DP-04 | Orçamento mensal aprovado. Definir unicidade, limites do mês, arredondamento, excedentes e períodos/métricas dos relatórios. | Agregações e indicadores |
+| DP-05 | Vínculo ao saldo de contas aprovado. Detalhar movimentação, reserva, retirada e impacto patrimonial. | Progresso e saldo |
+| DP-06 | Operações básicas aprovadas nos módulos pertinentes. Definir filtros e exclusão de registros referenciados. | Operações e integridade |
+| DP-07 | AsyncStorage aprovado. Definir formato e tratamento de falhas e dados inválidos. | Persistência local |
+| DP-08 | Stack aprovada. Verificar ambiente, versões e dependências de cada etapa; definir geração de IDs. | Ambiente e dependências |
+| DP-09 | Design system, pt-BR e BRL aprovados. Validar acessibilidade nas plataformas escolhidas, detalhes de datas e especificação dos gráficos. | Interface e validação |
+| DP-10 | Cinco pilares de POO e critérios de Avaliação de Software pendentes; não bloqueiam E02. | Modelagem e avaliação acadêmica |
+
+O Codex deve sinalizar decisões que bloqueiem uma tarefa e aguardar aprovação, sem preencher lacunas silenciosamente.
+
+## 8. Validação funcional mínima planejada
+
+| Caso | Cenário | Resultado esperado |
+| --- | --- | --- |
+| CT-01 | Navegar pelas telas aprovadas | Fluxos acessíveis e sem falhas de navegação. |
+| CT-02 | Registrar conta e cartão com dados válidos | Registros exibidos corretamente. |
+| CT-03 | Enviar formulário incompleto ou inválido | Registro rejeitado com mensagem clara. |
+| CT-04 | Registrar receita e despesa com categoria e vínculo válidos | Indicadores atualizados conforme regras aprovadas. |
+| CT-05 | Registrar despesa elegível para um orçamento | Consumo atualizado uma vez no mês correspondente, sem incluir despesas de outro mês. |
+| CT-06 | Atualizar uma meta conforme fluxo aprovado | Progresso consistente com as contribuições. |
+| CT-07 | Comparar dashboard e relatórios com registros de teste | Totais e agrupamentos coerentes. |
+| CT-08 | Abrir telas sem registros | Estado vazio compreensível e cálculos válidos. |
+| CT-09 | Editar ou excluir registro conforme regras aprovadas e aplicar filtro básico | Indicadores afetados atualizados, referências íntegras e lista filtrada conforme critérios aprovados. |
+| CT-10 | Reiniciar com dados salvos e simular falhas de leitura/gravação ou dados inválidos | Registros válidos restaurados; falhas tratadas sem carregar conteúdo inválido nem informar sucesso indevido. |
+
+Todos os casos estão planejados, não executados. Os dados de teste e resultados numéricos esperados serão definidos após aprovação das regras financeiras. Registrar ambiente, resultado observado e falhas; retestar correções. Complementar os critérios após orientação da professora Hinata.
+
+## 9. Controle de alterações
+
+Não iniciar implementação apenas pela leitura deste arquivo. Mudanças de escopo ou requisitos exigem aprovação da equipe e atualização coerente dos arquivos de contexto. Consultar `AGENTS.md` antes de agir. A documentação acadêmica deve refletir apenas tecnologias, funcionalidades e atividades efetivamente utilizadas ou realizadas.

@@ -1,0 +1,188 @@
+# PROGRESS.md — CajuFinance
+
+## 1. Finalidade
+
+Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md e os demais documentos de contexto antes de trabalhar. Este arquivo registra fatos, decisões, bloqueios e evidências; não substitui requisitos nem autoriza implementação.
+
+## 2. Estado atual — 27/11/2026
+
+- E00 concluída com leitura integral e revisão integrada dos oito documentos. E01 consolidada para entrada em E02, com detalhamentos pendentes nas etapas afetadas.
+- Os oito documentos foram confirmados na raiz e revisados em conjunto.
+- Direção visual definida pelo usuário: fintech premium, tema claro, verde profundo, laranja caju e dourado, inspirados no logotipo e na interface fictícia.
+- Escopo: front-end mobile, sem back-end, banco de dados, integração bancária, pagamentos reais ou IA generativa.
+- O terminal Windows confirmou Node.js v26.13.1 LTS, npm e npx 11.20.0 e Git 2.56.1.windows.1. O repositório Git local foi inicializado na branch `main`, com índice vazio.
+- E02 concluída com Expo SDK 58, Expo Doctor 20/20, tipagem aprovada, bundle iOS gerado pelo Metro e teste manual no iPhone confirmado pelo responsável. Os três registros moderados da mesma cadeia foram aceitos temporariamente para desenvolvimento local, com reavaliação antes da entrega e de qualquer distribuição pública. Evidências nas seções 13 e 14.
+
+## 3. Documentos de contexto
+
+| Arquivo | Estado após E01 |
+| --- | --- |
+| AGENTS.md | Presente e revisado; atualizado na consolidação de E01 |
+| README.md | Presente e revisado; atualizado na consolidação de E01 |
+| REQUIREMENTS.md | Presente e revisado; atualizado na consolidação de E01 |
+| ARCHITECTURE.md | Presente e revisado; atualizado na consolidação de E01 |
+| DESIGN_SYSTEM.md | Presente e revisado; atualizado na consolidação de E01 |
+| DATA_MODELS.md | Presente e revisado; atualizado na consolidação de E01 |
+| ROADMAP.md | Presente e revisado; atualizado na consolidação de E01 |
+| PROGRESS.md | Presente e revisado; atualizado na consolidação de E01 |
+
+## 4. Acompanhamento do ROADMAP.md
+
+| ID | Etapa | Estado | Evidência / próxima ação |
+| --- | --- | --- | --- |
+| E00 | Contextualização | Concluído | Oito arquivos lidos integralmente e consistência revisada |
+| E01 | Aprovação técnica | Concluído | Stack e decisões centrais aprovadas pelo responsável em 27/11/2026; detalhamentos posteriores registrados abaixo |
+| E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
+| E03 | Fundação visual e navegação | Pendente | Validar tokens e rotas |
+| E04 | Domínio e estado | Pendente | Aprovar modelos e regras |
+| E05 | Contas e cartões | Pendente | RF-02/03/10 |
+| E06 | Transações e categorias | Pendente | RF-04/05/10 |
+| E07 | Orçamentos | Pendente | RF-06 |
+| E08 | Metas | Pendente | RF-07 |
+| E09 | Dashboard | Pendente | RF-08 |
+| E10 | Relatórios | Pendente | RF-09 |
+| E11 | Integração e avaliação | Pendente | Testes integrados e critérios acadêmicos |
+| E12 | Entrega acadêmica | Pendente | Evidências e aceite da equipe |
+
+Estados permitidos: Pendente, Em andamento, Bloqueado, Em validação, Concluído. Pendente significa ausência de conclusão comprovada neste registro, não inspeção do código local. Marcar Concluído somente após evidência e critérios de aceite aplicáveis. Não confundir progresso documental com progresso de implementação.
+
+## 5. Decisões e detalhamentos
+
+| ID | Decisão registrada | Detalhamento pendente |
+| --- | --- | --- |
+| DP-01 | Assistente, chatbots e funcionalidades conversacionais excluídos. | Nenhum detalhamento. |
+| DP-02 | Categorias predefinidas distintas para receitas e despesas. Orçamentos só usam categorias de despesa. Sem categorias personalizáveis. | Catálogo inicial e campos obrigatórios. |
+| DP-03 | Compras em cartão debitam imediatamente a conta vinculada e contam uma única vez como despesa. Fatura, parcelamento e liquidação fora do escopo autorizado. | Saldo inicial e regras complementares de vínculos, cartões e saldo. |
+| DP-04 | Orçamentos mensais por categoria de despesa, com consumo restrito às despesas elegíveis do mês. | Unicidade, fronteiras do mês, arredondamento, excedentes, períodos e métricas dos relatórios. |
+| DP-05 | Contribuições vinculadas ao saldo de contas. | Movimentação, reserva, retirada e patrimônio. Saldo disponível separado de reserva e contribuição sem registro de despesa são propostas. |
+| DP-06 | Cadastro, visualização, edição, exclusão e filtros básicos em módulos pertinentes, com atualização dos indicadores e sem cascata automática. | Filtros, regras para referências e operações aplicáveis por módulo. |
+| DP-07 | AsyncStorage para persistência local, com tratamento de falhas e dados inválidos; sem credenciais ou dados sensíveis de cartão. | Formato dos dados, validação na restauração e recuperação em caso de falha. |
+| DP-08 | React Native, Expo, TypeScript, Expo Router, Context API, useReducer, AsyncStorage, React Native StyleSheet, Lucide React Native, React Native Gifted Charts, Jest, React Native Testing Library, Git e GitHub. | Compatibilidade e versões por etapa, configuração física e geração de IDs. |
+| DP-09 | DESIGN_SYSTEM.md aprovado. Fintech premium, tema claro, pt-BR e BRL, com ajustes de acessibilidade preservando a identidade. | Mapa detalhado de rotas, gráficos do dashboard e relatórios, datas, assets e plataformas de teste. |
+| DP-10 | Confirmações acadêmicas em aberto e sem bloqueio para E02. | Cinco pilares de POO e critérios específicos de Avaliação de Software. |
+
+Fonte das aprovações de E01: instrução do responsável pelo projeto recebida em 27/11/2026. Centavos inteiros, representação de data civil e demais convenções técnicas propostas aguardam confirmação.
+
+## 6. Registro de atividades
+
+| Data | Etapa | Atividade | Resultado / evidência |
+| --- | --- | --- | --- |
+| 26/11/2026 | E00 | Elaboração dos documentos de contexto | Oito arquivos preparados; revisão no workspace pendente |
+| 27/11/2026 | E00 | Revisão integrada dos oito arquivos | Presença confirmada; alinhamentos e riscos registrados na análise técnica |
+| 27/11/2026 | E01 | Consolidação das decisões e revisão documental | Alterados AGENTS.md, README.md, REQUIREMENTS.md, ARCHITECTURE.md, DESIGN_SYSTEM.md, DATA_MODELS.md, ROADMAP.md e PROGRESS.md. Nenhuma funcionalidade implementada. |
+| 27/11/2026 | E02 | Diagnóstico do ambiente e análise do template oficial | Somente PROGRESS.md atualizado. Nenhum arquivo de aplicativo, pasta ou dependência criado. |
+| 27/11/2026 | E02 | Retomada autorizada, instalação e validação do template Expo | Estrutura inicial instalada na raiz. Evidências e limitações na seção 11. |
+| 27/11/2026 | E02 | Migração autorizada para SDK 57 e revisão de segurança | Hermes corrigido, auditoria de 16 para seis registros. Evidências e limitações na seção 12. |
+| 27/11/2026 | E02 | Migração autorizada para SDK 58 por compatibilidade com o iPhone | Bundle iOS gerado no Windows e auditoria reduzida a três registros moderados. Evidências na seção 13. |
+| 27/11/2026 | E02 | Encerramento e inicialização autorizada do Git | Teste manual no iPhone confirmado pelo responsável. Repositório local na branch `main`, com índice vazio. |
+
+Para cada tarefa autorizada, acrescentar data, etapa, descrição, requisitos associados, arquivos alterados, resultado, evidência, bloqueios e próxima ação. Não inventar responsáveis, datas de execução, commits ou resultados.
+
+## 7. Registro de testes
+
+| Referência | Tipo | Estado | Evidência |
+| --- | --- | --- | --- |
+| CT-01 a CT-10 | Casos de REQUIREMENTS.md | Não executados neste registro | Sem evidência |
+| Casos DM de DATA_MODELS.md | Testes de domínio | Não executados neste registro | Sem evidência |
+| Expo Doctor | Verificação técnica | Aprovado no SDK 58 | 20/20 verificações. Histórico no SDK 57: 21/21; no SDK 56: 21/22. |
+| TypeScript | Verificação estática | Aprovado após ajustes | `npx.cmd tsc --noEmit` saiu com código 0 no SDK 58 |
+| Metro | Verificação local | Aprovado | `src/app` detectado, manifesto iOS com SDK 58.0.0 e bundle iOS HTTP 200 |
+| npm audit e npm audit --omit=dev | Auditoria de dependências | Três registros moderados | Uma cadeia transitiva envolvendo `minimatch`; zero registros altos |
+| iPhone físico | Teste manual pelo responsável | Aprovado no SDK 58 | Conexão ao Metro, abertura de Home e navegação Home → Explore → Home sem erros observados |
+
+Ao executar uma verificação, registrar comando ou procedimento, plataforma, resultado real, falhas, correções e reteste. Diferenciar aprovado, falhou, não executado e bloqueado. Não declarar sucesso em ambiente não testado. Não registrar dados financeiros pessoais ou segredos.
+
+## 8. Modelo de atualização por tarefa
+
+```text
+Data:
+Etapa / tarefa autorizada:
+Requisitos e critérios de aceite:
+Arquivos alterados:
+Decisões aprovadas (referência e evidência):
+Verificações executadas e resultados:
+Limitações / bloqueios:
+Estado final:
+Próxima ação proposta:
+```
+
+## 9. Regras de manutenção pelo Codex
+
+- No início de uma sessão, ler os documentos relevantes e este registro; verificar o estado real do workspace quando autorizado.
+- Atualizar PROGRESS.md após cada tarefa de desenvolvimento autorizada, preservando o histórico e corrigindo registros desatualizados com indicação da correção.
+- Não alterar requisitos, arquitetura ou escopo apenas por registrar uma atividade.
+- Não instalar dependências, iniciar outra etapa, realizar commits, pushes ou ações destrutivas sem autorização.
+- Não marcar tarefa concluída apenas porque o código foi escrito.
+- Quando houver divergência entre o registro e o código, informar a equipe e registrar evidência; não sobrescrever trabalho alheio.
+- Manter o registro objetivo, em português brasileiro, sem dados sensíveis.
+
+## 10. Diagnóstico de E02 — 27/11/2026
+
+- Comandos de inspeção: Get-Content, Get-ChildItem -Force, consulta a OSVersion e PSVersionTable, Get-Command, leitura do PATH por escopo, Test-Path, Get-ItemProperty e Get-FileHash.
+- Investigação do Git: nenhuma resolução de git.exe pelo PATH. Executável e registro de instalação não localizados nos caminhos usuais consultados. Versão indisponível. Também não foram localizados node.exe, npm.cmd ou npx.cmd.
+- Template candidato: default oficial do Expo com TypeScript e Expo Router. A referência do SDK 56 lista React Native 0.85 e mínimo Node.js 20.19.x. Escolher a versão estável compatível após verificar o Node LTS disponível. O template contém README.md próprio e o gerador pode emitir AGENTS.md. A inicialização direta na raiz não foi executada.
+- Validação: os oito documentos foram lidos. PROGRESS.md recebeu somente a atualização autorizada; os demais documentos foram conferidos por SHA-256. Sem package.json, configuração TypeScript, rotas, dependências ou servidor para validar.
+- Próxima ação: disponibilizar Node.js LTS com npm/npx e Git for Windows no terminal, reabrir o VS Code e verificar versões. Solicitar autorização para gerar o template em diretório vazio separado e incorporar apenas arquivos sem conflito, preservando os oito Markdown. E03 permanece pendente.
+
+## 11. Retomada de E02 — 27/11/2026
+
+- A equipe autorizou a geração em pasta temporária separada e a instalação local. Os bloqueios de ferramentas e estratégia do diagnóstico anterior foram resolvidos.
+- `Get-ChildItem -Force` identificou inicialmente os oito documentos. `git status --short` confirmou que a raiz está fora de um repositório. `node --version`, `npm.cmd --version`, `npx.cmd --version` e `git --version` confirmaram, respectivamente, v26.13.1, 11.20.0, 11.20.0 e 2.56.1.windows.1. `node -p "process.release.lts"` retornou Lithium.
+- O SDK 56, já registrado como candidato, exige Node.js 20.19.x ou superior conforme a referência do Expo. O registro npm informa que o React Native 0.85.3 aceita Node.js >= 25.0.0 entre suas faixas suportadas. A primeira consulta npm no sandbox retornou EACCES. O reteste com acesso autorizado confirmou os metadados de `expo-template-default@sdk-56` e `react-native@0.85`.
+- Foi executado `npx.cmd --yes create-expo-app@latest $stage --template expo-template-default@56.0.38 --no-install --no-agents-md`, com `$stage` apontando para a pasta temporária `CajuFinance-E02-56`. Após inspecionar a árvore, os manifestos, o layout e o script de reset, `Copy-Item` integrou somente `.gitignore`, `LICENSE`, `app.json`, `package.json`, `tsconfig.json`, `assets/` e `src/`, com verificação prévia de colisões. Os ajustes locais definiram `CajuFinance` como nome de exibição e `cajufinance` como nome npm, slug e esquema. `npm.cmd pkg` ajustou o nome e retirou os scripts de reset e lint, mantendo `start`, `android`, `ios` e `web`.
+- `src/app/` é a única árvore do Expo Router, com `_layout.tsx`, `index.tsx` e `explore.tsx`. O template também trouxe `src/components/`, `src/constants/`, `src/hooks/` e `src/global.css`. O TypeScript estende `expo/tsconfig.base` com modo estrito e aliases `@/*` e `@/assets/*`. A entrada npm é `expo-router/entry`.
+- `npm.cmd install --fetch-retries=1 --fetch-timeout=30000` saiu com código 0, criou `package-lock.json` e instalou 626 pacotes na raiz. A auditoria automática informou 11 alertas moderados e cinco altos. Nenhuma correção forçada foi aplicada.
+- `npm.cmd ls --depth=0` confirmou as versões diretas: Expo 56.0.24, Expo Router 56.2.22, React e React DOM 19.2.3, React Native 0.85.3, React Native Web 0.21.4, Gesture Handler 2.31.2, Reanimated 4.3.1, Safe Area Context 5.7.0, Screens 4.26.2, Worklets 0.8.3, Expo UI 56.0.26, Constants 56.0.27, Device 56.0.4, Font 56.0.7, Glass Effect 56.0.4, Image 56.0.13, Linking 56.0.19, Splash Screen 56.0.16, Status Bar 56.0.4, Symbols 56.0.7, System UI 56.0.5 e Web Browser 56.0.6. Dependências de desenvolvimento: TypeScript 6.0.3 e @types/react 19.2.18.
+- `npx.cmd expo-doctor` executou o Expo Doctor 1.21.9 via cache do npx e saiu com código 1. Passaram 21 de 22 verificações. A falha foi a regressão de memória no Hermes V1 250829098.0.10, incluído pelo React Native 0.85.3. O próprio Doctor indicou Expo SDK 57 com Expo >= 57.0.9 e React Native >= 0.86.2.
+- `npx.cmd tsc --noEmit` encontrou TS2307 e TS2882 em imports de CSS do template. Após a adição de `src/css.d.ts`, o mesmo comando saiu com código 0.
+- `npx.cmd expo start` iniciou o Metro em `http://localhost:8081`, detectou `src/app` e exibiu o QR do Expo Go. `curl.exe --fail --silent --show-error --max-time 10 http://localhost:8081/status` retornou `packager-status:running`. A verificação foi feita no Windows; a execução em dispositivo físico ou emulador continua pendente.
+- `Get-FileHash` com SHA-256 e `Compare-Object` confirmaram que os oito documentos permaneceram idênticos antes e depois da integração. Esta atualização de `PROGRESS.md` é a única alteração documental posterior. O SHA-256 anterior de `PROGRESS.md` era `DC220A636013E33E2EC9AC2366A93E4DD8A0442418E564E197DC5AB67EEEA6AC`.
+- Para reproduzir em Android físico, instalar o Expo Go específico do SDK 56 pelo seletor oficial em https://expo.dev/go?device=true&platform=android&sdkVersion=56, conectar o computador e o telefone à mesma rede, executar `npm.cmd ci` se precisar restaurar a instalação e depois `npx.cmd expo start`. Ler o QR no Expo Go. Para iOS físico, a distribuição compatível com SDK 56 exige o fluxo TestFlight da Expo.
+- Estado final de E02: em validação. Confirmar com a equipe a migração indicada pelo Expo Doctor e revisar os alertas de auditoria. Após fechar E02 e receber autorização, iniciar E03 com o mapa de rotas, os tokens e os componentes básicos.
+
+## 12. Correção técnica e validação do SDK 57 — 27/11/2026
+
+- Diagnóstico inicial com `Get-ChildItem -Force`, `Get-FileHash`, `git rev-parse --is-inside-work-tree`, `git config --get` e `npm.cmd ls --depth=0`. Ambiente confirmado: Windows 10 build 19045, Node.js 26.13.1 LTS, npm/npx 11.20.0 e Git 2.56.1.windows.1.
+- Antes de alterar o projeto, `Copy-Item` criou a cópia de recuperação em `%TEMP%\CajuFinance-E02-SDK56-97e0d510`, fora da raiz. Foram copiados os oito documentos, `package.json`, `package-lock.json`, `app.json`, `tsconfig.json`, `.gitignore` e `src/`. Os arquivos de configuração e documentos foram conferidos por SHA-256. Se for necessário reverter, restaurar os manifestos e as configurações dessa cópia e executar `npm.cmd ci` na raiz. A restauração é um procedimento de contingência e não foi executada.
+- As notas oficiais do SDK 57, o guia de atualização, a documentação de ambiente Windows e os metadados npm confirmaram a matriz estável. O SDK exige Node.js a partir de 22.13.x, o React Native 0.86.3 aceita Node.js >= 25 em sua matriz, e o template oficial 57.0.36 declara Expo ~57.0.34, Router ~57.0.32, React 19.2.3 e TypeScript ~6.0.3. As notas confirmam as correções do Hermes nas versões Expo 57.0.9 e 57.0.17.
+- `npx.cmd expo install expo@~57.0.34 --fix` saiu com código 0 e alinhou 17 dependências existentes. Durante a troca, o npm emitiu avisos de peers das versões antigas de Reanimated e Worklets. A árvore final em `npm.cmd ls --depth=0` saiu com código 0 e o Expo Doctor passou. Também houve aviso de depreciação DEP0151 do Node para a resolução da entrada ESM do Worklets durante a inclusão dos plugins.
+- Expo 56.0.24 → 57.0.34, Expo Router 56.2.22 → 57.0.32, React Native 0.85.3 → 0.86.3 e Hermes 250829098.0.10 → 250829098.0.17. React e React DOM 19.2.3, TypeScript 6.0.3, @types/react 19.2.18, React Native Web 0.21.4, Safe Area Context 5.7.0 e Screens 4.26.2 mantiveram as versões instaladas.
+- Outras versões alinhadas: @expo/ui 57.0.26, Constants 57.0.25, Device 57.0.2, Font 57.0.4, Glass Effect 57.0.5, Image 57.0.5, Linking 57.0.14, Splash Screen 57.0.12, Status Bar 57.0.1, Symbols 57.0.3, System UI 57.0.4, Web Browser 57.0.3, Gesture Handler 2.32.0, Reanimated 4.5.1 e Worklets 0.10.1. As versões anteriores estão na seção 11.
+- Arquivos alterados: `package.json`, `package-lock.json`, `app.json`, `.gitignore` e este registro. O Expo adicionou os plugins de Font, Image, Status Bar e Web Browser para dependências existentes. Nome CajuFinance, slug e esquema cajufinance, TypeScript e todos os arquivos de `src/` foram preservados. Oito documentos conferidos por SHA-256 antes desta atualização, que alterou apenas o registro.
+- `npm.cmd audit` e `npm.cmd audit --omit=dev`, incluindo as consultas estruturadas com `--json`, reportaram os mesmos totais entre si: antes, 16 (cinco altos e 11 moderados). Depois, seis (três altos e três moderados). Saíram do relatório: @expo/cli, @expo/config, @expo/config-plugins, @expo/inline-modules, @expo/local-build-cache-provider, @expo/metro-config, @expo/prebuild-config, expo-splash-screen, glob e zod.
+- Cadeia alta: expo-router 57.0.32 é direto, query-string 7.1.3 e decode-uri-component 0.2.2 são transitivos. Risco de indisponibilidade no processamento de parâmetros de URLs, caso entradas malformadas alcancem o parser. A versão 0.5.1 do pacote de decodificação corrige os dois avisos e está fora da faixa ^0.2.2. O npm recomenda Expo Router 58.0.33, fora da matriz validada. Referências: GHSA-vcc3-ghjq-m6fr e GHSA-qr28-fpjm-wq7f.
+- Cadeia moderada: expo 57.0.34 é direto, @expo/fingerprint 0.20.17 e minimatch 10.2.6 são transitivos. Risco de consumo de CPU e memória na ferramenta de fingerprint, condicionado ao processamento de padrões glob não confiáveis. A correção minimatch 11.0.1 está fora da faixa ^10.2.6. O npm sugere retornar ao Expo 52.0.49, incompatível com a matriz validada. Referência: GHSA-g3hv-75wg-m249. Foram mantidas as faixas oficiais, sem overrides ou correção forçada. Os seis registros incluem os pacotes acima das dependências com avisos próprios.
+- `npx.cmd expo-doctor` saiu com código 0, 21/21. `npx.cmd tsc --noEmit` e `npm.cmd ls --depth=0` saíram com código 0. `npx.cmd expo start` reconheceu a árvore única `src/app` e exibiu o QR do Expo Go. `curl.exe` confirmou `packager-status:running` em localhost:8081. O manifesto foi solicitado com plataforma Android e o bundle retornou HTTP 200. Isso valida a geração do bundle local; a execução em celular ou emulador segue pendente.
+- Git: a raiz permanece fora de um repositório. O padrão efetivo de inicialização é `master` e identidade Git não está configurada no contexto inspecionado. `git check-ignore --no-index`, com metadados temporários preexistentes e a raiz como árvore de trabalho, confirmou regras para dependências, caches, temporários, arquivos .env, .npmrc e credenciais. `package-lock.json` e `.env.example` podem ser versionados. Proposta, após autorização: `git init -b main`, identidade via `git config --local` e revisão de `git status --short --ignored` antes de preparar o primeiro commit.
+- Android físico: instalar Expo Go 57.0.9 pelo seletor oficial https://expo.dev/go?device=true&platform=android&sdkVersion=57, conectar o telefone e o computador à mesma rede e escanear no Expo Go o QR de `npx.cmd expo start`.
+- E02 em validação por risco residual nas duas cadeias. Próxima decisão da equipe: aguardar versões corretivas compatíveis ou autorizar a avaliação de outro SDK. E03 aguarda autorização após a decisão sobre E02. A etapa prevê validar o mapa de rotas, os tokens, os componentes básicos e os estados vazios.
+
+## 13. Compatibilidade com iPhone e migração para SDK 58 — 27/11/2026
+
+- A equipe informou que o primeiro teste físico parou na incompatibilidade entre o Expo Go SDK 58.0.0 instalado no iPhone e o projeto SDK 57. A migração para SDK 58 foi autorizada para corrigir essa diferença.
+- As [notas oficiais do SDK 58](https://expo.dev/changelog/sdk-58), o [guia de atualização](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) e os metadados do npm confirmaram estabilidade e compatibilidade. O Expo 58.1.0 estava marcado como `latest`, e o template oficial 58.0.36 indica React Native 0.88.1, React 19.3.0, Expo Router ~58.0.33 e TypeScript ~6.0.3. O Node.js 26.13.1 LTS atende à faixa de Node.js 26 ou posterior do ferramental. O Windows 10 build 19045 executou a CLI e o Metro.
+- Antes da mudança, `Copy-Item` criou a recuperação em `%TEMP%\CajuFinance-E02-SDK57-46d7d107`, com os manifestos, as configurações, os oito documentos e `src/`. As cópias de configuração e dos documentos foram conferidas por SHA-256. Para recuperar o SDK 57, restaurar os dois manifestos e os três arquivos de código alterados nesta migração a partir da cópia e executar `npm.cmd ci`.
+- A primeira execução de `npx.cmd expo install expo@~58.1.0 --fix` instalou o Expo e atualizou as faixas no manifesto, mas terminou com ERESOLVE na resolução de peers do Expo Router e Expo Symbols na árvore anterior. Foi aplicado `npm.cmd pkg set 'devDependencies.@types/react=~19.3.0'`, conforme o template, e o lockfile foi resolvido numa pasta temporária limpa com `npm.cmd --prefix $stage install --package-lock-only`. A raiz recebeu o lockfile, `npm.cmd ci` instalou 559 pacotes e `npx.cmd expo install --fix` confirmou que as dependências estavam alinhadas. Nenhuma opção de supressão de peers ou de correção forçada foi usada.
+- Versões confirmadas por `npm.cmd ls --depth=0`: Expo 57.0.34 → 58.1.0, Router 57.0.32 → 58.0.33, React Native 0.86.3 → 0.88.1, React e React DOM 19.2.3 → 19.3.0, @types/react 19.2.18 → 19.3.3 e Hermes 250829098.0.17 → 260318099.0.5. TypeScript 6.0.3 e React Native Web 0.21.4 foram mantidos. A matriz atualizou também Expo UI e os módulos Expo existentes, Gesture Handler 3.3.0, Reanimated 4.7.1, Safe Area Context 5.11.1, Screens 4.30.1 e Worklets 0.13.0.
+- Arquivos alterados: `package.json`, `package-lock.json`, `src/components/app-tabs.tsx`, `src/components/app-tabs.web.tsx`, `src/hooks/use-theme.ts` e este registro. O import das abas nativas passou à API estável do Router. O fallback de tema trata o retorno nulo do React Native e o ref da aba web usa o tipo aceito pelo Pressable. A árvore única `src/app`, seus arquivos, `app.json`, `tsconfig.json` e `.gitignore` mantiveram seus hashes. Os oito documentos mantiveram os hashes durante a migração, antes da atualização autorizada deste registro. A raiz permanece fora de um repositório Git.
+- `npx.cmd expo-doctor` saiu com código 0, 20/20. `npx.cmd tsc --noEmit` encontrou diferenças na API de tema e de ref na primeira execução e passou com código 0 após os ajustes. `npm.cmd ls --depth=0` saiu com código 0.
+- `npm.cmd audit` e `npm.cmd audit --omit=dev` reportaram três registros moderados e zero altos, contra três moderados e três altos no SDK 57. Os registros altos de Expo Router, query-string e decode-uri-component saíram do relatório. A cadeia remanescente é Expo 58.1.0 → @expo/fingerprint 0.22.0 → minimatch 10.2.6. A versão corrigida 11.0.1 excede a faixa ^10.2.6 do fingerprint, e a sugestão automática de voltar ao Expo 52.0.49 comprometeria a compatibilidade com o iPhone. O risco residual é consumo excessivo de recursos se padrões glob não confiáveis chegarem à ferramenta de fingerprint. Referência: GHSA-g3hv-75wg-m249.
+- `npx.cmd expo start` iniciou o Metro local no Windows e reconheceu `src/app`. `/status` retornou `packager-status:running`. Uma solicitação com cabeçalho `expo-platform: ios` retornou manifesto CajuFinance com SDK **58.0.0**, a mesma versão de SDK informada no Expo Go do iPhone. A URL iOS do manifesto entregou o bundle JavaScript com HTTP 200 e 8.359.729 bytes. A checagem não envolveu build nativo ou execução no aparelho. O Metro foi encerrado após a validação.
+- Para testar no iPhone, conectar Windows e iPhone à mesma rede, entrar na mesma conta Expo no terminal (`npx.cmd expo login`) e no Expo Go, iniciar `npx.cmd expo start` e escanear o QR pela Câmera do iPhone. Confirmar a abertura da tela inicial e a navegação para Explore e de volta. E02 em validação até a confirmação da equipe; E03 segue pendente de autorização.
+
+## 14. Encerramento de E02 e inicialização do Git — 27/11/2026
+
+- O responsável pelo projeto informou o resultado do teste manual em iPhone físico com Expo Go compatível com SDK 58. A conexão com o Metro foi estabelecida, a tela Home abriu, a navegação Home → Explore → Home funcionou e nenhum erro foi observado. A evidência cobre a execução inicial e as rotas de exemplo. Os testes funcionais dos módulos financeiros e o CT-01 completo permanecem planejados.
+- `npm.cmd ls expo react-native react expo-router typescript --depth=0` confirmou Expo 58.1.0, React Native 0.88.1, React 19.3.0, Expo Router 58.0.33 e TypeScript 6.0.3. Os manifestos e as dependências foram mantidos. O resultado de auditoria registrado na seção 13 continua como referência.
+- O responsável aceitou temporariamente os três registros moderados da cadeia Expo 58.1.0 → @expo/fingerprint 0.22.0 → minimatch 10.2.6 para desenvolvimento local do protótipo acadêmico. O risco residual é consumo excessivo de CPU e memória se a ferramenta de fingerprint processar padrões glob não confiáveis. Reavaliar antes da entrega e de qualquer distribuição pública.
+- Antes da inicialização, `git rev-parse --show-toplevel` confirmou que a pasta estava fora de outro repositório, `git --version` retornou 2.56.1.windows.1 e `git config --get` indicou ausência de `user.name` e `user.email`. A inicialização autorizada com `git init -b main` foi bem-sucedida. A identidade de autor fica pendente de fornecimento pelo responsável antes do primeiro commit.
+- Foram alterados somente este registro e o `.gitignore`. O `.gitignore` passou a cobrir `.npmrc` em subpastas, `.netrc` e `.git-credentials`. `git check-ignore -v` confirmou a cobertura de dependências, caches, temporários, arquivos de ambiente, autenticação e credenciais. A verificação de padrões comuns de tokens e chaves nos candidatos não encontrou correspondências.
+- `git status` confirmou a branch `main` e `git status --short --ignored` mostrou `.expo/`, `node_modules/` e `expo-env.d.ts` como ignorados. `git ls-files --others --exclude-standard` listou 57 candidatos, incluindo os oito documentos, `src/`, `assets/`, `package.json`, `package-lock.json`, `app.json`, `tsconfig.json`, `.gitignore` e `LICENSE`. O índice está vazio e o repositório está sem commits e remotos.
+- E02 concluída. Sugestão para o primeiro commit: `chore: inicializa CajuFinance com Expo SDK 58`. E03 aguarda autorização para validar o mapa de rotas e iniciar os tokens, componentes básicos e estados vazios.
+
+## 15. Preparação do primeiro commit — 27/11/2026
+
+- Conferidos os oito documentos de contexto, o estado concluído da E02 e a branch local `main`. O repositório estava com índice vazio e sem remotos na inspeção inicial.
+- A revisão de `.gitignore` e dos 57 candidatos confirmou a exclusão de dependências instaladas, caches do Expo e arquivos locais gerados. A busca por padrões comuns de credenciais, chaves privadas e tokens nos candidatos não encontrou correspondências.
+- `npx.cmd expo-doctor` passou em 20/20 verificações e `npx.cmd tsc --noEmit` saiu com código 0.
+- A identidade informada pelo responsável foi configurada exclusivamente via `git config --local`. O primeiro commit local foi autorizado com a mensagem `chore: inicializa CajuFinance com Expo SDK 58`. E03 permanece pendente de autorização.
