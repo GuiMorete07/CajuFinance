@@ -158,4 +158,4 @@ Centralizar tokens em `src/theme` conforme ARCHITECTURE.md. Usar React Native St
 
 ## 12. Decisões pendentes e próximos passos
 
-Direção visual, tema claro, tokens, tipografia, espaçamentos, componentes de referência e mapa de rotas foram aprovados. O logotipo oficial está disponível e sua aplicação visual está planejada para a E03.4. Ainda devem ser definidos a apresentação de datas, os gráficos e as plataformas de teste. Os resultados de acessibilidade devem ser verificados nas telas renderizadas.
+Direção visual, tema claro, tokens, tipografia, espaçamentos, componentes de referência e mapa de rotas foram aprovados. O logotipo oficial foi aplicado no cabeçalho do Início na E03.4. Ainda devem ser definidos a apresentação de datas, os gráficos e as plataformas de teste. Os resultados de acessibilidade devem ser verificados nas telas renderizadas.
