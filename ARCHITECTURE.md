@@ -22,7 +22,7 @@ CajuFinance/
 ├── DATA_MODELS.md
 ├── ROADMAP.md
 ├── PROGRESS.md
-└── src/                    # estrutura proposta, ainda não criada
+└── src/                    # estrutura lógica, criada por etapas
     ├── app/                # única árvore de rotas e layouts do Expo Router
     ├── screens/            # telas dos módulos financeiros
     ├── components/         # componentes visuais reutilizáveis
@@ -36,7 +36,7 @@ CajuFinance/
     └── assets/             # imagens e ícones aprovados
 ```
 
-O Expo Router define o ponto de entrada e usa uma única árvore de rotas. A localização sugerida em `src/app/` deve ser conferida com o template aprovado. Rotas e layouts compõem as telas de `src/screens/`, que podem usar a API de navegação sem importar módulos de rota. Criar módulos e pastas conforme forem necessários. A organização dos testes será confirmada na configuração.
+O Expo Router define o ponto de entrada e usa uma única árvore de rotas em `src/app/`, confirmada na base do SDK 58. Rotas e layouts compõem as telas de `src/screens/`, que podem usar a API de navegação sem importar módulos de rota. Criar módulos e pastas conforme forem necessários. A organização dos testes será confirmada na configuração.
 
 ## 4. Responsabilidades e dependências
 
@@ -84,7 +84,20 @@ Context API e useReducer foram aprovados. O reducer mantém atualizações puras
 | Relatórios | RF-09 | Distribuição de despesas e evolução financeira |
 | Navegação e formulários | RF-01, RF-10 | Acesso às telas e validação das entradas |
 
-A quantidade de telas, nomes das rotas, padrão de navegação e posição dos controles serão definidos com os protótipos e DESIGN_SYSTEM.md. Não criar telas de login, chatbot, configurações ou outros módulos não aprovados. Edição, exclusão e filtros básicos estão aprovados nos módulos pertinentes. Os filtros e as regras de exclusão de registros referenciados ainda precisam ser detalhados.
+### Mapa aprovado na E03.1
+
+A pilha raiz em `src/app/_layout.tsx` abriga o grupo `(tabs)` com `Tabs` do Expo Router e o grupo `(complementares)`, apresentado sem barra inferior. Os grupos organizam os layouts sem acrescentar segmentos aos caminhos.
+
+| Destino | Caminhos e entradas |
+| --- | --- |
+| Abas | `/` (Início), `/transacoes`, `/metas` e `/relatorios` |
+| Listagens complementares | `/contas`, `/cartoes` e `/orcamentos`, acessíveis pelo Início |
+| Cadastros | `/contas/nova`, `/cartoes/novo`, `/orcamentos/novo`, `/transacoes/nova` e `/metas/nova`, acessíveis pelo módulo correspondente |
+| Edição | `/<modulo>/[id]/editar` para os cinco módulos com cadastro, conforme as operações aplicáveis e as regras aprovadas |
+
+Voltar ou cancelar retorna à origem. Um acesso direto sem histórico retorna à listagem ou aba do módulo. Uma rota desconhecida oferece retorno ao Início. A edição de registro inexistente informa o problema e oferece retorno ao módulo. Cadastro e edição compartilham o formulário de cada módulo.
+
+A E03.4 implementará as quatro abas e as listagens complementares iniciais. Os formulários funcionais e as rotas dinâmicas entram nas etapas dos módulos. Filtros ficam nas listagens e a exclusão parte de uma ação contextual com confirmação, conforme DP-06. Os filtros e as regras de exclusão de registros referenciados ainda precisam ser detalhados. As exclusões de escopo do REQUIREMENTS.md continuam aplicáveis.
 
 ## 7. Modelagem e Programação Orientada a Objetos
 

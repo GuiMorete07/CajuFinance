@@ -87,7 +87,7 @@ Persistir os registros localmente via AsyncStorage entre sessões. Tratar falhas
 | DP-06 | Operações básicas aprovadas nos módulos pertinentes. Definir filtros e exclusão de registros referenciados. | Operações e integridade |
 | DP-07 | AsyncStorage aprovado. Definir formato e tratamento de falhas e dados inválidos. | Persistência local |
 | DP-08 | Stack aprovada. Verificar ambiente, versões e dependências de cada etapa; definir geração de IDs. | Ambiente e dependências |
-| DP-09 | Design system, pt-BR e BRL aprovados. Validar acessibilidade nas plataformas escolhidas, detalhes de datas e especificação dos gráficos. | Interface e validação |
+| DP-09 | Design system, tema claro, pt-BR, BRL e mapa de navegação da E03.1 aprovados. Validar acessibilidade nas plataformas escolhidas, detalhes de datas e especificação dos gráficos. | Interface e validação |
 | DP-10 | Cinco pilares de POO e critérios de Avaliação de Software pendentes; não bloqueiam E02. | Modelagem e avaliação acadêmica |
 
 O Codex deve sinalizar decisões que bloqueiem uma tarefa e aguardar aprovação, sem preencher lacunas silenciosamente.

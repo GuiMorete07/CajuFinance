@@ -26,6 +26,16 @@ O escopo permanece exclusivamente front-end, com React Native e TypeScript como 
 
 As etapas E04 a E10 podem ser divididas em tarefas menores. E04 pode evoluir junto aos módulos, sem implementar regras ainda indefinidas. A estrutura visual inicial do dashboard pode surgir em E03, mas só será considerada funcional em E09 após integração dos cálculos. Testes devem ocorrer durante todas as etapas, não apenas em E11.
 
+### Divisão aprovada da E03
+
+| Tarefa | Entrega e aceite |
+| --- | --- |
+| E03.1 | Validar o mapa de rotas, a estrutura das abas e a estratégia de retorno. |
+| E03.2 | Implementar os tokens visuais, validar o logotipo original e a referência visual, e documentar seus usos. |
+| E03.3 | Criar os componentes reutilizáveis básicos e seus estados visuais. |
+| E03.4 | Implementar a navegação e as telas iniciais em pt-BR, incluindo o logotipo oficial no cabeçalho do Início. Os formulários funcionais entram nas etapas dos respectivos módulos. |
+| E03.5 | Validar aparência, navegação e acessibilidade nas plataformas disponíveis, com evidências das verificações realizadas. |
+
 ## 3. Decisões e bloqueios
 
 A stack, a persistência local, a direção visual e as regras centrais aprovadas em E01 estão registradas em PROGRESS.md. Consultar seus detalhamentos e REQUIREMENTS.md antes de cada tarefa. A DP-10 continua aberta e não bloqueia E02.

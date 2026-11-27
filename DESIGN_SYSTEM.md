@@ -5,9 +5,9 @@ Versão 1.0 — referência visual aprovada em E01. Ajustes de contraste, legibi
 ## 1. Identidade e referências
 
 - Estilo aprovado pelo usuário: fintech premium, moderna, elegante, intuitiva, exclusivamente em tema claro.
-- Referência 1: logotipo com caju laranja, folhas verdes, seta ascendente e gráficos verdes/amarelos.
-- Referência 2: interface fictícia com fundo claro natural, saldo em card verde profundo, gráfico dourado, atalhos arredondados, cards verdes e laranja e navegação inferior.
-- A referência é visual, não funcional. Não copiar nomes, valores, dados bancários, avatar, barra do navegador ou recursos não aprovados.
+- Logotipo oficial em `src/assets/brand/logo-cajufinance.jpeg`, com caju laranja, folhas verdes, seta ascendente e elementos gráficos em verde e amarelo.
+- Referência visual em `docs/references/dashboard-reference.jpeg`. Orienta a hierarquia e os espaçamentos, o fundo claro, o card principal verde profundo, os destaques dourados em gráficos, os cards arredondados, os atalhos com ícones, os cards verdes de contas, os cards laranja de cartões e a barra com quatro abas.
+- Manter a referência como material de design fora dos recursos da interface. Implementar a interface com componentes React Native e com os requisitos aprovados, sem usar a imagem como fundo ou reproduzir nomes, valores, informações bancárias, avatar, barra do navegador ou funcionalidades ilustradas fora do escopo.
 - Verde profundo predomina na interface; laranja identifica a marca e dourado destaca informações pontuais. Preservar espaço em branco e evitar excesso de gradientes, sombras e ornamentos.
 
 ## 2. Tokens de cor
@@ -36,6 +36,20 @@ Tokens aprovados como referência visual, sujeitos a ajustes de acessibilidade.
 
 Não usar branco pequeno sobre laranja vivo ou dourado sem verificar contraste. Preferir texto escuro sobre dourado. Para cards laranja com texto branco, utilizar orangeAccessible como fundo sólido ou variante validada. Cor não deve ser o único indicador de estado.
 
+### Combinações para o tema claro
+
+| Uso | Combinação | Contraste calculado |
+| --- | --- | --- |
+| Texto e texto secundário | `text` e `textMuted` sobre `background` | 11,26:1 e 4,69:1 |
+| Botão principal e card de saldo | `onPrimary` sobre `primary` e sobre `primaryDeep` | 8,89:1 e 12,17:1 |
+| Botão laranja e destaque dourado | Branco sobre `orangeAccessible` e `text` sobre `gold` | 6,28:1 e 6,33:1 |
+| Feedback textual | `success` e `danger` sobre `background` | 5,45:1 e 4,79:1 |
+| Contorno de controle | `controlBorder` sobre `background` e `surface` | 3,02:1 e 3,22:1 |
+| Contorno de foco | `primary` sobre `background` | 8,33:1 |
+| Indicadores no card escuro | `incomeOnDark` e `expenseOnDark` sobre `primaryDeep` | 8,46:1 e 8,74:1 |
+
+Branco sobre `brandOrange` (3,24:1) ou `gold` (1,90:1) fica abaixo da meta para texto normal. Usar essas cores como detalhes decorativos ou com primeiro plano validado. Reservar `border` para divisores decorativos. Os valores acima são de cores sólidas; verificar o contraste na tela quando houver transparência ou sobreposição.
+
 ## 3. Tipografia
 
 Usar inicialmente a fonte nativa da plataforma (sem instalar fontes). Preferir números tabulares quando suportados. Tamanhos em unidades lógicas do React Native, com escala de fonte do sistema habilitada.
@@ -61,6 +75,8 @@ Permitir quebra e adaptação de valores grandes; não truncar valores monetári
 - Área de toque mínima proposta: 48 × 48 unidades lógicas.
 - Sombras discretas, bordas suaves e superfícies limpas. Gradientes opcionais apenas se houver suporte aprovado; fallback sólido obrigatório.
 - Respeitar áreas seguras, teclado, rolagem, diferentes larguras e escala de texto. Não fixar alturas que cortem conteúdo.
+
+Na implementação inicial de `src/theme`, bordas decorativa e de controle têm 1 unidade, e a borda de foco tem 2. O raio para elementos arredondados é 999. A sombra de superfície usa verde profundo, deslocamento (0, 2), opacidade 0,08 e raio 6 no iOS, e elevação 2 no Android. Esses ajustes seguem a diretriz de sombras discretas e serão conferidos com os componentes renderizados.
 
 ## 5. Componentes reutilizáveis
 
@@ -100,8 +116,8 @@ Nomes são sugestões de implementação, não exigência de criar todos os arqu
 - Relatórios (RF-09): distribuição de despesas e evolução financeira com legendas e valores reais dos registros locais.
 - Formulários (RF-10): rótulos, validação junto ao campo e feedback claro.
 
-### Navegação proposta (RF-01)
-Barra inferior com Início, Transações, Metas e Relatórios, como na referência. Contas/cartões e Orçamentos devem ter entradas claramente identificadas no dashboard. Validar com a equipe o mapa de rotas antes da implementação. Não incluir login, perfil, chatbot ou configurações não aprovadas. Ocultar saldo, filtros de 7/30 dias e detalhes de fatura vistos na imagem não estão incluídos pela imagem. Os filtros básicos aprovados serão definidos separadamente em DP-06.
+### Navegação aprovada (RF-01)
+Barra inferior com Início, Transações, Metas e Relatórios, usando `Tabs` do Expo Router. Contas, Cartões e Orçamentos têm entradas claramente identificadas no Início e abrem na pilha raiz, com a barra inferior oculta. Usar ícones e rótulos visíveis, destaque verde e estado de seleção acessível. O mapa e a estratégia de retorno constam em ARCHITECTURE.md. Não incluir login, perfil, chatbot ou configurações não aprovadas. Ocultar saldo, filtros de 7/30 dias e detalhes de fatura vistos na imagem não estão incluídos pela imagem. Os filtros básicos aprovados serão definidos separadamente em DP-06.
 
 ## 7. Gráficos e indicadores
 
@@ -114,7 +130,9 @@ Barra inferior com Início, Transações, Metas e Relatórios, como na referênc
 
 ## 8. Logotipo e iconografia
 
-Preservar o logotipo fornecido, suas proporções e cores; não distorcer, recortar elementos ou redesenhar sem autorização. Usar sobre fundo claro com margem de respiro. Não exigir versão vetorial ou ícone simplificado inexistente. A imagem original deve ser fornecida ao repositório quando a equipe aprovar a organização de assets. Usar ícones simples de traço consistente, com rótulos e acessibilidade. Lucide React Native está aprovada para a iconografia.
+O arquivo original em `src/assets/brand/logo-cajufinance.jpeg` deve ser preservado integralmente. Na E03.4, aplicar a marca no cabeçalho do Início com `Image` do React Native e referência estática por `require` literal. Usar fundo claro, margem de respiro conforme os tokens e uma caixa dimensionada proporcionalmente, com `resizeMode="contain"` para preservar o desenho inteiro. Quando o título acessível já anunciar CajuFinance, tratar a imagem como decorativa. Quando a imagem for a única identificação da marca, fornecer o rótulo acessível “CajuFinance”. O ícone do aplicativo e a splash ficam fora dessa aplicação.
+
+Usar ícones simples de traço consistente, com rótulos e acessibilidade. Lucide React Native está aprovada para a iconografia, condicionada à verificação de compatibilidade antes da instalação.
 
 ## 9. Acessibilidade e qualidade
 
@@ -140,4 +158,4 @@ Centralizar tokens em `src/theme` conforme ARCHITECTURE.md. Usar React Native St
 
 ## 12. Decisões pendentes e próximos passos
 
-Direção visual, tema claro, tokens, tipografia, espaçamentos e componentes estão aprovados como referência. Validar o mapa detalhado de rotas, a organização dos assets, a apresentação de datas, os gráficos e as plataformas de teste. Os resultados de acessibilidade devem ser verificados nas telas renderizadas.
+Direção visual, tema claro, tokens, tipografia, espaçamentos, componentes de referência e mapa de rotas foram aprovados. O logotipo oficial está disponível e sua aplicação visual está planejada para a E03.4. Ainda devem ser definidos a apresentação de datas, os gráficos e as plataformas de teste. Os resultados de acessibilidade devem ser verificados nas telas renderizadas.

@@ -12,6 +12,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 - Escopo: front-end mobile, sem back-end, banco de dados, integração bancária, pagamentos reais ou IA generativa.
 - O terminal Windows confirmou Node.js v26.13.1 LTS, npm e npx 11.20.0 e Git 2.56.1.windows.1. O repositório Git local foi inicializado na branch `main`, com índice vazio.
 - E02 concluída com Expo SDK 58, Expo Doctor 20/20, tipagem aprovada, bundle iOS gerado pelo Metro e teste manual no iPhone confirmado pelo responsável. Os três registros moderados da mesma cadeia foram aceitos temporariamente para desenvolvimento local, com reavaliação antes da entrega e de qualquer distribuição pública. Evidências nas seções 13 e 14.
+- E03.1 aprovada pelo responsável. E03.2 concluída com os tokens aprovados e os arquivos visuais oficiais disponíveis e validados. A aplicação da marca no cabeçalho do Início está prevista para E03.4.
 
 ## 3. Documentos de contexto
 
@@ -33,7 +34,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E00 | Contextualização | Concluído | Oito arquivos lidos integralmente e consistência revisada |
 | E01 | Aprovação técnica | Concluído | Stack e decisões centrais aprovadas pelo responsável em 27/11/2026; detalhamentos posteriores registrados abaixo |
 | E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
-| E03 | Fundação visual e navegação | Pendente | Validar tokens e rotas |
+| E03 | Fundação visual e navegação | Em andamento | E03.1 aprovada. E03.2 concluída com tokens e recursos visuais verificados. E03.3 aguarda autorização. |
 | E04 | Domínio e estado | Pendente | Aprovar modelos e regras |
 | E05 | Contas e cartões | Pendente | RF-02/03/10 |
 | E06 | Transações e categorias | Pendente | RF-04/05/10 |
@@ -58,7 +59,7 @@ Estados permitidos: Pendente, Em andamento, Bloqueado, Em validação, Concluíd
 | DP-06 | Cadastro, visualização, edição, exclusão e filtros básicos em módulos pertinentes, com atualização dos indicadores e sem cascata automática. | Filtros, regras para referências e operações aplicáveis por módulo. |
 | DP-07 | AsyncStorage para persistência local, com tratamento de falhas e dados inválidos; sem credenciais ou dados sensíveis de cartão. | Formato dos dados, validação na restauração e recuperação em caso de falha. |
 | DP-08 | React Native, Expo, TypeScript, Expo Router, Context API, useReducer, AsyncStorage, React Native StyleSheet, Lucide React Native, React Native Gifted Charts, Jest, React Native Testing Library, Git e GitHub. | Compatibilidade e versões por etapa, configuração física e geração de IDs. |
-| DP-09 | DESIGN_SYSTEM.md aprovado. Fintech premium, tema claro, pt-BR e BRL, com ajustes de acessibilidade preservando a identidade. | Mapa detalhado de rotas, gráficos do dashboard e relatórios, datas, assets e plataformas de teste. |
+| DP-09 | DESIGN_SYSTEM.md e mapa da E03.1 aprovados. Fintech premium, tema claro, pt-BR e BRL, com ajustes de acessibilidade preservando a identidade. Logotipo oficial e referência visual entregues e validados. | Aplicação da marca na E03.4, gráficos do dashboard e relatórios, datas e plataformas de teste. |
 | DP-10 | Confirmações acadêmicas em aberto e sem bloqueio para E02. | Cinco pilares de POO e critérios específicos de Avaliação de Software. |
 
 Fonte das aprovações de E01: instrução do responsável pelo projeto recebida em 27/11/2026. Centavos inteiros, representação de data civil e demais convenções técnicas propostas aguardam confirmação.
@@ -186,3 +187,26 @@ Próxima ação proposta:
 - A revisão de `.gitignore` e dos 57 candidatos confirmou a exclusão de dependências instaladas, caches do Expo e arquivos locais gerados. A busca por padrões comuns de credenciais, chaves privadas e tokens nos candidatos não encontrou correspondências.
 - `npx.cmd expo-doctor` passou em 20/20 verificações e `npx.cmd tsc --noEmit` saiu com código 0.
 - A identidade informada pelo responsável foi configurada exclusivamente via `git config --local`. O primeiro commit local foi autorizado com a mensagem `chore: inicializa CajuFinance com Expo SDK 58`. E03 permanece pendente de autorização.
+
+## 16. Aprovação da E03.1 e execução da E03.2 — 27/11/2026
+
+- O responsável aprovou as abas Início, Transações, Metas e Relatórios com `Tabs` do Expo Router. Contas, Cartões e Orçamentos partem do Início e abrem na pilha raiz com a barra inferior oculta. Foram aprovados o mapa e a estratégia de retorno, o tema claro, os ajustes de contraste e a divisão em cinco tarefas. Os formulários funcionais entram nas etapas dos seus módulos. A instalação de Lucide React Native depende de verificação de compatibilidade.
+- Criados `src/theme/index.ts` e `src/assets/brand/README.md`. O tema centraliza paleta, usos semânticos, tipografia nativa com escala do sistema, espaçamentos, raios, bordas, sombras para iOS e Android e alvo mínimo de 48 unidades lógicas. A espessura de borda, o raio arredondado e os parâmetros de sombra ficaram documentados como escolhas de implementação.
+- Atualizados `ARCHITECTURE.md`, `REQUIREMENTS.md`, `DESIGN_SYSTEM.md`, `ROADMAP.md` e este registro. As combinações de contraste para texto, botões, controles e elementos decorativos constam no design system. As proporções calculadas referem-se a cores sólidas.
+- `npx.cmd tsc --noEmit` passou com código 0 e `npx.cmd expo-doctor` passou em 20/20 verificações. `git diff --check` saiu com código 0. `git status --short` listou somente os arquivos esperados da tarefa. O Git emitiu avisos de conversão de finais de linha na cópia de trabalho.
+- A primeira tentativa de iniciar o Metro combinou `--offline` e `--localhost`, opções que a CLI trata como mutuamente exclusivas. O reteste com `npx.cmd expo start --offline --port 8082` iniciou o Metro e reconheceu `src/app`. O endpoint `/status` retornou `packager-status:running`. O servidor foi encerrado ao final. A validação visual dos tokens em telas do produto depende de sua aplicação em etapas posteriores.
+- E03.2 com tokens concluídos e integração do logotipo pendente de entrega do arquivo original. A pasta da marca está preparada. E03.3 aguarda autorização para iniciar os componentes reutilizáveis. A base Expo SDK 58, os exemplos, o ícone e a splash foram preservados.
+
+## 17. Validação dos recursos visuais da E03.2 — 27/11/2026
+
+- O responsável aprovou o relatório dos tokens e forneceu o original `src/assets/brand/logo-cajufinance.jpeg` (1178 × 1280 px, 83.205 bytes) e a referência `docs/references/dashboard-reference.jpeg` (592 × 1280 px, 71.510 bytes). Os dois arquivos passaram na inspeção visual, na verificação dos marcadores JPEG e na decodificação com System.Drawing. Os hashes SHA-256 conferidos antes e depois da documentação permaneceram idênticos.
+- A configuração do Metro reconheceu `.jpeg`, e a leitura de metadados do logotipo retornou um recurso estático JPEG de 1178 × 1280 nas resoluções de plataforma iOS e Android. A aplicação em tela aguarda E03.4. A checagem validou o recurso no empacotador, sem um teste visual no dispositivo.
+- Atualizados `DESIGN_SYSTEM.md`, `ROADMAP.md`, `src/assets/brand/README.md` e este registro. Na E03.4, aplicar o original no cabeçalho do Início com dimensionamento proporcional, margem de respiro e identificação acessível quando necessária. A captura do dashboard orienta o design e permanece em `docs/references/`, fora da interface.
+- `npx.cmd tsc --noEmit` e `git diff --check` contra o primeiro commit passaram. O Git emitiu apenas avisos de finais de linha. `git status --short` confirmou cinco documentos de contexto modificados e quatro arquivos novos no conjunto acumulado. A revisão incluiu o diff completo dos documentos e os arquivos novos. A configuração Expo, as dependências, as rotas, o ícone e a splash foram preservados.
+- E03.2 concluída com os tokens aprovados e os recursos disponíveis e validados. E03.3 aguarda autorização para os componentes básicos. E03.4 aguarda a implementação da navegação e das telas iniciais, com aplicação visual da marca.
+
+## 18. Aprovação da E03.2 e preparação do segundo commit — 27/11/2026
+
+- O responsável aprovou o relatório final da E03.2 e autorizou o segundo commit abrangendo os nove arquivos das etapas E03.1 e E03.2. A preparação confirmou `main`, o primeiro commit `ede69db2126133e5a9d4506f6332ea2ef9cb906f`, a identidade Git local e o índice inicialmente vazio. A E03.1 tem o mapa aprovado e a E03.2 está concluída. A E03.3 aguarda autorização.
+- `npx.cmd tsc --noEmit` e `git diff --check` passaram. `npx.cmd expo-doctor` aprovou 20/20 verificações. `git status --short` mostrou somente os caminhos autorizados. Os manifestos, o Expo SDK 58 e as rotas atuais foram preservados. A busca por padrões comuns de credenciais nos arquivos de texto não encontrou correspondências.
+- Após a revisão da captura, o responsável confirmou que os dados visíveis estão autorizados para versionamento e aprovou a inclusão do JPEG original no segundo commit. A captura permanece como referência de design.
