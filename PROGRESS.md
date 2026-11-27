@@ -34,7 +34,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E00 | Contextualização | Concluído | Oito arquivos lidos integralmente e consistência revisada |
 | E01 | Aprovação técnica | Concluído | Stack e decisões centrais aprovadas pelo responsável em 27/11/2026; detalhamentos posteriores registrados abaixo |
 | E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
-| E03 | Fundação visual e navegação | Em andamento | E03.1 aprovada. E03.2 concluída com tokens e recursos visuais verificados. E03.3 aguarda autorização. |
+| E03 | Fundação visual e navegação | Em andamento | E03.1 aprovada. E03.2 concluída. E03.3 aprovada. E03.4 aguarda autorização. |
 | E04 | Domínio e estado | Pendente | Aprovar modelos e regras |
 | E05 | Contas e cartões | Pendente | RF-02/03/10 |
 | E06 | Transações e categorias | Pendente | RF-04/05/10 |
@@ -210,3 +210,17 @@ Próxima ação proposta:
 - O responsável aprovou o relatório final da E03.2 e autorizou o segundo commit abrangendo os nove arquivos das etapas E03.1 e E03.2. A preparação confirmou `main`, o primeiro commit `ede69db2126133e5a9d4506f6332ea2ef9cb906f`, a identidade Git local e o índice inicialmente vazio. A E03.1 tem o mapa aprovado e a E03.2 está concluída. A E03.3 aguarda autorização.
 - `npx.cmd tsc --noEmit` e `git diff --check` passaram. `npx.cmd expo-doctor` aprovou 20/20 verificações. `git status --short` mostrou somente os caminhos autorizados. Os manifestos, o Expo SDK 58 e as rotas atuais foram preservados. A busca por padrões comuns de credenciais nos arquivos de texto não encontrou correspondências.
 - Após a revisão da captura, o responsável confirmou que os dados visíveis estão autorizados para versionamento e aprovou a inclusão do JPEG original no segundo commit. A captura permanece como referência de design.
+
+## 19. Componentes reutilizáveis da E03.3 — 27/11/2026
+
+- A tarefa iniciou com o diretório de trabalho limpo e HEAD em `b0da94b4546b0a42ee90accc4c8539cf451b3f47`. Foram consultados os oito documentos e inspecionados o tema, os componentes, as rotas e os dois recursos visuais.
+- Criados `src/components/ui/screen-container.tsx`, `buttons.tsx`, `section-header.tsx`, `states.tsx` e `index.ts`. A entrada central expõe ScreenContainer, PrimaryButton, SecondaryButton, SectionHeader, EmptyState e ErrorState. Os componentes usam o tema claro, a tipografia com escala do sistema e os tokens de `src/theme`.
+- ScreenContainer permite rolagem e áreas seguras por borda. O padrão é não adicionar insets próprios, e a tela pode indicar as bordas ainda não cobertas pelo navegador. Os botões compartilham estilos, alvo mínimo de 48 × 48 e bloqueio de ações quando desabilitados ou carregando. Cabeçalhos e estados renderizam ações somente com callback. Os estados aceitam elementos visuais decorativos, e a mensagem de erro usa texto e semântica de alerta.
+- `npx.cmd tsc --noEmit` passou após a implementação e os ajustes finais. `npx.cmd expo-doctor` aprovou 20/20 verificações. Um teste temporário em Node com as primitivas React Native simuladas verificou ações, estados de botão, área mínima, rolagem, áreas seguras e o papel de alerta. `git diff --check` passou. Os hashes SHA-256 das imagens permaneceram idênticos.
+- E03.3 implementada e verificada localmente. Os componentes ainda aguardam integração às telas na E03.4 e verificação visual e de acessibilidade em dispositivo na E03.5. As rotas atuais, o SDK 58 e as dependências foram preservados.
+
+## 20. Aprovação da E03.3 e preparação do terceiro commit — 27/11/2026
+
+- O responsável aprovou o relatório da E03.3 e autorizou o terceiro commit com este registro e os cinco arquivos de `src/components/ui` criados na etapa. A revisão confirmou a branch `main`, o commit anterior `b0da94b4546b0a42ee90accc4c8539cf451b3f47` e a identidade Git local preservada.
+- A revisão confirmou a tipagem explícita, o uso dos tokens centralizados, o compartilhamento da lógica de apresentação dos botões e estados e os atributos de acessibilidade. `npx.cmd tsc --noEmit`, `npx.cmd expo-doctor` (20/20) e `git diff --check` passaram. `git status --short` listou somente os arquivos autorizados. SDK 58, rotas, dependências e imagens oficiais foram preservados.
+- O teste anterior em Node usou primitivas React Native simuladas e foi executado sem gerar arquivo de teste no projeto. A validação visual e de acessibilidade em dispositivos físicos permanece pendente. E03.4 aguarda autorização.
