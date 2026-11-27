@@ -28,6 +28,7 @@ CajuFinance/
     ├── components/         # componentes visuais reutilizáveis
     ├── domain/
     │   ├── models/         # entidades e tipos do domínio
+    │   ├── services/       # operações sobre coleções e agregação monetária
     │   └── rules/          # cálculos e validações financeiras
     ├── persistence/        # leitura e gravação via AsyncStorage
     ├── state/              # estado compartilhado e operações locais
@@ -114,6 +115,22 @@ Na E04.2, fábricas validam os campos de cada entidade, e `Transaction` encapsul
 E04-D16 define que a E04.3 deve validar os centavos de entrada, convertê-los para `BigInt` e manter a precisão inteira durante toda a agregação. Antes de expor o resultado, a regra deve conferir a faixa de inteiros seguros, converter para `number` quando possível ou emitir erro estruturado. Assim, `MAX_SAFE_INTEGER + 2 − 2` é representável independentemente da ordem dos registros. Os helpers de adição e subtração da E04.2 continuam verificando cada resultado individual. Contratos serializáveis, estado global, atributos persistidos, snapshots do AsyncStorage e JSON continuam usando somente `number` para dinheiro.
 
 E04-D17 aceita registros simples do ambiente atual e objetos com protótipo nulo, que também podem representar mapas de dados próprios. As fábricas validam uma cópia sem protótipo, obtida por descritores, e rejeitam arrays, nulos, instâncias com outros protótipos e acessores, inclusive em origens aninhadas. As fábricas continuam retornando apenas os campos validados e congelados. A inspeção de descritores não constitui isolamento de objetos JavaScript ativos, como proxies.
+
+Na E04.3.1, `domain/services` reúne funções que operam sobre os contratos já validados pelas fábricas. `FinancialCollections` contém seis coleções somente leitura e usa `TransactionData`. A criação do conjunto copia e congela os arrays e verifica IDs duplicados por coleção. Os prefixos validados distinguem os tipos. As consultas recebem coleções de registros previamente validados e com IDs únicos. A validação integral de dados externos fica para as etapas de validação global e persistência.
+
+Os resolutores conferem conta de cartão, origem de transação, conta efetiva e vínculos de movimentos de metas. Uma compra por cartão retorna a conta vinculada e preserva o registro original como única despesa. `sumMoneyExact` valida cada parcela em centavos, acumula em `BigInt` e retorna `Money` após verificar a faixa final. Os serviços são independentes da interface, do armazenamento e do relógio.
+
+Na E04.3.2, as validações de proposta reutilizam as fábricas. O histórico da conta considera transações de origem direta ou por cartão e movimentos vinculados à conta. A validação de cartão verifica sua conta e o histórico de compras antes de aceitar uma troca de vínculo. A validação de transação recebe a data civil atual explicitamente. Os filtros são combinados por interseção e preservam a ordem original. Esses serviços verificam as regras do recorte da E04.3.2. A autorização de uma mutação depende também das invariantes globais e das reservas das etapas seguintes.
+
+Saldos individuais e patrimônio consolidado agregam diretamente o saldo inicial e as parcelas assinadas das transações. Cada resultado solicitado tem uma única verificação de faixa final. Um subtotal de receitas, despesas ou saldo individual pode ultrapassar a faixa mesmo quando o resultado de outro cálculo é representável.
+
+Na E04.3.3, a validação de orçamento usa a fábrica e verifica a unicidade da categoria de despesa por mês, ignorando o próprio ID nas edições. O cálculo de consumo percorre uma vez as transações validadas, selecionando despesas pela categoria e pelo mês civil da data. Compras por cartão seguem o mesmo critério das despesas diretas. Limite, consumo, restante e excesso usam centavos inteiros. O percentual é derivado com escala inteira em `BigInt` antes da conversão para `number` e pode ultrapassar 100%. A comparação monetária usa centavos e o excesso tem caráter informativo, conforme E04-D06.
+
+Na E04.3.4, contribuições e retiradas formam saldos líquidos por par conta–meta. As reservas da conta somam todos os pares, e o acumulado da meta reúne suas contas. Cada par deve ser não negativo. O saldo disponível é o saldo total menos a reserva da conta. A cobertura de reservas ativas pode ser verificada isoladamente para uso na E04.3.5. Saldos, reservas e progresso usam intermediários exatos. A data atual é recebida pelo serviço de validação de novos movimentos, que usa a data-base da conta e aceita correções por novo movimento compensatório. O progresso é derivado e o prazo é informativo.
+
+Na E04.3.5, `validateFinancialState` reconstrói coleções pelas fábricas e valida IDs, referências, datas, orçamentos e reservas com data civil fornecida pelo chamador. Movimentos históricos podem anteceder essa data dentro da janela da conta. A cobertura é conferida no estado resultante com precisão inteira. Cada consulta de indicador verifica separadamente a faixa monetária da saída solicitada.
+
+`validateProposedState` compara a proposta com um estado atual já validado. Preserva o vínculo de cartão com compras e o histórico de movimentos, bloqueia exclusão de dependências e aplica a regra de data corrente a novas contribuições e retiradas. Em um lote, novos movimentos são verificados na ordem da sequência dos IDs sobre as demais coleções propostas. `deleteFinancialRecord` remove somente o registro indicado e submete o resultado à mesma validação. Os serviços retornam coleções imutáveis ou erros estruturados. Estado global, sequência persistente, codec e confirmações visuais ficam nas etapas correspondentes.
 
 Não solicitar credenciais, CVV ou número completo de cartão. Não transmitir registros financeiros a serviços externos. Mensagens de erro devem ser compreensíveis e não expor dados sensíveis.
 

@@ -29,6 +29,12 @@ function readSource(value: unknown): FinancialSource {
   return Object.freeze({ kind, id: entityId(record.id, kind, 'source.id') });
 }
 
+export function assertCompatibleTransactionSource(type: TransactionType, source: FinancialSource): void {
+  if (type === 'income' && source.kind === 'card') {
+    throw new DomainError('INCOMPATIBLE_SOURCE', 'source', 'Receitas devem ser vinculadas a uma conta.');
+  }
+}
+
 export class Transaction {
   readonly #data: TransactionData;
 
@@ -40,9 +46,7 @@ export class Transaction {
     const record = readRecord(input, 'transaction');
     const type = readOneOf(record.type, transactionTypes, 'type');
     const source = readSource(record.source);
-    if (type === 'income' && source.kind === 'card') {
-      throw new DomainError('INCOMPATIBLE_SOURCE', 'source', 'Receitas devem ser vinculadas a uma conta.');
-    }
+    assertCompatibleTransactionSource(type, source);
     const { description } = record;
     if (description !== undefined && typeof description !== 'string') {
       invalidData('description', 'Informe uma descrição em texto.');

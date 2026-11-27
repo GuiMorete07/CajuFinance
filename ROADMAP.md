@@ -43,6 +43,11 @@ As etapas E04 a E10 podem ser divididas em tarefas menores. E04 pode evoluir jun
 | E04.1 | Analisar o domínio e aprovar E04-D01 a E04-D14. |
 | E04.2 | Implementar entidades, contratos, invariantes locais e testes unitários. |
 | E04.3 | Aplicar regras, cálculos e validações entre registros. Testar operações e resultados derivados. |
+| E04.3.1 | Definir contratos de coleções, integridade referencial e agregações exatas. |
+| E04.3.2 | Implementar regras de contas, cartões, transações e saldos. |
+| E04.3.3 | Implementar regras e cálculos de orçamentos. |
+| E04.3.4 | Implementar regras e cálculos de metas e reservas. |
+| E04.3.5 | Integrar validação global e exclusões e revisar as regras entre registros. |
 | E04.4 | Implementar Context API, reducer, ações e seletores, com testes de imutabilidade e transições. |
 | E04.5 | Integrar AsyncStorage com formato validado, recuperação e testes de falha. |
 | E04.6 | Consolidar testes de integração, recuperação e cobertura a partir dos testes incrementais. |
@@ -78,4 +83,4 @@ PROGRESS.md será o registro vivo das etapas, tarefas, decisões, testes, bloque
 
 ## 7. Próxima ação
 
-A E04.1, a E04.2 e as revisões E04.2.1 e E04.2.2 estão concluídas. A próxima subtarefa é a E04.3, que aguarda autorização para aplicar as regras entre registros e implementar a precisão de agregações aprovada em E04-D16. A reavaliação de segurança segue E04-D15, registrada em `PROGRESS.md`.
+A E04.1, a E04.2 e suas revisões estão concluídas. A E04.3 está concluída, com aprovação das cinco subtarefas até a E04.3.5. A próxima etapa é a E04.4, que aguarda autorização para integrar o estado global. A reavaliação de segurança segue E04-D15, registrada em `PROGRESS.md`.

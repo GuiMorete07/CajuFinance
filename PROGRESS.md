@@ -35,7 +35,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E01 | Aprovação técnica | Concluído | Stack e decisões centrais aprovadas pelo responsável em 27/11/2026; detalhamentos posteriores registrados abaixo |
 | E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
 | E03 | Fundação visual e navegação | Concluído | E03.1 a E03.5 concluídas no escopo validado. O responsável aprovou o reteste visual da E03.5.1 em iPhone. Pendências de avaliação na seção 24. |
-| E04 | Domínio, estado e persistência | Em validação | E04.1 concluída e consolidada. E04.2 implementada, aguardando revisão do responsável. E04.3 aguarda autorização. |
+| E04 | Domínio, estado e persistência | Em andamento | E04.1, E04.2 e E04.3 concluídas. E04.4 aguarda autorização. |
 | E05 | Contas e cartões | Pendente | RF-02/03/10 |
 | E06 | Transações e categorias | Pendente | RF-04/05/10 |
 | E07 | Orçamentos | Pendente | RF-06 |
@@ -293,3 +293,57 @@ Próxima ação proposta:
 - As três suítes passaram com 148 testes aprovados e zero reprovados. A cobertura registrada na E04.2.2 foi de 100% de instruções, funções e linhas e 99,22% de ramificações. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram.
 - As auditorias mantiveram 22 registros moderados no conjunto completo e três em produção, com zero altos ou críticos. A aceitação temporária e as condições de reavaliação permanecem conforme E04-D15.
 - Continuam pendentes o DP-10, VoiceOver, fonte ampliada, testes específicos de gestos e deep links em dispositivo, Android físico e execução de `BigInt` nos dispositivos. A E04.3 será a próxima subtarefa após autorização.
+
+## 28. Fundação dos serviços de domínio da E04.3.1 — 27/11/2026
+
+- A base da tarefa estava limpa na branch `main`, no commit `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, com índice vazio e sem remoto. As 17 decisões aprovadas, o Expo SDK 58 e os 148 testes de base foram conferidos.
+- Criados `collections.ts`, `money-aggregation.ts` e `references.ts` em `src/domain/services`. O contrato usa seis coleções imutáveis de registros validados, com `TransactionData`, cópia e congelamento dos arrays e rejeição de IDs duplicados. Os resolutores conferem referências e devolvem a conta efetiva sem duplicar lançamentos. A regra de compatibilidade de origem é compartilhada com a fábrica de transações. Os erros novos são `DUPLICATE_ID` e `MISSING_REFERENCE`.
+- `sumMoneyExact` valida os centavos individualmente e acumula em `BigInt`. A conversão para `number` ocorre após o teste da faixa do total. Os helpers monetários anteriores foram preservados.
+- A suíte `tests/domain/services.test.ts` adicionou 22 casos determinísticos. As quatro suítes passaram com 170 testes aprovados e zero reprovados. A cobertura do domínio foi de 100% de instruções, funções e linhas e 99,28% de ramificações. Os três módulos novos atingiram 100% nas quatro métricas. O relatório foi gravado em pasta temporária. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram.
+- As auditorias mantiveram 22 registros moderados no conjunto completo e três em produção, sem altos ou críticos. Ambas retornaram código 1 pelos avisos conhecidos. As condições de E04-D15 continuam aplicáveis.
+- E04.3.1 implementada e aguardando revisão. A divisão em cinco subtarefas está no ROADMAP.md. A E04.3.2 aguarda autorização. Cálculos financeiros completos, operações entre coleções, validação global, sequência persistente, estado e persistência cabem nas etapas seguintes. A execução de `BigInt` em dispositivo físico segue pendente.
+
+## 29. Contas, cartões, transações e saldos da E04.3.2 — 27/11/2026
+
+- O responsável aprovou a E04.3.1. A E04.3.2 iniciou na branch `main`, com HEAD `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, seis arquivos modificados e quatro novos da tarefa anterior, índice vazio e sem remoto. As 17 decisões aprovadas permanecem válidas.
+- Os serviços validam propostas de conta contra transações e movimentos anteriores à data-base, verificam a conta vinculada ao cartão e bloqueiam troca de vínculo quando houver compra. A transação passa pela fábrica e pela validação da janela inclusiva entre a data-base da conta efetiva e a data atual informada pelo chamador. Os filtros combinam período, tipo, categoria, conta efetiva e cartão por interseção, mantendo a ordem e a unicidade dos registros de entrada.
+- Receitas e despesas são calculadas por conta efetiva. O saldo individual soma o saldo inicial e as receitas e subtrai as despesas. O patrimônio usa diretamente as parcelas de todas as contas, com cada compra registrada uma vez. A soma de cada resultado solicitado preserva precisão intermediária em `BigInt` e só converte para `number` após verificar a faixa final.
+- Foram adicionados 28 testes determinísticos. As cinco suítes passaram com 198 testes e zero reprovações. A cobertura do domínio em pasta temporária manteve 100% de instruções, funções e linhas e passou de 99,28% para 99,48% em ramificações. Os três módulos novos atingiram 100% nas quatro métricas. TypeScript, Expo Doctor (20/20), lista de dependências e verificação de espaços passaram.
+- As auditorias mantiveram 22 moderados na completa e três em produção, sem altos ou críticos, com código 1 pelos avisos conhecidos da E04-D15. Manifestos, SDK, configuração de testes e interface foram preservados.
+- E04.3.2 implementada e aguardando revisão. Os serviços verificam regras parciais e pressupõem coleções de registros validados com IDs únicos. Proteção de reservas, validação global, exclusões e autorização de mutações permanecem pendentes. A E04.3.3 aguarda autorização.
+
+## 30. Orçamentos mensais da E04.3.3 — 27/11/2026
+
+- O responsável aprovou a E04.3.2. O trabalho iniciou em `main` no commit `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, com seis arquivos rastreados modificados e oito novos, índice vazio e sem remoto. As decisões E04-D01 a E04-D17 permanecem válidas.
+- `validateBudget` reutiliza a fábrica e verifica a unicidade de categoria e mês entre IDs distintos. `calculateBudgetUsage` seleciona despesas da categoria e do mês civil e agrega cada transação elegível uma vez, incluindo compras por cartão. O cálculo usa `BigInt` para a soma e a escala do percentual. Restante e excesso comparam centavos exatos. O percentual pode superar 100% e o excesso é informativo.
+- Foram adicionados 17 testes determinísticos. As seis suítes passaram com 215 testes e zero reprovações. A cobertura gravada em pasta temporária manteve 100% em instruções, funções e linhas. As ramificações passaram de 99,48% para 99,52%. O módulo de orçamentos ficou com 100% nas quatro métricas.
+- TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram. A auditoria completa manteve 22 registros moderados e a de produção, três. Ambas retornaram código 1 pelos registros conhecidos, sem altos ou críticos. Os manifestos, a configuração dos testes, o SDK e a interface foram preservados.
+- E04.3.3 implementada e aguardando revisão. O cálculo pressupõe transações validadas e IDs únicos. Indicadores são derivados e a futura interface decide a apresentação visual. E04.3.4 aguarda autorização.
+
+## 31. Metas e reservas da E04.3.4 — 27/11/2026
+
+- O responsável aprovou a E04.3.3. A base era `main` em `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, com seis arquivos modificados, dez novos, índice vazio e sem remoto. As decisões E04-D01 a E04-D17 permanecem vigentes.
+- O serviço de metas reutiliza as fábricas e verifica data civil atual fornecida, data-base, referências e proteção dos movimentos existentes por ID. Uma contribuição é limitada ao saldo disponível. Uma retirada é limitada à reserva do par conta–meta e deve preservar a cobertura resultante. Correções usam movimentos compensatórios. Prazo é informativo.
+- O saldo líquido de cada par é a soma de contribuições menos retiradas e deve ser não negativo. O serviço agrega reservas por conta, calcula o disponível e expõe validação de cobertura para a E04.3.5. O acumulado da meta soma as suas reservas. Restante, percentual e conclusão são derivados; retirada ou alteração do objetivo pode reabrir a meta. Movimentos preservam saldo total, patrimônio, receitas, despesas e orçamentos.
+- Cálculos e comparações usam centavos em `BigInt` internamente. Cada saída monetária é validada antes de voltar para `number`. A escala do percentual é compartilhada com orçamentos. Contratos serializáveis continuam usando `number` e os indicadores são calculados sob demanda.
+- Oito casos novos levaram a 223 testes aprovados em sete suítes, com zero reprovações. A cobertura temporária manteve 100% em instruções, funções e linhas e subiu de 99,52% para 99,58% em ramificações. O serviço de metas teve 100% nas quatro métricas. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram.
+- As auditorias mantiveram 22 moderados na completa e três na de produção, com zero altos ou críticos e código 1 pelos avisos conhecidos da E04-D15. Manifestos, dependências, SDK, configuração dos testes e interface foram preservados.
+- E04.3.4 implementada e aguardando revisão. A validação global e as operações entre coleções permanecem para etapas futuras. A E04.3.5 aguarda autorização.
+
+## 32. Validação global e revisão da E04.3.5 — 27/11/2026
+
+- O responsável aprovou a E04.3.4. A E04.3.5 começou em `main` no commit `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, com seis arquivos rastreados modificados, doze novos, índice vazio, sem remoto e 223 testes. E04-D01 a E04-D17 continuam vigentes.
+- A validação global reconstrói coleções e verifica IDs, referências, categorias, valores, datas, orçamentos únicos e reservas. Movimentos históricos usam a janela entre a data-base e a data de referência. Propostas de novos movimentos exigem a data corrente fornecida. Em lote, os novos movimentos seguem a sequência numérica dos IDs. O histórico existente é imutável.
+- As transições verificam efeitos sobre o estado resultante. Despesas, alterações de transações ou contas e exclusões de receitas são rejeitadas quando descobrem reservas ativas. Exclusões de contas, cartões e metas com dependências são bloqueadas. Exclusões permitidas removem somente o registro indicado. Excluir um orçamento preserva as despesas.
+- A revisão confirmou os oito casos da E04.3.4, abrangendo progresso, reabertura, prazo, múltiplas contas e metas, limites de contribuição e retirada, datas, referências, imutabilidade, saldos negativos sem reserva, cobertura, precisão e independência dos demais indicadores. Os cálculos usam `BigInt` até a verificação da saída solicitada. A validação de cobertura compara centavos exatos sem converter subtotais. A validação de estado não reexecuta o histórico financeiro de cada dia.
+- Foram adicionados 22 casos determinísticos. Oito suítes passaram com 245 testes e zero reprovações. A cobertura em pasta temporária manteve 100% em instruções, funções e linhas, com ramificações de 99,58% para 99,64%. Os dois módulos novos atingiram 100% nas quatro métricas. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram.
+- Auditorias repetiram 22 moderados na completa e três em produção, sem altos ou críticos. O código 1 corresponde aos avisos conhecidos de E04-D15. Manifestos, dependências, SDK, configuração de testes e interface foram preservados.
+- E04.3.5 implementada e aguardando revisão. Estado global, controle persistente da sequência, codec, armazenamento, confirmações visuais e execução de `BigInt` em dispositivos ficam pendentes. O encerramento da E04.3, o sexto commit e a E04.4 aguardam autorização.
+
+## 33. Encerramento da E04.3 e preparação do sexto commit — 27/11/2026
+
+- O responsável aprovou a E04.3.5 e o encerramento da E04.3. As cinco subtarefas estão concluídas, com as decisões E04-D01 a E04-D17 preservadas. A E04.4 é a próxima etapa e aguarda autorização.
+- A revisão começou em `main` no commit `6a8db47fde163c2c397345496a1e3e9cd7ffee16`, com índice vazio, sem remoto, seis arquivos rastreados modificados e quinze novos. Os 21 caminhos correspondem à documentação, aos serviços de domínio e aos testes da E04.3. Os manifestos, as dependências, o Expo SDK 58, a configuração de testes, a interface e a identidade Git local foram preservados.
+- As oito suítes passaram com 245 testes e zero reprovações. TypeScript, Expo Doctor (20/20), listagem de dependências e verificação de espaços passaram. A cobertura registrada na E04.3.5 foi de 100% em instruções, funções e linhas e 99,64% em ramificações.
+- A auditoria completa manteve 22 registros moderados e a de produção, três. Ambas retornaram código 1 pelos avisos conhecidos, sem altos ou críticos. A reavaliação segue a E04-D15.
+- A validação cobre o estado resultante, sem reconstituir o histórico financeiro por dia. Permanecem pendentes estado global, sequência persistente, codec, armazenamento, confirmações visuais, DP-10, execução de `BigInt` em dispositivos e os testes físicos e de acessibilidade já registrados.
