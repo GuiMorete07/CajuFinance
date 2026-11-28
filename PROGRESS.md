@@ -36,7 +36,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
 | E03 | Fundação visual e navegação | Concluído | E03.1 a E03.5 concluídas no escopo validado. O responsável aprovou o reteste visual da E03.5.1 em iPhone. Pendências de avaliação na seção 24. |
 | E04 | Domínio, estado e persistência | Concluído | E04.1 a E04.7 concluídas no escopo da infraestrutura. Evidências e validações de interface e dispositivo pendentes na seção 48. |
-| E05 | Contas e cartões | Pendente | RF-02/03/10 |
+| E05 | Contas e cartões | Concluído | CRUD integrado e aprovado em 8/8 verificações manuais no Expo Go. Evidências na seção 49. |
 | E06 | Transações e categorias | Pendente | RF-04/05/10 |
 | E07 | Orçamentos | Pendente | RF-06 |
 | E08 | Metas | Pendente | RF-07 |
@@ -508,3 +508,27 @@ Os nomes abreviados correspondem às suítes em `tests/domain` e `tests/state`. 
 | CT-10 | `financial-persistence`, `financial-restoration`, `financial-save-queue`, `financial-storage` e `financial-snapshot` verificam gravação, restauração e falhas no ambiente de teste. | Encerramento e reabertura com dados reais de teste no dispositivo na E05. |
 
 Em 28/11/2026, o responsável aprovou tecnicamente a E04.6 e a E04.7 e autorizou o décimo commit documental. A E04.6 foi concluída com os testes incrementais existentes. A E04.7 foi concluída com a auditoria, o registro dos contratos públicos e esta matriz. A validação nativa da durabilidade dos registros financeiros permanece prevista para a E05. Após o commit, está autorizado o diagnóstico e o planejamento da E05. A implementação aguarda autorização.
+
+## 49. E05 — Contas e cartões — 28/11/2026
+
+- Checkpoint inicial em `main`, no commit `443d2b65f574c74e09604136f8f609ed9384f065`, com dez commits locais e árvore limpa.
+- As listagens, formulários de cadastro e edição e ações de exclusão usam os hooks e seletores existentes. Contas exibem saldo derivado em BRL. Cartões exibem a conta vinculada e oferecem acesso ao cadastro de conta quando necessário. Os campos usam os tokens existentes e a data civil é digitada em DD/MM/AAAA. A exclusão exige confirmação e respeita bloqueios do domínio.
+- Os formulários mantêm os dados após rejeição e bloqueiam uma nova submissão enquanto aguardam o comando ou o retorno à listagem. As telas exibem restauração, gravação pendente, confirmação e falha, com nova tentativa pelo coordenador existente.
+- Oito testes de interface passaram isoladamente. Na suíte completa, passaram 20 suítes e 390 testes. TypeScript, `git diff --check` e `npm.cmd ls --depth=0` passaram. O Expo Doctor aprovou 20/20 verificações e a exportação gerou bytecode Hermes para Android e iOS em diretório temporário. A alteração em `package.json` inclui somente o caminho dos testes de interface na configuração do Jest.
+
+| Critério | Evidência na E05 |
+| --- | --- |
+| RF-02, RF-03, RN-01 e CT-02 | Cadastro e listagem de conta e cartão vinculados verificados em testes de interface com o provedor real e armazenamento controlado. |
+| RF-10 e CT-03 | Valor e data inválidos, vínculo obrigatório, mensagens de campo e preservação do rascunho verificados. |
+| CT-09 | Edição, atualização de listagem, cancelamento e confirmação da exclusão e bloqueio por dependência verificados. Filtros de contas e cartões estão fora da E05 por decisão do responsável. |
+| CT-10 | Falhas de leitura e gravação e novas tentativas verificadas em ambiente controlado. Durabilidade em dispositivo pendente. |
+
+### Checklist manual pendente no Expo Go
+
+1. Cadastrar uma conta fictícia com saldo inicial e data-base. Cadastrar um cartão fictício vinculado. Conferir nome, saldo, vínculo e a mensagem de gravação confirmada.
+2. Encerrar completamente o Expo Go e reabrir o projeto. Conferir os mesmos valores e o vínculo, com uma ocorrência de cada registro.
+3. Editar a conta e o cartão, aguardar confirmação e repetir o encerramento. Conferir as alterações após reabrir.
+4. Tentar excluir a conta vinculada e conferir o bloqueio. Cancelar uma exclusão de cartão e conferir que o registro permanece. Confirmar a exclusão do cartão e depois da conta, aguardar a gravação e reabrir. Conferir que ambos continuam ausentes.
+5. Criar novos registros, confirmar a gravação e conferir ausência de duplicatas e de erros relevantes. Usar apenas dados fictícios cadastrados manualmente. Preservar os demais dados do aplicativo.
+
+O responsável confirmou a aprovação da E05 com 8/8 verificações manuais no Expo Go e autorizou o 11º commit. A confirmação encerra o aceite da E05, incluindo a verificação de durabilidade de contas e cartões prevista nesta etapa.

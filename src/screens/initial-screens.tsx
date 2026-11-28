@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChartNoAxesCombined, CreditCard, Landmark, List, Target, Wallet } from 'lucide-react-native';
+import { ChartNoAxesCombined, List, Target, Wallet } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -89,32 +89,6 @@ export function ReportsScreen() {
       emptyTitle="Nenhum relatório disponível"
       emptyDescription="Os relatórios serão exibidos quando houver movimentações para analisar."
       Icon={ChartNoAxesCombined}
-    />
-  );
-}
-
-export function AccountsScreen() {
-  return (
-    <ModuleScreen
-      title="Contas"
-      description="Consulte suas contas cadastradas manualmente."
-      emptyTitle="Nenhuma conta cadastrada"
-      emptyDescription="Suas contas aparecerão aqui."
-      Icon={Landmark}
-      complementary
-    />
-  );
-}
-
-export function CardsScreen() {
-  return (
-    <ModuleScreen
-      title="Cartões"
-      description="Consulte seus cartões e as contas vinculadas."
-      emptyTitle="Nenhum cartão cadastrado"
-      emptyDescription="Seus cartões aparecerão aqui."
-      Icon={CreditCard}
-      complementary
     />
   );
 }

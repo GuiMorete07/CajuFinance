@@ -1,1 +1,1 @@
-export { AccountsScreen as default } from '@/screens/initial-screens';
+export { AccountsScreen as default } from '@/screens/account-card-lists';

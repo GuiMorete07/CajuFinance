@@ -51,7 +51,8 @@
     "testMatch": [
       "<rootDir>/tests/domain/**/*.test.ts",
       "<rootDir>/tests/state/**/*.test.ts",
-      "<rootDir>/tests/state/**/*.test.tsx"
+      "<rootDir>/tests/state/**/*.test.tsx",
+      "<rootDir>/tests/screens/**/*.test.tsx"
     ]
   },
   "private": true

@@ -83,4 +83,4 @@ PROGRESS.md será o registro vivo das etapas, tarefas, decisões, testes, bloque
 
 ## 7. Próxima ação
 
-A E04 está encerrada, com aprovação técnica da E04.6 e da E04.7 pelo responsável. A seção 48 de [PROGRESS.md](PROGRESS.md) registra os resultados e as validações de interface pendentes dos critérios DM e CT. O diagnóstico e o planejamento da E05 estão autorizados. A implementação aguarda autorização e inclui a verificação de durabilidade de registros no dispositivo. A reavaliação de segurança segue E04-D15, registrada em `PROGRESS.md`.
+A E04 está encerrada. A E05 foi aprovada com 8/8 verificações manuais no Expo Go, conforme a seção 49 de [PROGRESS.md](PROGRESS.md). A E06 está autorizada. A reavaliação de segurança segue E04-D15.

@@ -1,0 +1,166 @@
+import { useRouter } from 'expo-router';
+import { useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
+
+import { ErrorState, PrimaryButton, ScreenContainer, SecondaryButton, SectionHeader } from '@/components/ui';
+import { TextAction } from '@/components/ui/buttons';
+import { DomainError, type DomainErrorCode } from '@/domain';
+import { type FinancialCommand } from '@/state/financial-actions';
+import { useFinancialCommands, useFinancialPersistence, useFinancialRestoration } from '@/state/financial-provider';
+import { colors, layoutSpacing, radii, spacing, typography } from '@/theme';
+
+export type ModulePath = '/contas' | '/cartoes';
+
+export function useModuleBack(fallback: ModulePath | '/') {
+  const router = useRouter();
+  return () => router.canGoBack() ? router.back() : router.replace(fallback);
+}
+
+export function FinancialModule({ title, fallback, form = false, children }: {
+  title: string;
+  fallback: ModulePath | '/';
+  form?: boolean;
+  children: ReactNode;
+}) {
+  const goBack = useModuleBack(fallback);
+  const { availability, retry } = useFinancialRestoration();
+  return (
+    <ScreenContainer
+      scroll
+      safeAreaEdges={['top', 'left', 'right', 'bottom']}
+      contentStyle={styles.content}
+      scrollViewProps={{ automaticallyAdjustKeyboardInsets: form && Platform.OS === 'ios' }}>
+      <TextAction label="Voltar" onPress={goBack} />
+      <SectionHeader title={title} />
+      {availability.status === 'restoring' && (
+        <View accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.primaryAction} />
+          <Text style={styles.body}>Carregando dados financeiros…</Text>
+        </View>
+      )}
+      {availability.status === 'failed' && (
+        <ErrorState title="Dados financeiros indisponíveis"
+          message="Não foi possível restaurar os registros. Tente novamente."
+          action={{ label: 'Tentar restaurar novamente', onPress: () => retry() }} />
+      )}
+      {availability.status === 'ready' && <><PersistenceFeedback />{children}</>}
+    </ScreenContainer>
+  );
+}
+
+function PersistenceFeedback() {
+  const { persistence, retry } = useFinancialPersistence();
+  if (persistence.status === 'failed') {
+    return <ErrorState title="Falha na gravação"
+      message="As alterações estão em memória. Tente gravá-las novamente."
+      action={{ label: 'Tentar gravar novamente', onPress: () => retry() }} />;
+  }
+  if (persistence.status === 'pending') {
+    return <Text accessibilityLiveRegion="polite" style={styles.body}>Gravação pendente…</Text>;
+  }
+  if (persistence.status === 'synced' && persistence.hasSnapshot) {
+    return <Text accessibilityLiveRegion="polite" style={styles.body}>Gravação confirmada.</Text>;
+  }
+  return null;
+}
+
+export function MissingRecord({ label, path }: { label: string; path: ModulePath }) {
+  const router = useRouter();
+  return <ErrorState title={label} message="O registro pode ter sido removido ou o endereço é inválido."
+    action={{ label: 'Voltar à listagem', onPress: () => router.replace(path) }} />;
+}
+
+type OperationError = { code?: DomainErrorCode; field?: string; message: string };
+
+export function useFinancialMutation(closeOnSuccess = false) {
+  const execute = useFinancialCommands();
+  const locked = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<OperationError>();
+  async function run(command: () => FinancialCommand, onApplied: () => void) {
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError(undefined);
+    let closing = false;
+    try {
+      const result = await execute(command());
+      switch (result.status) {
+        case 'applied':
+          closing = closeOnSuccess;
+          onApplied();
+          break;
+        case 'rejected':
+          setError(result.error);
+          break;
+        case 'unavailable':
+          setError({ message: 'Os dados financeiros estão indisponíveis. Aguarde a restauração e tente novamente.' });
+          break;
+        case 'failed':
+          setError({ message: 'Não foi possível aplicar a operação. Tente novamente.' });
+          break;
+      }
+    } catch (cause) {
+      closing = false;
+      setError(cause instanceof DomainError ? cause : { message: 'Ocorreu uma falha inesperada. Tente novamente.' });
+    } finally {
+      if (!closing) {
+        locked.current = false;
+        setBusy(false);
+      }
+    }
+  }
+  return { run, busy, error, clearError: () => setError(undefined) };
+}
+
+export function OperationMessage({ message }: { message?: string }) {
+  return message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null;
+}
+
+export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message }: {
+  name: string;
+  detail: string;
+  kind: 'account' | 'card';
+  edit: () => void;
+  remove: () => void;
+  confirming: boolean;
+  confirm: () => void;
+  cancel: () => void;
+  busy: boolean;
+  message?: string;
+}) {
+  return (
+    <View style={[styles.tile, kind === 'account' ? styles.account : styles.card]}>
+      <Text accessibilityRole="header" style={styles.tileName}>{name}</Text>
+      <Text style={styles.tileDetail}>{detail}</Text>
+      <View style={styles.actions}>
+        <SecondaryButton label="Editar" accessibilityLabel={`Editar ${name}`} onPress={edit} disabled={busy || confirming} />
+        <SecondaryButton label="Excluir" accessibilityLabel={`Excluir ${name}`} onPress={remove} disabled={busy || confirming} />
+      </View>
+      {confirming && (
+        <View style={styles.actions}>
+          <Text style={styles.tileDetail}>Excluir este registro?</Text>
+          <SecondaryButton label="Cancelar exclusão" onPress={cancel} disabled={busy} />
+          <PrimaryButton label="Confirmar exclusão" onPress={confirm} loading={busy} />
+        </View>
+      )}
+      {message && <Text accessibilityRole="alert" style={styles.tileDetail}>{message}</Text>}
+    </View>
+  );
+}
+
+export const moduleStyles = StyleSheet.create({
+  form: { gap: spacing.md },
+});
+
+const styles = StyleSheet.create({
+  content: { gap: layoutSpacing.sectionGap, paddingVertical: spacing.lg },
+  body: { ...typography.body, color: colors.text },
+  error: { ...typography.body, color: colors.danger },
+  tile: { borderRadius: radii.card, padding: layoutSpacing.cardPadding, gap: spacing.sm },
+  account: { backgroundColor: colors.primaryAction },
+  card: { backgroundColor: colors.accentAction },
+  tileName: { ...typography.sectionTitle, color: colors.onPrimary },
+  tileDetail: { ...typography.body, color: colors.onPrimary },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, alignItems: 'center' },
+});

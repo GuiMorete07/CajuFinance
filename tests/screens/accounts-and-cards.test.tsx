@@ -1,0 +1,167 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { type ReactNode } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { AccountFormScreen, CardFormScreen } from '@/screens/account-card-forms';
+import { AccountsScreen, CardsScreen } from '@/screens/account-card-lists';
+import { FinancialProvider } from '@/state/financial-provider';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('react-native-safe-area-context', () =>
+  jest.requireActual('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+}));
+
+const mockRouter = { canGoBack: jest.fn(), back: jest.fn(), push: jest.fn(), replace: jest.fn() };
+let mockParams: { id?: string };
+const now = () => new Date(2026, 10, 28, 12);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockRouter.canGoBack.mockReturnValue(false);
+  mockParams = {};
+});
+
+async function mount(initial: ReactNode) {
+  let disk: string | null = null;
+  const storage = {
+    read: jest.fn(async () => disk),
+    write: jest.fn(async (value: string) => { disk = value; }),
+  };
+  function tree(content: ReactNode) {
+    return <SafeAreaProvider><FinancialProvider now={now} storage={storage}>{content}</FinancialProvider></SafeAreaProvider>;
+  }
+  const view = await render(tree(initial));
+  return { ...view, storage, show: (content: ReactNode) => view.rerender(tree(content)) };
+}
+
+const press = (label: string) => fireEvent.press(screen.getByLabelText(label));
+const change = (label: string, value: string) => fireEvent.changeText(screen.getByLabelText(label), value);
+async function fillAccount(amount: string, date = '29/02/2024') {
+  await screen.findByLabelText('Nome');
+  await change('Nome', 'Conta fictícia');
+  await change('Saldo inicial', amount);
+  await change('Data-base', date);
+}
+
+test.each([['-10,50', '-R$ 10,50'], ['0', 'R$ 0,00'], ['1234,56', 'R$ 1.234,56']])(
+  'cadastra saldo %s, grava e atualiza a lista', async (amount, displayed) => {
+    const app = await mount(<AccountsScreen />);
+    expect(await screen.findByText('Nenhuma conta cadastrada')).toBeOnTheScreen();
+    await press('Nova conta');
+    expect(mockRouter.push).toHaveBeenCalledWith('/contas/nova');
+    await app.show(<AccountFormScreen />);
+    await fillAccount(amount);
+    await press('Salvar');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/contas');
+    await app.show(<AccountsScreen />);
+    expect(await screen.findByText(`Saldo: ${displayed}`)).toBeOnTheScreen();
+    expect(await screen.findByText('Gravação confirmada.')).toBeOnTheScreen();
+  },
+);
+
+test('associa rejeições ao campo, mantém o rascunho e permite corrigir', async () => {
+  const app = await mount(<AccountFormScreen />);
+  await fillAccount('R$ 10', '29/02/2025');
+  await press('Salvar');
+  expect(await screen.findByText('Informe um valor em reais com até duas casas decimais.')).toBeOnTheScreen();
+  await change('Saldo inicial', '10');
+  await press('Salvar');
+  expect(screen.getByLabelText('Data-base').props.accessibilityHint).toEqual(expect.any(String));
+  expect(screen.getByDisplayValue('Conta fictícia')).toBeOnTheScreen();
+  expect(app.storage.write).not.toHaveBeenCalled();
+  await change('Data-base', '28/02/2025');
+  await press('Salvar');
+  expect(mockRouter.replace).toHaveBeenCalledWith('/contas');
+});
+
+test('edita os dois registros, exige confirmação e respeita o bloqueio por vínculo', async () => {
+  const app = await mount(<CardsScreen />);
+  expect(await screen.findByText('Nenhuma conta disponível')).toBeOnTheScreen();
+  await press('Cadastrar conta');
+  expect(mockRouter.push).toHaveBeenCalledWith('/contas/nova');
+  await app.show(<AccountFormScreen />);
+  await fillAccount('100');
+  mockRouter.canGoBack.mockReturnValue(true);
+  await press('Salvar');
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+  mockParams = { id: 'account:1' };
+  await app.show(<AccountFormScreen editing />);
+  expect(screen.getByDisplayValue('29/02/2024')).toBeOnTheScreen();
+  await change('Nome', 'Conta editada');
+  await press('Salvar');
+  await app.show(<CardFormScreen />);
+  await change('Nome', 'Cartão fictício');
+  await press('Salvar');
+  expect(await screen.findByText('Selecione a conta vinculada.')).toBeOnTheScreen();
+  await press('Conta editada');
+  await press('Salvar');
+  await app.show(<CardsScreen />);
+  expect(await screen.findByText('Conta vinculada: Conta editada')).toBeOnTheScreen();
+  await press('Editar Cartão fictício');
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/cartoes/[id]/editar', params: { id: 'card:2' } });
+  mockParams = { id: 'card:2' };
+  await app.show(<CardFormScreen editing />);
+  await change('Nome', 'Cartão editado');
+  await press('Salvar');
+  await app.show(<AccountsScreen />);
+  await press('Excluir Conta editada');
+  await press('Cancelar exclusão');
+  expect(screen.queryByLabelText('Confirmar exclusão')).toBeNull();
+  await press('Excluir Conta editada');
+  await press('Confirmar exclusão');
+  expect(await screen.findByText('A conta possui registros vinculados.')).toBeOnTheScreen();
+  await app.show(<CardsScreen />);
+  await press('Excluir Cartão editado');
+  await press('Confirmar exclusão');
+  expect(await screen.findByText('Nenhum cartão cadastrado')).toBeOnTheScreen();
+  await app.show(<AccountsScreen />);
+  await press('Excluir Conta editada');
+  await press('Confirmar exclusão');
+  expect(await screen.findByText('Nenhuma conta cadastrada')).toBeOnTheScreen();
+});
+
+test('oferece retorno à lista para edição com ID inválido ou ausente', async () => {
+  mockParams = { id: 'card:1' };
+  const app = await mount(<AccountFormScreen editing />);
+  expect(await screen.findByText('Conta não encontrada')).toBeOnTheScreen();
+  await press('Voltar à listagem');
+  expect(mockRouter.replace).toHaveBeenCalledWith('/contas');
+  mockParams = {};
+  await app.show(<CardFormScreen editing />);
+  expect(await screen.findByText('Cartão não encontrado')).toBeOnTheScreen();
+});
+
+test('bloqueia dados durante a restauração e recupera a leitura mediante nova tentativa', async () => {
+  const app = await mount(<AccountsScreen />);
+  expect(await screen.findByText('Nenhuma conta cadastrada')).toBeOnTheScreen();
+  await app.unmount();
+  app.storage.read.mockRejectedValueOnce(new Error('Falha de leitura'));
+  await render(<SafeAreaProvider><FinancialProvider now={now} storage={app.storage}><AccountsScreen /></FinancialProvider></SafeAreaProvider>);
+  expect(await screen.findByText('Dados financeiros indisponíveis')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Nova conta')).toBeNull();
+  await press('Tentar restaurar novamente');
+  expect(await screen.findByText('Nenhuma conta cadastrada')).toBeOnTheScreen();
+});
+
+test('deduplica submissões e tenta gravar a mesma revisão após falha', async () => {
+  const app = await mount(<AccountFormScreen />);
+  await fillAccount('10');
+  let fail!: (error: Error) => void;
+  app.storage.write.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
+  await press('Salvar');
+  await press('Salvar');
+  await app.show(<AccountsScreen />);
+  expect(await screen.findByText('Gravação pendente…')).toBeOnTheScreen();
+  expect(app.storage.write).toHaveBeenCalledTimes(1);
+  await act(() => { fail(new Error('Falha de gravação')); });
+  expect(await screen.findByText('Falha na gravação')).toBeOnTheScreen();
+  await press('Tentar gravar novamente');
+  expect(await screen.findByText('Gravação confirmada.')).toBeOnTheScreen();
+  expect(app.storage.write).toHaveBeenCalledTimes(2);
+  expect(app.storage.write.mock.calls[1][0]).toBe(app.storage.write.mock.calls[0][0]);
+  expect(screen.getAllByText('Conta fictícia')).toHaveLength(1);
+});
