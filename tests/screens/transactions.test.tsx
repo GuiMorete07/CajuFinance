@@ -29,14 +29,17 @@ beforeEach(() => {
   mockParams = {};
 });
 
-async function mount(initial: ReactNode) {
+async function mount(initial: ReactNode, sameNames = false) {
   let disk = JSON.stringify({
-    schemaVersion: 1, lastSequence: 3,
+    schemaVersion: 1, lastSequence: sameNames ? 4 : 3,
     accounts: [
       { id: 'account:1', name: 'Principal', openingBalance: 10000, openingDate: '2026-11-01', ...metadata },
-      { id: 'account:2', name: 'Secundária', openingBalance: 0, openingDate: '2026-11-01', ...metadata },
+      { id: 'account:2', name: sameNames ? 'Principal' : 'Secundária', openingBalance: 0, openingDate: '2026-11-01', ...metadata },
     ],
-    cards: [{ id: 'card:3', name: 'Cartão fictício', accountId: 'account:1', ...metadata }],
+    cards: [
+      { id: 'card:3', name: 'Cartão fictício', accountId: 'account:1', ...metadata },
+      ...(sameNames ? [{ id: 'card:4', name: 'Cartão fictício', accountId: 'account:2', ...metadata }] : []),
+    ],
     transactions: [], budgets: [], goals: [], goalMovements: [],
   });
   const storage = {
@@ -62,6 +65,26 @@ async function fill(amount: string, date: string, description: string) {
   await change('Data', date);
   await change('Descrição (opcional)', description);
 }
+
+test('distingue vínculos homônimos no lançamento e no filtro', async () => {
+  const app = await mount(<TransactionFormScreen />, true);
+  await screen.findByLabelText('Conta: Principal · Registro 2');
+  await fill('10', '28/11/2026', 'Compra na segunda conta');
+  await press('Alimentação');
+  await press('Cartão: Cartão fictício · Registro 4');
+  await press('Salvar');
+  expect(app.stateOnDisk().collections.transactions[0].source).toEqual({ kind: 'card', id: 'card:4' });
+
+  await app.show(<TransactionsScreen />);
+  await press('Filtros');
+  await press('Principal · Registro 1');
+  await press('Aplicar filtros');
+  expect(await screen.findByText('Nenhuma transação encontrada')).toBeOnTheScreen();
+  await press('Principal · Registro 2');
+  await press('Cartão fictício · Registro 4');
+  await press('Aplicar filtros');
+  expect(await screen.findByText('Compra na segunda conta')).toBeOnTheScreen();
+});
 
 test('registra receita e compra uma única vez, edita, confirma exclusão e restaura o saldo', async () => {
   const app = await mount(<TransactionsScreen />);

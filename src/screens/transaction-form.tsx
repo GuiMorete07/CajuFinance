@@ -11,7 +11,7 @@ import { selectCategories, selectRecordById, selectRecords } from '@/state/finan
 
 import { FinancialModule, MissingRecord, OperationMessage, moduleStyles,
   useFinancialMutation, useModuleBack } from './account-card-ui';
-import { dateInputValue, moneyInputValue, parseCivilDate } from './financial-input';
+import { dateInputValue, moneyInputValue, namedRecordOptions, parseCivilDate } from './financial-input';
 
 export const transactionTypeOptions = [
   { value: 'income', label: 'Receita' },
@@ -55,8 +55,8 @@ function TransactionForm({ record }: { record?: TransactionData }) {
   const [source, setSource] = useState<FinancialSource | undefined>(record?.source);
   const [description, setDescription] = useState(record?.description ?? '');
   const sources = [
-    ...selectRecords(state, 'accounts').map(({ id, name }) => ({ value: id, label: `Conta: ${name}` })),
-    ...(type === 'expense' ? selectRecords(state, 'cards').map(({ id, name }) => ({ value: id, label: `Cartão: ${name}` })) : []),
+    ...namedRecordOptions(selectRecords(state, 'accounts'), 'Conta: '),
+    ...(type === 'expense' ? namedRecordOptions(selectRecords(state, 'cards'), 'Cartão: ') : []),
   ];
   const categoryOptions = selectCategories().filter((category) => category.type === type)
     .map(({ id, name }) => ({ value: id, label: name }));

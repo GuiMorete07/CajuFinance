@@ -42,7 +42,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E08 | Metas | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 52. |
 | E09 | Dashboard | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 53. |
 | E10 | Relatórios | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 54. |
-| E11 | Integração e avaliação | Pendente | Testes integrados e critérios acadêmicos |
+| E11 | Integração e avaliação | Concluído | Revisão técnica executada e validação manual no Expo Go aprovada pelo responsável. Evidências na seção 55. |
 | E12 | Entrega acadêmica | Pendente | Evidências e aceite da equipe |
 
 Estados permitidos: Pendente, Em andamento, Bloqueado, Em validação, Concluído. Pendente significa ausência de conclusão comprovada neste registro, não inspeção do código local. Marcar Concluído somente após evidência e critérios de aceite aplicáveis. Não confundir progresso documental com progresso de implementação.
@@ -635,3 +635,55 @@ Em 28/11/2026, o responsável aprovou tecnicamente a E09 e autorizou o 15º comm
 A suíte completa aprovou 25 suítes e 403 testes, incluindo os 400 anteriores. TypeScript e `git diff --check` passaram.
 
 Em 28/11/2026, o responsável aprovou tecnicamente a E10 e autorizou o 16º commit e a execução da E11. A validação manual dos relatórios e da renderização dos gráficos no Expo Go permanece pendente para a E11.
+
+## 55. E11 — Integração e validação final — 28/11/2026
+
+- A E11 começou no 16º commit, `a34943e7f97765460e4358d7c782ab89e483d3d7`, após aprovação técnica da E10.
+- A revisão cruzou as rotas do Expo Router, formulários e estados de erro, o provedor único, a integridade das referências e a restauração do snapshot. A suíte existente cobre a compra por cartão debitada uma vez, consumo por categoria e mês, movimentos de reserva que preservam patrimônio e fluxos, totais equivalentes no dashboard e nos relatórios sem filtro e recuperação após falhas de armazenamento.
+- Foram revisados os tokens, rótulos, áreas de toque, erros junto aos campos e legendas textuais. Na origem e nos filtros de transações, contas e cartões homônimos agora recebem um identificador adicional no rótulo para distinguir as opções. Um teste de regressão confirma o vínculo pelo cartão escolhido e o filtro por conta efetiva correspondente.
+- A árvore instalada mantém Gifted Charts 1.4.83, Gifted Charts Core 0.1.85, Expo LinearGradient 58.0.4 e React Native SVG 15.16.0, sem duplicação dos módulos nativos. As versões nativas coincidem com a matriz do Expo SDK 58. Foram reaproveitadas as exportações Hermes de Android e iOS da E10. Renderização, teclado, fonte ampliada e leitor de tela ainda precisam de verificação física.
+- A suíte completa aprovou 25 suítes e 404 testes, com os 403 anteriores e um novo. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. Os critérios acadêmicos específicos seguem vinculados à DP-10.
+
+### Checklist manual consolidado para o Expo Go
+
+Usar apenas registros fictícios, cadastrados pela interface. Executar os cenários com valores exatos em uma base de teste isolada ou calcular o acréscimo sobre os totais existentes. Registrar plataforma, resultado e evidência de cada item. A base vazia pode ser verificada antes de cadastrar registros. Preservar os dados existentes.
+
+#### Navegação, formulários e acessibilidade
+
+- [ ] Abrir as quatro abas e os atalhos Contas, Cartões e Orçamentos. Conferir abertura, retorno, cancelamento, gesto ou botão de voltar e retorno de uma rota inválida.
+- [ ] Em tela estreita e com fonte ampliada, conferir rolagem, teclado, área segura, foco, contraste e alcance dos botões. Com o leitor de tela disponível, conferir anúncio de rótulos, seleção, mensagens de erro e leitura das legendas.
+
+#### Contas e cartões
+
+- [ ] Cadastrar e editar conta e cartão vinculado. Conferir saldo, data-base e vínculo. Cancelar e confirmar uma exclusão permitida e verificar o bloqueio de exclusão com dependência.
+
+#### Transações e categorias
+
+- [ ] Registrar receita em conta, despesa direta e compra por cartão. Conferir o débito único e as categorias conforme o tipo. Testar valor zero e data anterior à data-base, confirmando preservação do rascunho.
+- [ ] Editar e excluir um lançamento após confirmação. Cruzar período, tipo, categoria, conta efetiva e cartão. Limpar os filtros. Criar vínculos fictícios com nomes iguais e verificar se cada opção aponta para o registro escolhido.
+
+#### Orçamentos
+
+- [ ] Criar orçamento de Alimentação de R$ 100,00 e conferir 0%. Lançar R$ 125,50 no mesmo mês e categoria. Conferir consumo de R$ 125,50, restante zero, 125,5% e excesso textual de R$ 25,50. Lançar despesas de outro mês e categoria e conferir que ficam fora do consumo.
+- [ ] Tentar duplicar a categoria no mesmo mês. Editar o limite para R$ 200,00 e conferir restante de R$ 74,50 e saída do alerta. Após reabrir o Expo Go, conferir os valores. Cancelar e depois confirmar a exclusão do orçamento e conferir que as despesas permanecem.
+
+#### Metas
+
+- [ ] Criar e editar metas com e sem prazo. Testar valor zero e data inválida. Em conta com R$ 100,00 disponíveis, contribuir com R$ 50,00 para uma meta de R$ 50,00 e conferir 100%. Tentar nova contribuição acima do disponível e retirada acima da reserva.
+- [ ] Retirar R$ 50,00 e conferir a reabertura da meta, as duas entradas no histórico e a preservação do saldo total e das transações. Cancelar uma exclusão, excluir uma meta sem histórico e conferir o bloqueio da que tem movimentos, inclusive com reserva zerada.
+
+#### Dashboard
+
+- [ ] Em base vazia, conferir cinco indicadores zerados, mensagens e atalhos. Em cenário separado, usar R$ 150,00 de saldo inicial, receita de R$ 40,00 e compra de R$ 30,00. Conferir patrimônio de R$ 160,00, receitas de R$ 40,00, despesas de R$ 30,00 e ordem das transações recentes.
+- [ ] Nesse cenário, usar orçamento de R$ 20,00 na categoria e mês da compra e conferir 150% e excesso de R$ 10,00. Editar a compra e conferir a atualização. Com os valores originais, contribuir R$ 10,00 para uma meta de R$ 40,00 e conferir reserva de R$ 10,00, disponível de R$ 150,00 e 25% de progresso. Retirar R$ 5,00 e conferir a atualização com patrimônio preservado.
+
+#### Relatórios e gráficos
+
+- [ ] Em base vazia, conferir a mensagem sem transações. Com movimentos em dois meses, incluindo compra por cartão e um mês de resultado negativo, conferir os totais sem filtro com o Início. Conferir agrupamento por categoria, valores, legendas, barras, linha abaixo de zero e rolagem em tela estreita.
+- [ ] Aplicar datas coincidentes com lançamentos nas duas extremidades. Testar período sem despesas, período sem transações e intervalo invertido. Corrigir e limpar o filtro.
+
+#### Persistência integrada
+
+- [ ] Aguardar a confirmação de gravação, encerrar completamente o Expo Go e reabrir. Conferir contas, cartões, transações, orçamentos, metas e histórico, com vínculos e saldos preservados. Conferir indicadores e gráficos recalculados, ausência de registros excluídos e de duplicatas e criação subsequente bem-sucedida.
+
+Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E11 no Expo Go e autorizou o 17º commit e a E12. O aceite foi comunicado para a etapa como um todo, sem resultados discriminados por item, dispositivo ou plataforma. O checklist acima preserva os cenários de referência.

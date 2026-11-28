@@ -8,7 +8,7 @@ import { useFinancialState } from '@/state/financial-provider';
 import { selectCategories, selectRecords, selectTransactions } from '@/state/financial-selectors';
 
 import { OperationMessage, moduleStyles } from './account-card-ui';
-import { parseCivilDate } from './financial-input';
+import { namedRecordOptions, parseCivilDate } from './financial-input';
 import { transactionTypeOptions } from './transaction-form';
 
 type Criteria = Omit<TransactionFilters, 'from' | 'to'>;
@@ -54,9 +54,9 @@ export function TransactionFiltersForm({ apply }: { apply: (filters: Transaction
     <FormOptions label="Categoria" value={criteria.categoryId ?? ''} onChange={(value) => update('categoryId', value || undefined)}
       options={[{ value: '', label: 'Todas as categorias' }, ...selectCategories().map(({ id, name }) => ({ value: id, label: name }))]} />
     <FormOptions label="Conta efetiva" value={criteria.accountId ?? ''} onChange={(value) => update('accountId', value || undefined)}
-      options={[{ value: '', label: 'Todas as contas' }, ...selectRecords(state, 'accounts').map(({ id, name }) => ({ value: id, label: name }))]} />
+      options={[{ value: '', label: 'Todas as contas' }, ...namedRecordOptions(selectRecords(state, 'accounts'))]} />
     <FormOptions label="Cartão" value={criteria.cardId ?? ''} onChange={(value) => update('cardId', value || undefined)}
-      options={[{ value: '', label: 'Todos os cartões' }, ...selectRecords(state, 'cards').map(({ id, name }) => ({ value: id, label: name }))]} />
+      options={[{ value: '', label: 'Todos os cartões' }, ...namedRecordOptions(selectRecords(state, 'cards'))]} />
     <OperationMessage message={error?.field === 'from' || error?.field === 'to' ? undefined : error?.message} />
     <PrimaryButton label="Aplicar filtros" onPress={submit} />
     <SecondaryButton label="Limpar filtros" onPress={clear} />
