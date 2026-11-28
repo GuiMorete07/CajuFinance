@@ -1,73 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ChartNoAxesCombined } from 'lucide-react-native';
-import type { ComponentType } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { EmptyState, ErrorState, ScreenContainer } from '@/components/ui';
-import { TextAction } from '@/components/ui/buttons';
-import { colors, layoutSpacing, minimumTouchTarget, radii, spacing, typography } from '@/theme';
-
-type ModuleScreenProps = {
-  title: string;
-  description: string;
-  emptyTitle: string;
-  emptyDescription: string;
-  Icon: ComponentType<{ color: string; size: number }>;
-  complementary?: boolean;
-};
-
-function ModuleScreen({
-  title,
-  description,
-  emptyTitle,
-  emptyDescription,
-  Icon,
-  complementary = false,
-}: ModuleScreenProps) {
-  const router = useRouter();
-
-  function goBack() {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
-  }
-
-  return (
-    <ScreenContainer
-      scroll
-      safeAreaEdges={complementary ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']}
-      contentStyle={styles.content}>
-      <View style={styles.heading}>
-        {complementary && <TextAction label="Voltar" onPress={goBack} />}
-        <Text accessibilityRole="header" style={[typography.screenTitle, styles.title]}>{title}</Text>
-        <Text style={[typography.body, styles.description]}>{description}</Text>
-      </View>
-      <EmptyState
-        title={emptyTitle}
-        description={emptyDescription}
-        visual={
-          <View style={styles.icon}>
-            <Icon color={colors.primaryAction} size={24} />
-          </View>
-        }
-      />
-    </ScreenContainer>
-  );
-}
-
-export function ReportsScreen() {
-  return (
-    <ModuleScreen
-      title="Relatórios"
-      description="Consulte a distribuição de gastos e a evolução financeira."
-      emptyTitle="Nenhum relatório disponível"
-      emptyDescription="Os relatórios serão exibidos quando houver movimentações para analisar."
-      Icon={ChartNoAxesCombined}
-    />
-  );
-}
+import { ErrorState, ScreenContainer } from '@/components/ui';
+import { layoutSpacing, spacing } from '@/theme';
 
 export function NotFoundScreen() {
   const router = useRouter();
@@ -84,15 +19,4 @@ export function NotFoundScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingVertical: spacing.lg, gap: layoutSpacing.sectionGap },
-  heading: { gap: spacing.xs },
-  title: { color: colors.text },
-  description: { color: colors.textMuted },
-  icon: {
-    width: minimumTouchTarget,
-    height: minimumTouchTarget,
-    borderRadius: radii.field,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

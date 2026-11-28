@@ -1,1 +1,1 @@
-export { ReportsScreen as default } from '@/screens/initial-screens';
+export { ReportsScreen as default } from '@/screens/reports-screen';

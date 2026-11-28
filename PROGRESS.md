@@ -41,7 +41,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E07 | Orçamentos | Concluído | Aprovação técnica do responsável. Validação manual transferida para a E11, conforme seção 51. |
 | E08 | Metas | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 52. |
 | E09 | Dashboard | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 53. |
-| E10 | Relatórios | Pendente | RF-09 |
+| E10 | Relatórios | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 54. |
 | E11 | Integração e avaliação | Pendente | Testes integrados e critérios acadêmicos |
 | E12 | Entrega acadêmica | Pendente | Evidências e aceite da equipe |
 
@@ -616,3 +616,22 @@ Em 28/11/2026, o responsável aprovou tecnicamente a E08 e autorizou o 14º comm
 A suíte completa aprovou 24 suítes e 400 testes, incluindo os 396 anteriores. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. Nenhuma dependência foi adicionada.
 
 Em 28/11/2026, o responsável aprovou tecnicamente a E09 e autorizou o 15º commit e a E10. O checklist manual do dashboard permanece pendente para a E11. A revisão pré-commit confirmou que o patrimônio usa a mesma soma exata e a mesma validação de faixa, e que os totais consolidados de reservas e disponível reutilizam as regras existentes sem alterar validações por conta ou movimento. Passaram 79 testes focados em cinco suítes.
+
+## 54. E10 — Relatórios e gráficos — 28/11/2026
+
+- A E10 começou no 15º commit, `6d9f477ee9b0cf3c07577513f42450d5827a4476`.
+- A aba Relatórios usa as transações locais para exibir despesas por categoria, receitas e despesas lado a lado e o resultado mensal das movimentações (receitas menos despesas). O resultado mensal considera somente os lançamentos do período e exibe os meses que contêm movimentos. O filtro aceita datas inicial e final opcionais e inclusivas. Sem datas, os totais usam o mesmo recorte do dashboard.
+- A tela exibe legendas e valores em BRL, estado sem transações, estado sem despesas, mensagens de data inválida, falha de restauração e totais fora da faixa monetária. O relatório usa o filtro e a soma exata existentes, com conversão apenas na apresentação dos gráficos.
+- A compatibilidade foi conferida pela matriz do Expo SDK 58, documentação da biblioteca e metadados do npm. Instalados `react-native-gifted-charts@1.4.83` e `expo-linear-gradient@58.0.4` na faixa `~58.0.4`, com `gifted-charts-core@0.1.85` transitivo. O SVG já instalado permaneceu em 15.16.0. Expo Doctor 20/20 e exportações Hermes de Android e iOS passaram.
+- Três testes de interface passaram isoladamente. Cobrem RF-09, CT-07, CT-08 e DM-09 na camada automatizada, incluindo comparação com o dashboard, dados fornecidos aos gráficos e legendas, despesa de cartão contabilizada uma vez, resultado mensal negativo, limites inclusivos, rejeição de intervalo invertido e base vazia. Os gráficos são simulados no Jest. A renderização nativa segue pendente para a E11.
+
+### Checklist manual para a E11
+
+1. Abrir Relatórios com uma base vazia de teste e conferir a mensagem sem transações.
+2. Cadastrar receitas e despesas fictícias em dois meses, incluindo compra por cartão e um mês em que as despesas superem as receitas. Comparar os totais sem filtro com o Início.
+3. Conferir o agrupamento por categoria, as cores e valores da legenda, o comparativo e o ponto abaixo de zero no mês negativo. Verificar a leitura das legendas e a rolagem em tela estreita.
+4. Aplicar datas que coincidam com lançamentos nas duas extremidades, testar um período sem despesas e um sem transações. Tentar um intervalo invertido, corrigir e limpar o filtro.
+
+A suíte completa aprovou 25 suítes e 403 testes, incluindo os 400 anteriores. TypeScript e `git diff --check` passaram.
+
+Em 28/11/2026, o responsável aprovou tecnicamente a E10 e autorizou o 16º commit e a execução da E11. A validação manual dos relatórios e da renderização dos gráficos no Expo Go permanece pendente para a E11.
