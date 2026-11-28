@@ -39,7 +39,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E05 | Contas e cartões | Concluído | CRUD integrado e aprovado em 8/8 verificações manuais no Expo Go. Evidências na seção 49. |
 | E06 | Transações e categorias | Concluído | CRUD e filtros aprovados em 5/5 verificações manuais no Expo Go. Evidências na seção 50. |
 | E07 | Orçamentos | Concluído | Aprovação técnica do responsável. Validação manual transferida para a E11, conforme seção 51. |
-| E08 | Metas | Pendente | RF-07 |
+| E08 | Metas | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 52. |
 | E09 | Dashboard | Pendente | RF-08 |
 | E10 | Relatórios | Pendente | RF-09 |
 | E11 | Integração e avaliação | Pendente | Testes integrados e critérios acadêmicos |
@@ -579,3 +579,20 @@ Em 28/11/2026, o responsável confirmou a aprovação da E06 com 5/5 verificaç�
 4. Aguardar a gravação, encerrar completamente o Expo Go e reabrir. Conferir os valores. Cancelar uma exclusão, depois confirmá-la e conferir que as despesas continuam na lista de transações.
 
 Em 28/11/2026, o responsável aprovou tecnicamente a E07 e autorizou o 13º commit e a implementação da E08. O checklist manual de orçamentos permanece pendente para a E11.
+
+## 52. E08 — Metas financeiras — 28/11/2026
+
+- A E08 começou no commit `b024c3ff9347ad5d2869312554eeb33a7b9e2c44`, após a aprovação técnica da E07.
+- A aba Metas exibe valor-alvo, acumulado, percentual e prazo opcional. Cadastro e edição compartilham um formulário. A exclusão exige confirmação e respeita o bloqueio de metas com histórico.
+- Contribuições e retiradas são registradas pelo comando existente, com conta, valor e data civil atribuída pelo provedor. O histórico exibe tipo, valor, conta e data. O domínio preserva a integridade dos movimentos e valida saldo disponível e reserva.
+- Dois novos testes de interface aprovados verificam RF-07, RN-05, CT-06, CT-03 e a parte de edição e exclusão do CT-09. Exercitam rejeições, conclusão e reabertura, restauração do histórico e preservação de saldo total, patrimônio, receitas e despesas. A suíte completa aprovou 23 suítes e 396 testes, incluindo os 394 anteriores. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. Nenhuma dependência foi adicionada.
+
+### Checklist manual para a E11
+
+1. Criar uma meta fictícia de R$ 50,00 com prazo e outra sem prazo. Editar nome, valor-alvo e prazo. Verificar a rejeição de valor zero ou data inválida.
+2. Em uma conta fictícia com R$ 100,00 disponíveis, contribuir com R$ 50,00. Conferir acumulado, 100% de progresso e conclusão. Tentar contribuir com mais que o disponível e conferir a rejeição.
+3. Tentar retirar R$ 51,00 da mesma conta e conferir a rejeição. Retirar R$ 50,00 e conferir a reabertura da meta e as duas entradas do histórico. Conferir que o saldo total da conta e a lista de transações continuam iguais.
+4. Cancelar uma exclusão e conferir que a meta permanece. Confirmar a exclusão de uma meta sem histórico e verificar o bloqueio da meta com movimentos, inclusive com reserva zerada.
+5. Aguardar a gravação, encerrar completamente o Expo Go e reabrir. Conferir metas, valores, contas, datas, histórico e ausência de duplicatas.
+
+Em 28/11/2026, o responsável aprovou tecnicamente a E08 e autorizou o 14º commit e a implementação da E09. O checklist manual de metas permanece pendente para a E11.

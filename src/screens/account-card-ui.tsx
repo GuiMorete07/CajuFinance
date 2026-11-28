@@ -9,7 +9,7 @@ import { type FinancialCommand } from '@/state/financial-actions';
 import { useFinancialCommands, useFinancialPersistence, useFinancialRestoration } from '@/state/financial-provider';
 import { colors, layoutSpacing, radii, spacing, typography } from '@/theme';
 
-export type ModulePath = '/contas' | '/cartoes' | '/transacoes' | '/orcamentos';
+export type ModulePath = '/contas' | '/cartoes' | '/transacoes' | '/orcamentos' | '/metas';
 
 export function useModuleBack(fallback: ModulePath | '/') {
   const router = useRouter();
@@ -118,10 +118,10 @@ export function OperationMessage({ message }: { message?: string }) {
   return message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null;
 }
 
-export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message }: {
+export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message, children }: {
   name: string;
   detail: string;
-  kind: 'account' | 'card' | 'income' | 'expense' | 'budget' | 'over-budget';
+  kind: 'account' | 'card' | 'income' | 'expense' | 'budget' | 'over-budget' | 'goal';
   edit: () => void;
   remove: () => void;
   confirming: boolean;
@@ -129,11 +129,13 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
   cancel: () => void;
   busy: boolean;
   message?: string;
+  children?: ReactNode;
 }) {
   return (
     <View style={[styles.tile, tileStyles[kind]]}>
       <Text accessibilityRole="header" style={styles.tileName}>{name}</Text>
       <Text style={styles.tileDetail}>{detail}</Text>
+      {children}
       <View style={styles.actions}>
         <SecondaryButton label="Editar" accessibilityLabel={`Editar ${name}`} onPress={edit} disabled={busy || confirming} />
         <SecondaryButton label="Excluir" accessibilityLabel={`Excluir ${name}`} onPress={remove} disabled={busy || confirming} />
@@ -173,5 +175,6 @@ const tileStyles = {
   income: styles.account,
   expense: styles.card,
   budget: styles.account,
+  goal: styles.account,
   'over-budget': styles.overBudget,
 };

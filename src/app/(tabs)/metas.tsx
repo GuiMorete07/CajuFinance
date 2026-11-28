@@ -1,1 +1,1 @@
-export { GoalsScreen as default } from '@/screens/initial-screens';
+export { GoalsScreen as default } from '@/screens/goals-screen';

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChartNoAxesCombined, Target } from 'lucide-react-native';
+import { ChartNoAxesCombined } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -54,18 +54,6 @@ function ModuleScreen({
         }
       />
     </ScreenContainer>
-  );
-}
-
-export function GoalsScreen() {
-  return (
-    <ModuleScreen
-      title="Metas"
-      description="Organize seus objetivos de economia."
-      emptyTitle="Nenhuma meta cadastrada"
-      emptyDescription="Suas metas e seu progresso aparecerão aqui."
-      Icon={Target}
-    />
   );
 }
 
