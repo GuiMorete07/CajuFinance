@@ -1,1 +1,1 @@
-export { BudgetsScreen as default } from '@/screens/initial-screens';
+export { BudgetsScreen as default } from '@/screens/budgets-screen';

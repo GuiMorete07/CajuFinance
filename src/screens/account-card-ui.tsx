@@ -9,7 +9,7 @@ import { type FinancialCommand } from '@/state/financial-actions';
 import { useFinancialCommands, useFinancialPersistence, useFinancialRestoration } from '@/state/financial-provider';
 import { colors, layoutSpacing, radii, spacing, typography } from '@/theme';
 
-export type ModulePath = '/contas' | '/cartoes' | '/transacoes';
+export type ModulePath = '/contas' | '/cartoes' | '/transacoes' | '/orcamentos';
 
 export function useModuleBack(fallback: ModulePath | '/') {
   const router = useRouter();
@@ -121,7 +121,7 @@ export function OperationMessage({ message }: { message?: string }) {
 export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message }: {
   name: string;
   detail: string;
-  kind: 'account' | 'card' | 'income' | 'expense';
+  kind: 'account' | 'card' | 'income' | 'expense' | 'budget' | 'over-budget';
   edit: () => void;
   remove: () => void;
   confirming: boolean;
@@ -131,7 +131,7 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
   message?: string;
 }) {
   return (
-    <View style={[styles.tile, kind === 'account' || kind === 'income' ? styles.account : styles.card]}>
+    <View style={[styles.tile, tileStyles[kind]]}>
       <Text accessibilityRole="header" style={styles.tileName}>{name}</Text>
       <Text style={styles.tileDetail}>{detail}</Text>
       <View style={styles.actions}>
@@ -161,7 +161,17 @@ const styles = StyleSheet.create({
   tile: { borderRadius: radii.card, padding: layoutSpacing.cardPadding, gap: spacing.sm },
   account: { backgroundColor: colors.primaryAction },
   card: { backgroundColor: colors.accentAction },
+  overBudget: { backgroundColor: colors.danger },
   tileName: { ...typography.sectionTitle, color: colors.onPrimary },
   tileDetail: { ...typography.body, color: colors.onPrimary },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, alignItems: 'center' },
 });
+
+const tileStyles = {
+  account: styles.account,
+  card: styles.card,
+  income: styles.account,
+  expense: styles.card,
+  budget: styles.account,
+  'over-budget': styles.overBudget,
+};

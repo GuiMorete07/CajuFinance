@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChartNoAxesCombined, Target, Wallet } from 'lucide-react-native';
+import { ChartNoAxesCombined, Target } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -77,19 +77,6 @@ export function ReportsScreen() {
       emptyTitle="Nenhum relatório disponível"
       emptyDescription="Os relatórios serão exibidos quando houver movimentações para analisar."
       Icon={ChartNoAxesCombined}
-    />
-  );
-}
-
-export function BudgetsScreen() {
-  return (
-    <ModuleScreen
-      title="Orçamentos"
-      description="Acompanhe seus limites mensais por categoria."
-      emptyTitle="Nenhum orçamento cadastrado"
-      emptyDescription="Seus orçamentos aparecerão aqui."
-      Icon={Wallet}
-      complementary
     />
   );
 }

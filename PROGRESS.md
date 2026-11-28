@@ -38,7 +38,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E04 | Domínio, estado e persistência | Concluído | E04.1 a E04.7 concluídas no escopo da infraestrutura. Evidências e validações de interface e dispositivo pendentes na seção 48. |
 | E05 | Contas e cartões | Concluído | CRUD integrado e aprovado em 8/8 verificações manuais no Expo Go. Evidências na seção 49. |
 | E06 | Transações e categorias | Concluído | CRUD e filtros aprovados em 5/5 verificações manuais no Expo Go. Evidências na seção 50. |
-| E07 | Orçamentos | Pendente | RF-06 |
+| E07 | Orçamentos | Concluído | Aprovação técnica do responsável. Validação manual transferida para a E11, conforme seção 51. |
 | E08 | Metas | Pendente | RF-07 |
 | E09 | Dashboard | Pendente | RF-08 |
 | E10 | Relatórios | Pendente | RF-09 |
@@ -556,3 +556,26 @@ O responsável confirmou a aprovação da E05 com 8/8 verificações manuais no 
 5. Aguardar a confirmação de gravação, encerrar completamente o Expo Go e reabrir. Conferir os lançamentos, vínculos e saldos, inclusive a ausência do registro excluído e de duplicatas.
 
 Em 28/11/2026, o responsável confirmou a aprovação da E06 com 5/5 verificações manuais no Expo Go e autorizou o 12º commit. A E07 está autorizada após o commit.
+
+## 51. E07 — Orçamentos — 28/11/2026
+
+- A E07 começou no commit `06a05a097b62d750eb0bdd82d943335c4e0f6399`, após a aprovação da E06.
+- A listagem de orçamentos foi integrada ao estado global. Cadastro e edição compartilham o formulário com categoria de despesa, mês em MM/AAAA e limite positivo. A validação do domínio impede duplicidade de categoria e mês. A exclusão exige confirmação e preserva as despesas.
+- O seletor existente fornece consumo, restante, percentual e excedente conforme as transações. A listagem destaca o excesso com cor e mensagem explícita. A interface usa a restauração e o feedback de gravação já disponíveis.
+- Dois testes de interface passaram isoladamente. A suíte completa aprovou 22 suítes e 394 testes, incluindo os 392 anteriores. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. Nenhuma dependência foi adicionada.
+
+| Critérios | Evidência automatizada |
+| --- | --- |
+| RF-06, RN-04, CT-05 e DM-05 | Consumo reativo à despesa, recorte por mês e categoria, compra por cartão contada uma vez, restante e mensagem de excesso. |
+| RF-10 e CT-03 | Mês inválido, limite zero e duplicidade recusados com mensagem e rascunho preservado. |
+| CT-09 | Edição do limite, cancelamento e confirmação de exclusão, com despesas preservadas. |
+| Persistência | Remontagem do provedor com armazenamento controlado confirma a exclusão. Verificação no Expo Go pendente. |
+
+### Checklist manual pendente no Expo Go
+
+1. Criar um orçamento fictício de Alimentação para o mês atual com limite de R$ 100,00. Conferir consumo zero, restante de R$ 100,00 e 0%.
+2. Registrar uma despesa de R$ 125,50 em Alimentação no mês, uma de outra categoria e uma de outro mês dentro de uma data-base válida. Conferir consumo de R$ 125,50, restante zero, 125,5% e alerta de excesso de R$ 25,50.
+3. Tentar cadastrar outro orçamento de Alimentação no mesmo mês e conferir a rejeição. Editar o limite para R$ 200,00 e conferir restante de R$ 74,50 e saída do alerta.
+4. Aguardar a gravação, encerrar completamente o Expo Go e reabrir. Conferir os valores. Cancelar uma exclusão, depois confirmá-la e conferir que as despesas continuam na lista de transações.
+
+Em 28/11/2026, o responsável aprovou tecnicamente a E07 e autorizou o 13º commit e a implementação da E08. O checklist manual de orçamentos permanece pendente para a E11.
