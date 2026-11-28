@@ -109,6 +109,8 @@ O Codex deve sinalizar decisões que bloqueiem uma tarefa e aguardar aprovação
 
 Todos os casos estão planejados, não executados. Os dados de teste e resultados numéricos esperados serão definidos após aprovação das regras financeiras. Registrar ambiente, resultado observado e falhas; retestar correções. Complementar os critérios após orientação da professora Hinata.
 
+A seção 48 de [PROGRESS.md](PROGRESS.md) vincula CT-01 a CT-10 às verificações da E04 e indica as validações pendentes nas telas e no dispositivo.
+
 ## 9. Controle de alterações
 
 Não iniciar implementação apenas pela leitura deste arquivo. Mudanças de escopo ou requisitos exigem aprovação da equipe e atualização coerente dos arquivos de contexto. Consultar `AGENTS.md` antes de agir. A documentação acadêmica deve refletir apenas tecnologias, funcionalidades e atividades efetivamente utilizadas ou realizadas.

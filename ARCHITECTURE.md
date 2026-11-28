@@ -142,8 +142,43 @@ Manter funções de domínio testáveis independentemente da interface. Validar 
 
 ## 10. Decisões que condicionam a implementação
 
-Consultar REQUIREMENTS.md e PROGRESS.md para as decisões consolidadas. Os contratos, as regras financeiras e a estratégia de estado e persistência foram aprovados em E04-D01 a E04-D13. Em E04.4, o estado usará objetos simples e imutáveis. Em E04.5, o adaptador AsyncStorage lerá um snapshot versionado, validará o conjunto antes de habilitar escrita e serializará gravações. Totais e catálogo não entram no snapshot. O reducer permanece puro e a recuperação segue E04-D13.
+Consultar REQUIREMENTS.md e PROGRESS.md para as decisões consolidadas. Os contratos, as regras financeiras e a estratégia de estado e persistência foram aprovados em E04-D01 a E04-D13. O estado da E04.4 usa objetos simples e imutáveis. Na E04.5, a restauração via AsyncStorage valida o snapshot versionado antes de habilitar escrita e o coordenador serializa as gravações. O snapshot armazena as coleções financeiras e a sequência. Totais e catálogo são obtidos do domínio. O reducer permanece puro e a recuperação segue E04-D13.
 
-## 11. Próximos passos
+## 11. Contratos públicos do estado financeiro
 
-Revisar a implementação local da E04.2 e aguardar autorização para os serviços da E04.3. Executar testes incrementalmente conforme E04-D14.
+O layout raiz monta um único `FinancialProvider` para as rotas. O provedor encapsula o dispatch, ordena comandos e encaminha ao coordenador de persistência somente estados publicados pelo React. O reducer verifica a base e a sequência, sem efeitos externos. As ações, os seletores e o codec usam as regras do domínio. A representação compartilhada pelo provedor e pelo codec em `financial-state.ts` depende apenas do domínio, o que mantém o grafo de dependências acíclico.
+
+| Hook | Retorno |
+| --- | --- |
+| `useFinancialRestoration()` | `Readonly<{ availability: FinancialAvailability; retry: () => boolean }>` |
+| `useFinancialState()` | `FinancialState`, com seis coleções imutáveis e `lastSequence` |
+| `useFinancialCommands()` | `(command: FinancialCommand) => Promise<FinancialCommandResult>` |
+| `useFinancialPersistence()` | `Readonly<{ persistence: FinancialPersistenceStatus; retry: () => boolean }>` |
+
+As telas devem consultar `availability` antes de apresentar dados. `restoring` indica leitura em andamento, `ready` libera a leitura e os comandos e `failed` carrega um erro de armazenamento, snapshot, domínio ou restauração inesperada. Os hooks requerem o provedor. O retorno booleano de `retry()` indica se a tentativa foi iniciada.
+
+Os comandos `create`, `update` e `delete` operam sobre `account`, `card`, `transaction`, `budget` e `goal`. Criação e edição recebem `input` sem ID e metadados. Edição e exclusão recebem o ID tipado do registro. `record-movement` recebe tipo, meta, conta e valor. O provedor atribui a data civil, os metadados e os IDs nas operações aplicáveis.
+
+| Resultado do comando | Significado |
+| --- | --- |
+| `applied` | Estado publicado em memória, retornado em `state`. A situação da gravação é consultada pelo hook de persistência. |
+| `rejected` | Validação recusada com `DomainError`, que inclui `code`, `field`, `kind` e `message`. |
+| `unavailable` | Restauração em curso (`restoring`) ou com falha (`restore-failed`). |
+| `failed` | Provedor desmontado (`unmounted`), proposta sem publicação (`not-applied`) ou falha inesperada (`unexpected`, com `error: unknown`). |
+
+A persistência pode estar `unavailable` durante a restauração, `pending` enquanto a revisão aguarda gravação, `synced` com `hasSnapshot` indicando se há snapshot, ou `failed` com `WRITE_FAILED`. Os três estados do coordenador incluem `confirmedRevision` e `persistedRevision`. Uma falha de serialização ou escrita mantém em memória a revisão recuperável. Componentes e telas usam os hooks para interpretar esses estados sem acessar o AsyncStorage.
+
+Os seletores recebem `FinancialState` como primeiro argumento, com exceção dos seletores do catálogo. IDs seguem o tipo do registro e valores monetários retornam em centavos.
+
+| Seletores | Argumentos após o estado e retorno |
+| --- | --- |
+| `selectRecords`, `selectRecordById` | Chave da coleção e, na busca, ID correspondente. Retornam a coleção ou o registro opcional. |
+| `selectAccountBalance`, `selectAccountReserve`, `selectAvailableBalance`, `selectAccountIncome`, `selectAccountExpenses` | ID da conta → `Money`. |
+| `selectCardAccount`, `selectTransactionAccount` | ID do cartão ou da transação → `Account`. |
+| `selectTransactions`, `selectTransactionTotal` | Filtros opcionais → `readonly TransactionData[]`. Para o total, tipo explícito e filtros sem `type` → `Money`. |
+| `selectCategories()`, `selectCategoryById(id: CategoryId)` | `readonly Category[]` e `Category \| undefined`, respectivamente. |
+| `selectBudgetByCategoryAndPeriod`, `selectBudgetUsage` | Categoria e mês → `Budget \| undefined`. ID do orçamento → `BudgetUsage`. |
+| `selectGoalMovements`, `selectGoalReserve`, `selectGoalProgress` | ID da meta → histórico somente leitura ou `GoalProgress`, conforme o seletor. A reserva recebe IDs da conta e da meta e retorna `Money`. |
+| `selectNetWorth` | Somente o estado → `Money`. |
+
+Buscas opcionais devolvem `undefined`. Consultas que exigem referências e cálculos fora da faixa podem lançar `DomainError`, incluindo `MISSING_REFERENCE` e `MONEY_OVERFLOW`. A auditoria e a matriz de evidências estão na seção 48 de [PROGRESS.md](PROGRESS.md).

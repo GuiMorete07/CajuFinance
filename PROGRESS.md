@@ -35,7 +35,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E01 | Aprovação técnica | Concluído | Stack e decisões centrais aprovadas pelo responsável em 27/11/2026; detalhamentos posteriores registrados abaixo |
 | E02 | Ambiente | Concluído | SDK 58, Expo Doctor 20/20, tipagem, bundle iOS e teste manual no iPhone aprovados. Risco residual aceito temporariamente para desenvolvimento local. |
 | E03 | Fundação visual e navegação | Concluído | E03.1 a E03.5 concluídas no escopo validado. O responsável aprovou o reteste visual da E03.5.1 em iPhone. Pendências de avaliação na seção 24. |
-| E04 | Domínio, estado e persistência | Em andamento | E04.1, E04.2 e E04.3 concluídas. E04.4 aguarda autorização. |
+| E04 | Domínio, estado e persistência | Concluído | E04.1 a E04.7 concluídas no escopo da infraestrutura. Evidências e validações de interface e dispositivo pendentes na seção 48. |
 | E05 | Contas e cartões | Pendente | RF-02/03/10 |
 | E06 | Transações e categorias | Pendente | RF-04/05/10 |
 | E07 | Orçamentos | Pendente | RF-06 |
@@ -453,3 +453,58 @@ Próxima ação proposta:
 - A retenção em memória dura somente no processo. A gravação e a restauração de registros em dispositivo deverão ser verificadas na E05, quando existirem cadastros funcionais. Essa verificação integra a E04.5.6, subetapa da persistência. A E04.6 do roadmap geral permanece separada.
 - O responsável aprovou tecnicamente a E04.5.6, incluindo a correção da recuperação após falha de serialização. Foram preservados os 379 testes anteriores e acrescentados três testes de regressão, para um total de 382 em 19 suítes.
 - O responsável confirmou 14 de 14 itens da validação manual da E04.5 no Expo Go, sem erros relevantes relatados, e autorizou expressamente o nono commit. A validação manual desta etapa não incluiu a durabilidade de registros financeiros.
+
+## 48. Auditoria integrada da E04.6 e evidências para a E04.7 — 27/11/2026
+
+- A E04.5 foi consolidada em `79576b5` com 14 arquivos. A validação pré-commit confirmou 19 suítes e 382 testes, TypeScript e verificação de espaços no diff e no índice. A árvore ficou limpa após o commit.
+- O domínio não depende de React, navegação ou AsyncStorage. As ações recorrem ao domínio para preparar transições. O reducer verifica a base e a sequência e publica o estado proposto sem efeitos externos. Os seletores leem coleções imutáveis e delegam cálculos aos serviços. O codec reutiliza a validação financeira e o coordenador possui a política de escrita. O provedor expõe comandos e leitura por hooks, com o dispatch interno. O layout raiz envolve a pilha com um provedor único, e telas, componentes e tema não acessam o armazenamento. O módulo `financial-state.ts` é compartilhado pelo codec e pelo provedor e depende apenas do domínio, sem fechar um ciclo entre módulos.
+- O cenário em `financial-persistence.test.tsx` cobre duas contas, cartão vinculado, receita, despesa direta e por cartão, orçamento, meta, contribuição, retirada, edição, exclusão permitida e bloqueio de exclusão com dependências. Após gravar e remontar, confere as seis coleções, os indicadores recalculados e a próxima alocação. Os testes de restauração, codec e fila já cobrem conteúdo inválido, falhas de leitura, escrita e serialização, exclusividade, revisões pendentes e recuperação. A revisão desse escopo não exigiu duplicar testes.
+- A matriz em `DATA_MODELS.md` define os cenários DM. As suítes de domínio e de estado fornecem evidência para DM-01 a DM-12 na camada de regras e integração. A indicação textual de excesso (DM-05), a apresentação sem registros (DM-07) e a comparação nas telas de dashboard e relatórios (DM-09) têm verificação visual pendente.
+- Em `REQUIREMENTS.md`, CT-01 tem evidência de navegação e inicialização no Expo Go relatada na E04.5. CT-02 a CT-09 têm evidência parcial de domínio e estado, conforme o critério, com cadastros, mensagens, indicadores e filtros ainda por verificar nas telas correspondentes. CT-10 tem evidência automatizada de gravação, restauração e falhas. A durabilidade de registros no dispositivo segue para a E05.
+- A solicitação chegou truncada na seção 7, após “Reje”. Este registro consolida as evidências já verificadas. Os critérios adicionais e o encerramento formal das duas etapas aguardam o texto restante.
+
+### Retomada e encerramento técnico — 28/11/2026
+
+O histórico local confirmou a continuação autorizada. O checkpoint correspondia a `main` em `79576b5d14f475f9bea19c3353c8bb8ce6065675`, com nove commits, índice vazio, sem remotos e somente este arquivo modificado.
+
+- **Integração.** `financial-persistence.test.tsx` confirma a rejeição de exclusão com dependências, a gravação da edição e da exclusão permitida e a igualdade das seis coleções, incluindo vínculos, histórico, metadados e sequência, após remontar. A criação seguinte recebe `account:11`. O cenário confere saldo e patrimônio de 1080 centavos, receitas de 300, despesas de 220, consumo de 100, reserva de 60 e saldo disponível de 1020.
+- **Regras complementares.** `financial-flow.test.tsx`, `financial-actions.test.ts`, `financial-reducer.test.ts` e os testes de domínio cobrem operações inválidas, ausência de consumo de ID em rejeições, sequência estável em edição e exclusão, imutabilidade, propostas obsoletas, excesso de orçamento e preservação do patrimônio em movimentos de meta. As suítes de domínio, seletores e snapshot cobrem centavos exatos, `MONEY_OVERFLOW`, datas, períodos, referências e sequência global.
+- **Recuperação e concorrência.** As suítes de provedor, restauração, persistência, fila, snapshot e armazenamento cobrem leitura, escrita e serialização com falha, conteúdo inválido, versão incompatível, recuperação em memória, Strict Mode, Suspense, remontagem, exclusividade e isolamento entre armazenamentos. O adaptador nativo é exercitado por mock.
+- **Verificação atual.** `npm.cmd test -- --coverage` aprovou 19 suítes e 382 testes. O relatório dos módulos carregados pelo Jest registrou 98,67% de instruções, 96,88% de ramificações, 100% de funções e 99,54% de linhas. `node_modules/.bin/tsc.cmd --noEmit` passou. Código de produção, testes e dependências foram preservados.
+- **Evidência reaproveitada.** Expo Doctor 20/20, exportações Android e iOS com Hermes e validação manual no Expo Go de 14/14, conforme checkpoint da E04.5. A durabilidade nativa de registros deverá ser validada na E05, criando registros nos formulários, fechando completamente o aplicativo e conferindo os registros e vínculos ao reabrir.
+
+### Matriz de evidências DM
+
+Os nomes abreviados correspondem às suítes em `tests/domain` e `tests/state`. Cobertura de regra com valores equivalentes foi aceita como evidência da camada financeira.
+
+| Critério | Evidência verificada | Pendência |
+| --- | --- | --- |
+| DM-01 | `money` testa soma exata de 10 e 20 centavos. | — |
+| DM-02 | `entities`, `financial-actions` e `financial-provider` verificam valores inválidos, rejeição e preservação da base. | — |
+| DM-03 | `values`, `entities`, `services` e `financial-actions` verificam datas e referências inválidas. | — |
+| DM-04 | `budgets` e `financial-selectors` verificam consumo e percentual por categoria e mês. | — |
+| DM-05 | `budgets` verifica excesso numérico e limite em centavos. | Indicação textual na E07. |
+| DM-06 | `goals` e `financial-flow` verificam progresso parcial e efeito dos movimentos. | — |
+| DM-07 | `financial-reducer` e `financial-selectors` verificam coleções vazias e totais zero. | Estados vazios dos módulos e gráficos em E09–E11. |
+| DM-08 | `account-finances` e `financial-persistence` verificam débito na conta vinculada e contagem única. | — |
+| DM-09 | `financial-selectors` verifica totais sobre o mesmo recorte, com filtros. | Comparação do dashboard com os relatórios em E09–E11. |
+| DM-10 | `budgets` e `financial-selectors` verificam a exclusão de outros meses e as fronteiras do mês civil. | — |
+| DM-11 | `entities`, `budgets` e `state` verificam categorias incompatíveis e invariantes da proposta. | — |
+| DM-12 | `services`, `state` e `financial-persistence` verificam referências e bloqueios de exclusão. | — |
+
+### Matriz de evidências CT
+
+| Critério | Evidência verificada | Pendência |
+| --- | --- | --- |
+| CT-01 | Navegação inicial confirmada no Expo Go. `financial-provider` testa estado compartilhado em rotas simuladas. | Navegação integral na E11. |
+| CT-02 | `financial-persistence` e `financial-actions` verificam criação, consulta e vínculo entre conta e cartão. | Cadastro e exibição na E05. |
+| CT-03 | `entities`, `financial-actions` e `financial-provider` verificam rejeições estruturadas. | Mensagens nos formulários dos módulos. |
+| CT-04 | `financial-flow` e `financial-persistence` verificam lançamentos e indicadores pela API do provedor. | Fluxo nas telas em E06 e E09. |
+| CT-05 | `budgets` e `financial-selectors` verificam consumo mensal e contagem única. | Exibição e atualização na E07. |
+| CT-06 | `goals` e `financial-flow` verificam contribuições, retiradas e progresso. | Fluxo nas telas na E08. |
+| CT-07 | `financial-selectors` verifica consultas filtradas e totais. | Comparação dos totais e agrupamentos exibidos em E09–E11. |
+| CT-08 | `financial-reducer` e `financial-selectors` verificam base vazia e totais zero. | Estados vazios das telas com dados financeiros. |
+| CT-09 | `financial-actions`, `financial-selectors` e `financial-persistence` verificam edição, exclusão, integridade, filtros e recálculo. | Operações e filtros nas telas pertinentes. |
+| CT-10 | `financial-persistence`, `financial-restoration`, `financial-save-queue`, `financial-storage` e `financial-snapshot` verificam gravação, restauração e falhas no ambiente de teste. | Encerramento e reabertura com dados reais de teste no dispositivo na E05. |
+
+Em 28/11/2026, o responsável aprovou tecnicamente a E04.6 e a E04.7 e autorizou o décimo commit documental. A E04.6 foi concluída com os testes incrementais existentes. A E04.7 foi concluída com a auditoria, o registro dos contratos públicos e esta matriz. A validação nativa da durabilidade dos registros financeiros permanece prevista para a E05. Após o commit, está autorizado o diagnóstico e o planejamento da E05. A implementação aguarda autorização.

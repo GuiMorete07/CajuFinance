@@ -79,8 +79,8 @@ A E04.2 valida o formato dos IDs, a origem permitida e a categoria do catálogo.
 | DM-11 | Usar categoria de tipo incompatível na transação ou categoria de receita no orçamento | Rejeição sem alterar os registros. |
 | DM-12 | Tentar criar cartão com conta inexistente ou alterar registro com referência incompatível | Rejeição sem alterar os registros. Validar também as restrições de exclusão aprovadas em E04-D08 na E04.3. |
 
-A tabela mantém os identificadores planejados. A E04.2 testa conversão, aritmética, datas, IDs, contratos, categoria e origem locais, imutabilidade e reconstrução com JSON. Cenários com agregações ou referências reais permanecem para a E04.3 e etapas de integração, conforme `PROGRESS.md`. O teste integral CT-10 permanece vinculado à persistência.
+A seção 48 de [PROGRESS.md](PROGRESS.md) vincula os critérios DM-01 a DM-12 às suítes de domínio e estado e indica as validações visuais pendentes. O CT-10 tem evidência automatizada de persistência. A durabilidade nativa de registros será verificada na E05.
 
 ## 7. Próxima etapa
 
-A E04.2 aguarda revisão. A E04.3 implementará serviços e invariantes entre registros autorizados. A E04.4 adicionará o estado global, e a E04.5 integrará o adaptador AsyncStorage.
+Os contratos e invariantes da E04 estão integrados ao estado global e à persistência. Os módulos de interface passam a consumir esses contratos a partir da E05, quando autorizada.

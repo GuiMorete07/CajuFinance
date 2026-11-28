@@ -93,9 +93,9 @@ Os arquivos de contexto serão elaborados progressivamente. Consulte `AGENTS.md`
 
 ## Estado atual e execução
 
-O projeto tem a navegação e a base visual da E03 validadas no iPhone. A E04.1 aprovou as regras de domínio, e a E04.2 implementou os contratos e as validações locais em revisão. Consulte `PROGRESS.md` para as evidências e pendências.
+O projeto tem a navegação e a base visual da E03 validadas no iPhone. A E04 entregou o domínio, o estado global e a persistência local via AsyncStorage, com testes integrados de gravação, restauração e falhas. Os cadastros de contas e cartões e a verificação da durabilidade dos registros no dispositivo estão previstos para a E05. Consulte `PROGRESS.md` para as evidências e pendências.
 
-Na raiz, use `npm.cmd ci` no Windows para restaurar as dependências do lockfile e `npm.cmd run start` para iniciar o Expo. Execute os testes unitários do domínio com `npm.cmd test` e verifique a tipagem com `npx.cmd tsc --noEmit`.
+Na raiz, use `npm.cmd ci` no Windows para restaurar as dependências do lockfile e `npm.cmd run start` para iniciar o Expo. Execute os testes de domínio, estado e persistência com `npm.cmd test` e verifique a tipagem com `npx.cmd tsc --noEmit`.
 
 ## Equipe
 
