@@ -5,13 +5,14 @@ import { View } from 'react-native';
 import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { FormOptions, FormTextField } from '@/components/ui/form-fields';
 import {
-  DomainError, accountTypeLabels, entityId, localDate, parseMoneyPtBr,
+  DomainError, accountTypeLabels, entityId, parseMoneyPtBr,
   type Account, type AccountType, type Card, type EntityKind,
 } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectRecordById, selectRecords } from '@/state/financial-selectors';
 
-import { CardNeedsAccount, moneyInputValue } from './account-card-lists';
+import { CardNeedsAccount } from './account-card-lists';
+import { dateInputValue, moneyInputValue, parseCivilDate } from './financial-input';
 import { FinancialModule, MissingRecord, OperationMessage, moduleStyles,
   useFinancialMutation, useModuleBack, type ModulePath } from './account-card-ui';
 
@@ -61,17 +62,6 @@ const accountOptions = [
   ...Object.entries(accountTypeLabels).map(([value, label]) => ({ value: value as AccountType, label })),
 ] as const;
 
-function dateInputValue(date: string) {
-  return date.split('-').reverse().join('/');
-}
-
-function parseDate(value: string) {
-  const parts = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-  if (!parts) throw new DomainError('INVALID_DATA', 'openingDate', 'Informe a data no formato DD/MM/AAAA.');
-  const [, day, month, year] = parts;
-  return localDate(`${year}-${month}-${day}`, 'openingDate');
-}
-
 function useRecordForm(path: ModulePath) {
   const goBack = useModuleBack(path);
   const mutation = useFinancialMutation(true);
@@ -100,7 +90,7 @@ function AccountForm({ account }: { account?: Account }) {
   function submit() {
     void form.run(() => {
       if (!name.trim()) throw new DomainError('INVALID_DATA', 'name', 'Informe um nome.');
-      const input = { name, openingBalance: parseMoneyPtBr(balance), openingDate: parseDate(date), type: type || undefined };
+      const input = { name, openingBalance: parseMoneyPtBr(balance), openingDate: parseCivilDate(date, 'openingDate'), type: type || undefined };
       return account
         ? { type: 'update', kind: 'account', id: account.id, input }
         : { type: 'create', kind: 'account', input };

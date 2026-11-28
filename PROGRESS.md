@@ -37,7 +37,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E03 | Fundação visual e navegação | Concluído | E03.1 a E03.5 concluídas no escopo validado. O responsável aprovou o reteste visual da E03.5.1 em iPhone. Pendências de avaliação na seção 24. |
 | E04 | Domínio, estado e persistência | Concluído | E04.1 a E04.7 concluídas no escopo da infraestrutura. Evidências e validações de interface e dispositivo pendentes na seção 48. |
 | E05 | Contas e cartões | Concluído | CRUD integrado e aprovado em 8/8 verificações manuais no Expo Go. Evidências na seção 49. |
-| E06 | Transações e categorias | Pendente | RF-04/05/10 |
+| E06 | Transações e categorias | Concluído | CRUD e filtros aprovados em 5/5 verificações manuais no Expo Go. Evidências na seção 50. |
 | E07 | Orçamentos | Pendente | RF-06 |
 | E08 | Metas | Pendente | RF-07 |
 | E09 | Dashboard | Pendente | RF-08 |
@@ -532,3 +532,27 @@ Em 28/11/2026, o responsável aprovou tecnicamente a E04.6 e a E04.7 e autorizou
 5. Criar novos registros, confirmar a gravação e conferir ausência de duplicatas e de erros relevantes. Usar apenas dados fictícios cadastrados manualmente. Preservar os demais dados do aplicativo.
 
 O responsável confirmou a aprovação da E05 com 8/8 verificações manuais no Expo Go e autorizou o 11º commit. A confirmação encerra o aceite da E05, incluindo a verificação de durabilidade de contas e cartões prevista nesta etapa.
+
+## 50. E06 — Transações e categorias — 28/11/2026
+
+- A E06 começou após o 11º commit, `12ba6436ebb00d158724b494223d9a5a8577014a`, com a aprovação da E05 e a árvore limpa.
+- A aba Transações oferece listagem, cadastro, edição e exclusão confirmada de receitas e despesas. O formulário é compartilhado entre `/transacoes/nova` e `/transacoes/[id]/editar`. As categorias do catálogo acompanham o tipo. Receitas usam conta. Despesas permitem conta ou cartão.
+- Os filtros cruzam período inclusivo, tipo, categoria, conta efetiva e cartão pelo seletor existente. Validação, cálculo de saldo e gravação continuam a cargo do domínio e do provedor. As telas mantêm o rascunho após rejeição, bloqueiam submissão duplicada e mostram o estado da gravação.
+- Dois testes de interface passaram isoladamente. A suíte completa aprovou 21 suítes e 392 testes, incluindo os 390 anteriores. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. As dependências permaneceram as mesmas.
+
+| Critérios | Evidência automatizada |
+| --- | --- |
+| RF-04, RF-05, RN-03 e CT-04 | Receita em conta, compra por cartão, categoria compatível, débito único e saldo recalculado após edição e exclusão. |
+| RF-10 e CT-03 | Valor zero e data anterior à data-base rejeitados, com mensagens e rascunho preservado. |
+| CT-09 | Edição, cancelamento e confirmação de exclusão, período inclusivo, interseção e limpeza dos filtros. |
+| Persistência | Restauro da base de teste após remontar o provedor. Validação dos lançamentos no Expo Go pendente. |
+
+### Checklist manual pendente no Expo Go
+
+1. Com dados fictícios, cadastrar uma receita em conta, uma despesa direta e uma compra por cartão. Conferir categorias, vínculos e a atualização do saldo da conta. A compra deve descontar uma vez.
+2. Tentar salvar valor zero e data anterior à data-base. Conferir as mensagens e os campos preservados. Conferir que receita oferece apenas contas.
+3. Cruzar datas, tipo, categoria, conta efetiva e cartão. Conferir a inclusão das datas-limite e o retorno da listagem completa ao limpar.
+4. Editar uma compra e conferir o saldo. Cancelar uma exclusão, depois confirmá-la e conferir a lista e o saldo.
+5. Aguardar a confirmação de gravação, encerrar completamente o Expo Go e reabrir. Conferir os lançamentos, vínculos e saldos, inclusive a ausência do registro excluído e de duplicatas.
+
+Em 28/11/2026, o responsável confirmou a aprovação da E06 com 5/5 verificações manuais no Expo Go e autorizou o 12º commit. A E07 está autorizada após o commit.

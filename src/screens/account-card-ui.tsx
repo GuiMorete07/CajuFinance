@@ -9,17 +9,18 @@ import { type FinancialCommand } from '@/state/financial-actions';
 import { useFinancialCommands, useFinancialPersistence, useFinancialRestoration } from '@/state/financial-provider';
 import { colors, layoutSpacing, radii, spacing, typography } from '@/theme';
 
-export type ModulePath = '/contas' | '/cartoes';
+export type ModulePath = '/contas' | '/cartoes' | '/transacoes';
 
 export function useModuleBack(fallback: ModulePath | '/') {
   const router = useRouter();
   return () => router.canGoBack() ? router.back() : router.replace(fallback);
 }
 
-export function FinancialModule({ title, fallback, form = false, children }: {
+export function FinancialModule({ title, fallback, form = false, tab = false, children }: {
   title: string;
   fallback: ModulePath | '/';
   form?: boolean;
+  tab?: boolean;
   children: ReactNode;
 }) {
   const goBack = useModuleBack(fallback);
@@ -27,10 +28,10 @@ export function FinancialModule({ title, fallback, form = false, children }: {
   return (
     <ScreenContainer
       scroll
-      safeAreaEdges={['top', 'left', 'right', 'bottom']}
+      safeAreaEdges={tab ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
       contentStyle={styles.content}
       scrollViewProps={{ automaticallyAdjustKeyboardInsets: form && Platform.OS === 'ios' }}>
-      <TextAction label="Voltar" onPress={goBack} />
+      {!tab && <TextAction label="Voltar" onPress={goBack} />}
       <SectionHeader title={title} />
       {availability.status === 'restoring' && (
         <View accessibilityLiveRegion="polite">
@@ -120,7 +121,7 @@ export function OperationMessage({ message }: { message?: string }) {
 export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message }: {
   name: string;
   detail: string;
-  kind: 'account' | 'card';
+  kind: 'account' | 'card' | 'income' | 'expense';
   edit: () => void;
   remove: () => void;
   confirming: boolean;
@@ -130,7 +131,7 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
   message?: string;
 }) {
   return (
-    <View style={[styles.tile, kind === 'account' ? styles.account : styles.card]}>
+    <View style={[styles.tile, kind === 'account' || kind === 'income' ? styles.account : styles.card]}>
       <Text accessibilityRole="header" style={styles.tileName}>{name}</Text>
       <Text style={styles.tileDetail}>{detail}</Text>
       <View style={styles.actions}>

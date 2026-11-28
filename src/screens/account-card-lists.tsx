@@ -2,22 +2,16 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { EmptyState, PrimaryButton } from '@/components/ui';
-import { DomainError, type EntityId, type Money } from '@/domain';
+import { DomainError, type EntityId } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectAccountBalance, selectCardAccount, selectRecords } from '@/state/financial-selectors';
 
 import { FinancialModule, OperationMessage, RecordTile, useFinancialMutation } from './account-card-ui';
-
-export function moneyInputValue(cents: Money) {
-  const digits = String(Math.abs(cents)).padStart(3, '0');
-  return `${cents < 0 ? '-' : ''}${digits.slice(0, -2)},${digits.slice(-2)}`;
-}
+import { formatMoney } from './financial-input';
 
 function accountDetail(state: ReturnType<typeof useFinancialState>, id: EntityId<'account'>) {
   try {
-    const [reais, cents] = moneyInputValue(selectAccountBalance(state, id)).split(',');
-    const grouped = reais.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    return `Saldo: ${grouped.startsWith('-') ? '-' : ''}R$ ${grouped.replace('-', '')},${cents}`;
+    return `Saldo: ${formatMoney(selectAccountBalance(state, id))}`;
   } catch (error) {
     if (!(error instanceof DomainError) || error.code !== 'MONEY_OVERFLOW') throw error;
     return 'Saldo acima do limite de exibição.';

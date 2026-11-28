@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ChartNoAxesCombined, List, Target, Wallet } from 'lucide-react-native';
+import { ChartNoAxesCombined, Target, Wallet } from 'lucide-react-native';
 import type { ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -54,18 +54,6 @@ function ModuleScreen({
         }
       />
     </ScreenContainer>
-  );
-}
-
-export function TransactionsScreen() {
-  return (
-    <ModuleScreen
-      title="Transações"
-      description="Acompanhe suas receitas e despesas."
-      emptyTitle="Nenhuma transação registrada"
-      emptyDescription="As movimentações registradas aparecerão aqui."
-      Icon={List}
-    />
   );
 }
 

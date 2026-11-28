@@ -1,1 +1,1 @@
-export { TransactionsScreen as default } from '@/screens/initial-screens';
+export { TransactionsScreen as default } from '@/screens/transactions-screen';
