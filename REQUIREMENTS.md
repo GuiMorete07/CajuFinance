@@ -82,7 +82,7 @@ Persistir os registros localmente via AsyncStorage entre sessões. Tratar falhas
 | DP-01 | Assistente e funcionalidades conversacionais excluídos. | Escopo |
 | DP-02 | Campos e catálogo inicial aprovados em E04-D01, D03, D04, D05, D06 e D07. | Modelagem e formulários |
 | DP-03 | Data-base e saldo inicial, vínculo de cartão e origem da transação aprovados em E04-D02, D03 e D04. | Saldo e cartões |
-| DP-04 | Unicidade mensal, consumo e excedente aprovados em E04-D06. Precisão em D09. Períodos e métricas dos relatórios seguem pendentes. | Agregações e indicadores |
+| DP-04 | Unicidade mensal, consumo e excedente aprovados em E04-D06. Precisão em D09. A E10 entrega filtro por datas inclusivas, despesas por categoria, comparação de receitas e despesas e resultado mensal dos lançamentos. | Agregações e indicadores |
 | DP-05 | Reserva por conta, retirada e preservação do patrimônio aprovadas em E04-D07. | Progresso e saldo |
 | DP-06 | Filtros de transação e política de integridade e exclusão aprovados em E04-D04 e D08. A interface os aplica nos módulos pertinentes. | Operações e integridade |
 | DP-07 | AsyncStorage, contrato do snapshot e recuperação aprovados em E04-D12 e D13. | Persistência local |
@@ -111,6 +111,38 @@ Todos os casos estão planejados, não executados. Os dados de teste e resultado
 
 A seção 48 de [PROGRESS.md](PROGRESS.md) vincula CT-01 a CT-10 às verificações da E04 e indica as validações pendentes nas telas e no dispositivo.
 
-## 9. Controle de alterações
+## 9. Matriz final de rastreabilidade
+
+A E11 recebeu aceite manual geral no Expo Go. A confirmação do responsável foi feita para a etapa como um todo. As referências abaixo indicam as evidências específicas registradas e os pontos que dependem de detalhamento. [PROGRESS.md](PROGRESS.md)
+
+| Requisito | Critérios | Evidência |
+| --- | --- | --- |
+| RF-01 | CT-01 | Mapa de rotas, testes de abertura e retorno e roteiro integrado da E11. |
+| RF-02 | CT-02, CT-09 | Suíte de contas e cartões e aprovação manual da E05, 8/8. |
+| RF-03 | CT-02, CT-09 | Cadastro, vínculo obrigatório, edição e bloqueio de exclusão após vínculo verificados na E05. |
+| RF-04 | CT-04, CT-09 | Suíte de transações e aprovação manual da E06, 5/5. O débito único por cartão foi verificado. |
+| RF-05 | CT-03, CT-04 | Catálogo predefinido e compatibilidade do tipo verificados nas suítes de domínio e transações. |
+| RF-06 | CT-05, CT-09 | Suíte de orçamentos verifica atualização, recorte mensal, excesso e preservação de despesas. Roteiro da E11. |
+| RF-07 | CT-06, CT-09 | Suíte de metas verifica contribuição, retirada, saldo, progresso, histórico e integridade. Roteiro da E11. |
+| RF-08 | CT-04, CT-07, CT-08 | Suíte do dashboard verifica indicadores, reservas, atualização e estados vazios. Roteiro da E11. |
+| RF-09 | CT-07, CT-08 | Suíte de relatórios verifica totais consistentes com o dashboard, filtro, agrupamento e dados dos gráficos. Renderização incluída no roteiro da E11. |
+| RF-10 | CT-03, CT-09 | Suítes de formulários verificam rejeição, mensagens e preservação de dados digitados. |
+| Persistência local | CT-10 | Suítes de snapshot, armazenamento, restauração e fila verificam gravação, recuperação e falhas. A durabilidade de contas e cartões integra a aprovação da E05. A reabertura integrada consta no roteiro da E11. |
+
+| Requisito não funcional | Evidência e limites |
+| --- | --- |
+| RNF-01 | Rotas, retornos e feedback em formulários revisados na E11. |
+| RNF-02 | Identidade visual e componentes reutilizados na revisão da E11. |
+| RNF-03 | Rótulos, toque e legendas revisados. O resultado por leitor de tela e configuração de fonte não foi discriminado no aceite manual. |
+| RNF-04 | Áreas seguras, teclado e rolagem contemplados na implementação e no roteiro. O aceite geral não discrimina dimensões ou plataformas. |
+| RNF-05 | Domínio, estado, apresentação e persistência com responsabilidades descritas em ARCHITECTURE.md. Tipagem aprovada. |
+| RNF-06 | Testes de domínio, estado e interface aprovados, com rejeição de entradas inválidas, recuperação e proteção contra duplicidade. |
+| RNF-07 | Formulários e contratos usam registros manuais, sem campos de credenciais, números completos ou CVV. O armazenamento financeiro é local. |
+| RNF-08 | Expo Doctor aprovado. Exportações Hermes para Android e iOS registradas na E10. Aceite geral no Expo Go sem identificação da plataforma. |
+| RNF-09 | Casos DM-01 a DM-12, critérios CT e vínculos com evidências são rastreados nas seções 48 a 56 de PROGRESS.md. |
+
+A DP-10 permanece aberta para o detalhamento acadêmico dos pilares de POO e dos critérios de Avaliação de Software. A evidência por cenário DM permanece no modelo de dados e no histórico. [DATA_MODELS.md](DATA_MODELS.md#6-rastreabilidade-dos-testes) · [PROGRESS.md](PROGRESS.md)
+
+## 10. Controle de alterações
 
 Não iniciar implementação apenas pela leitura deste arquivo. Mudanças de escopo ou requisitos exigem aprovação da equipe e atualização coerente dos arquivos de contexto. Consultar `AGENTS.md` antes de agir. A documentação acadêmica deve refletir apenas tecnologias, funcionalidades e atividades efetivamente utilizadas ou realizadas.

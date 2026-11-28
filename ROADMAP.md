@@ -55,7 +55,7 @@ As etapas E04 a E10 podem ser divididas em tarefas menores. E04 pode evoluir jun
 
 ## 3. Decisões e bloqueios
 
-A stack, a persistência local, a direção visual e as regras centrais aprovadas em E01 estão registradas em PROGRESS.md. Consultar seus detalhamentos e REQUIREMENTS.md antes de cada tarefa. A DP-10 continua aberta e não bloqueia E02.
+A stack, a persistência local, a direção visual e as regras centrais aprovadas em E01 estão registradas em PROGRESS.md. A DP-10 continua aberta para o detalhamento dos critérios acadêmicos.
 
 Registrar decisões aprovadas nos documentos pertinentes e em PROGRESS.md. Uma pendência bloqueia a tarefa que depende dela, não necessariamente todas as demais. Não inventar respostas nem considerar aprovação implícita.
 
@@ -83,4 +83,4 @@ PROGRESS.md será o registro vivo das etapas, tarefas, decisões, testes, bloque
 
 ## 7. Próxima ação
 
-A E04 está encerrada. A E05 foi aprovada com 8/8 verificações manuais no Expo Go, conforme a seção 49 de [PROGRESS.md](PROGRESS.md). A E06 está autorizada. A reavaliação de segurança segue E04-D15.
+A E11 está encerrada com aprovação manual geral no Expo Go. A E12 foi concluída com a aprovação da documentação técnica, que reúne a matriz de rastreabilidade, as instruções de execução e o roteiro de demonstração. A DP-10 permanece aberta para o detalhamento acadêmico. A reavaliação das dependências conforme E04-D15 está registrada na seção 56 de [PROGRESS.md](PROGRESS.md).

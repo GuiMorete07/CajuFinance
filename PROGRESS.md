@@ -43,7 +43,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E09 | Dashboard | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 53. |
 | E10 | Relatórios | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 54. |
 | E11 | Integração e avaliação | Concluído | Revisão técnica executada e validação manual no Expo Go aprovada pelo responsável. Evidências na seção 55. |
-| E12 | Entrega acadêmica | Pendente | Evidências e aceite da equipe |
+| E12 | Entrega acadêmica | Concluído | Documentação técnica aprovada pelo responsável. Evidências e pendência acadêmica na seção 56. |
 
 Estados permitidos: Pendente, Em andamento, Bloqueado, Em validação, Concluído. Pendente significa ausência de conclusão comprovada neste registro, não inspeção do código local. Marcar Concluído somente após evidência e critérios de aceite aplicáveis. Não confundir progresso documental com progresso de implementação.
 
@@ -687,3 +687,12 @@ Usar apenas registros fictícios, cadastrados pela interface. Executar os cenár
 - [ ] Aguardar a confirmação de gravação, encerrar completamente o Expo Go e reabrir. Conferir contas, cartões, transações, orçamentos, metas e histórico, com vínculos e saldos preservados. Conferir indicadores e gráficos recalculados, ausência de registros excluídos e de duplicatas e criação subsequente bem-sucedida.
 
 Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E11 no Expo Go e autorizou o 17º commit e a E12. O aceite foi comunicado para a etapa como um todo, sem resultados discriminados por item, dispositivo ou plataforma. O checklist acima preserva os cenários de referência.
+
+## 56. E12 — Encerramento e entrega final — 28/11/2026
+
+- A entrega partiu do 17º commit, `11d7417`, que registrou o aceite da E11 e a correção dos vínculos homônimos. A E12 atualizou README, arquitetura, requisitos, roadmap e este registro. O README inclui instalação pelo lockfile, execução no Expo Go, verificações e roteiro acadêmico curto.
+- A matriz final relaciona RF-01 a RF-10, RNF-01 a RNF-09 e CT-01 a CT-10 com os testes e registros existentes. Os casos DM-01 a DM-12 continuam rastreados no modelo de dados e na seção 48. O aceite manual geral permanece documentado com o nível de detalhe fornecido pelo responsável.
+- Passaram 25 suítes e 404 testes, TypeScript, Expo Doctor 20/20 e `git diff --check`. O ambiente conferido usou Node.js 26.13.1 e npm 11.20.0.
+- A revisão do repositório confirmou uma árvore de rotas em `src/app`, testes em `tests/domain`, `tests/state` e `tests/screens`, e a referência visual em `docs/references`. Os arquivos da E12 são exclusivamente documentais.
+- A reavaliação da E04-D15 confirmou 22 registros moderados na auditoria completa e 20 com `--omit=dev`, com código 1 e nenhum alto ou crítico. Os avisos permanecem nas cadeias já registradas de Expo e Jest. O manifesto e o lockfile foram preservados nesta etapa.
+- Em 28/11/2026, o responsável aprovou a documentação técnica da E12 e autorizou o 18º commit. A DP-10 permanece aberta para o detalhamento acadêmico dos cinco pilares de POO e dos critérios de Avaliação de Software.

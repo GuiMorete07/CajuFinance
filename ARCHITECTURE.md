@@ -2,15 +2,15 @@
 
 ## 1. Objetivo e status
 
-Proposta de arquitetura modular para o front-end mobile do CajuFinance, baseada em AGENTS.md, README.md, REQUIREMENTS.md e nas seções 3.1–3.3 e 4 dos documentos acadêmicos. Este arquivo não autoriza iniciar a implementação. A estrutura proposta deverá ser validada pela equipe e adaptada à configuração real do React Native.
+Arquitetura do front-end mobile entregue pelo CajuFinance. As responsabilidades e os contratos abaixo correspondem à implementação revisada na E11.
 
 ## 2. Limites arquiteturais
 
-Toda a lógica será executada no aplicativo. O escopo exclui back-end, servidor, banco de dados, APIs externas, autenticação real, integração bancária, Open Finance, operações reais, IA generativa e funcionalidades conversacionais. A persistência local via AsyncStorage foi aprovada.
+Toda a lógica financeira é executada no aplicativo. O escopo exclui back-end, servidor, banco de dados, APIs externas, autenticação real, integração bancária, Open Finance, operações reais, IA generativa e funcionalidades conversacionais. Os registros são persistidos localmente via AsyncStorage.
 
 Stack aprovada: React Native, Expo, TypeScript, Expo Router, Context API, useReducer, AsyncStorage, React Native StyleSheet, Lucide React Native, React Native Gifted Charts, Jest, React Native Testing Library, Git e GitHub.
 
-## 3. Estrutura lógica proposta
+## 3. Estrutura do repositório
 
 ```text
 CajuFinance/
@@ -22,7 +22,10 @@ CajuFinance/
 ├── DATA_MODELS.md
 ├── ROADMAP.md
 ├── PROGRESS.md
-└── src/                    # estrutura lógica, criada por etapas
+├── assets/                 # recursos do aplicativo Expo
+├── docs/references/         # referência visual da equipe
+├── tests/                  # suítes de domain, state e screens
+└── src/
     ├── app/                # única árvore de rotas e layouts do Expo Router
     ├── screens/            # telas dos módulos financeiros
     ├── components/         # componentes visuais reutilizáveis
@@ -33,11 +36,10 @@ CajuFinance/
     ├── persistence/        # leitura e gravação via AsyncStorage
     ├── state/              # estado compartilhado e operações locais
     ├── theme/              # tokens visuais aprovados
-    ├── utils/              # formatação e funções auxiliares
     └── assets/             # imagens e ícones aprovados
 ```
 
-O Expo Router define o ponto de entrada e usa uma única árvore de rotas em `src/app/`, confirmada na base do SDK 58. Rotas e layouts compõem as telas de `src/screens/`, que podem usar a API de navegação sem importar módulos de rota. Criar módulos e pastas conforme forem necessários. A organização dos testes será confirmada na configuração.
+O Expo Router usa uma única árvore em `src/app/`. O grupo `(tabs)` contém Início, Transações, Metas e Relatórios. O grupo `(complementares)` mantém listagens auxiliares, formulários e o histórico de metas na pilha raiz. As rotas compõem as telas de `src/screens/`. A configuração do Jest em `package.json` descobre as três áreas de teste.
 
 ## 4. Responsabilidades e dependências
 
@@ -51,7 +53,7 @@ O Expo Router define o ponto de entrada e usa uma única árvore de rotas em `sr
 | Domínio | Representar entidades, validar dados e calcular indicadores | TypeScript/JavaScript e funções puras necessárias |
 | Tema e utilitários | Padronizar estilos e formatação | Sem dependência de telas ou estado |
 
-A persistência lê e grava registros e trata erros de armazenamento. O estado coordena a restauração e encaminha os dados às validações de domínio antes de publicar os registros. Tratar falhas de leitura e gravação sem anunciar sucesso indevido. O formato dos dados e a recuperação de falhas aguardam detalhamento.
+A persistência lê e grava um snapshot local versionado, com as seis coleções financeiras e a sequência de identificadores. O estado coordena a restauração e valida os dados pelo domínio antes de publicá-los. As telas recebem estados explícitos de restauração e gravação, descritos na seção 11.
 
 O domínio não deve depender de React Native, navegação ou componentes visuais. Evitar dependências circulares. Componentes não devem duplicar cálculos financeiros. Não introduzir camadas de servidor, repositórios de banco ou abstrações sem necessidade demonstrada.
 
@@ -136,7 +138,7 @@ Não solicitar credenciais, CVV ou número completo de cartão. Não transmitir 
 
 ## 9. Interface e qualidade
 
-Reutilizar componentes de formulário, botões, cartões de indicadores e estados vazios conforme DESIGN_SYSTEM.md. Aplicar o sistema visual aprovado e a biblioteca React Native Gifted Charts. O detalhamento dos gráficos permanece pendente. Considerar áreas seguras, teclado, rolagem, contraste e acessibilidade básica (RNF-01 a RNF-04).
+As telas reutilizam componentes de formulário, botões e estados vazios conforme DESIGN_SYSTEM.md. Os relatórios usam React Native Gifted Charts. O seletor de relatórios aplica datas civis inclusivas, usa as mesmas regras de soma do dashboard e apresenta despesas por categoria, receitas e despesas e o resultado mensal dos meses com lançamentos. Os valores permanecem em centavos até a formatação ou conversão para o gráfico.
 
 Manter funções de domínio testáveis independentemente da interface. Validar tipagem, regras financeiras, formulários, navegação e atualização dos indicadores. Rastrear CT-01 a CT-10 e RNF-05 a RNF-09. Jest e React Native Testing Library estão aprovados. Os critérios acadêmicos específicos seguem pendentes. Registrar somente verificações efetivamente executadas; não declarar aprovação em plataformas não testadas.
 
