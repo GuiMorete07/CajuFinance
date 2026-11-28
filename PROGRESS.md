@@ -411,3 +411,10 @@ Próxima ação proposta:
 - A suíte `tests/state/financial-flow.test.tsx` integra conta, cartão, receitas, despesas, orçamento e meta pelos hooks públicos. Verifica os indicadores antes e depois da contribuição, retirada, edição e exclusão, além de referências e sequência diante de rejeições. Essa evidência cobre a base em memória de RF-02 a RF-08 e de CT-02 a CT-06 e CT-09. A validação visual e os formulários seguem nas respectivas etapas.
 - A validação final passou com 14 suítes, 313 testes, tipagem, verificação de espaços e Expo Doctor 20/20. O Metro exportou bundles iOS e Android com bytecode Hermes após a revisão de robustez, em diretório temporário. Navegação real, splash e execução financeira no dispositivo permanecem pendentes. CT-10 e a restauração da sequência pertencem à E04.5.
 - O teste integrado e este registro são as alterações incrementais da E04.4.6. O domínio, as telas, os manifestos e os demais testes foram preservados. O sétimo commit aguarda autorização.
+
+## 43. Aprovação final da E04.4 — 27/11/2026
+
+- A equipe aprovou integralmente a E04.4. O sétimo commit local, `58dcf4c`, consolidou o estado financeiro global e a integração com React.
+- Após a consolidação, o responsável pelo projeto confirmou a validação manual no Expo Go, com 12 de 12 itens do checklist aprovados e sem erros observados. Os fluxos financeiros foram verificados em memória. A execução dessas operações no dispositivo depende da integração das telas ao estado.
+- O fechamento mantém as evidências de 14 suítes e 313 testes aprovados, tipagem aprovada, Expo Doctor 20/20 e exportações Android e iOS com Hermes. Uma publicação React suspensa sem retomada mantém o pedido em espera até o commit ou o encerramento da instância.
+- Permanecem em acompanhamento as 22 ocorrências moderadas da auditoria completa e as 20 no recorte `--omit=dev`, conforme o registro anterior. A próxima etapa é a E04.5, de persistência local, e seu início aguarda autorização explícita.
