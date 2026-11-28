@@ -24,7 +24,6 @@ export function FinancialModule({ title, fallback, form = false, tab = false, ch
   children: ReactNode;
 }) {
   const goBack = useModuleBack(fallback);
-  const { availability, retry } = useFinancialRestoration();
   return (
     <ScreenContainer
       scroll
@@ -33,20 +32,25 @@ export function FinancialModule({ title, fallback, form = false, tab = false, ch
       scrollViewProps={{ automaticallyAdjustKeyboardInsets: form && Platform.OS === 'ios' }}>
       {!tab && <TextAction label="Voltar" onPress={goBack} />}
       <SectionHeader title={title} />
-      {availability.status === 'restoring' && (
-        <View accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.primaryAction} />
-          <Text style={styles.body}>Carregando dados financeiros…</Text>
-        </View>
-      )}
-      {availability.status === 'failed' && (
-        <ErrorState title="Dados financeiros indisponíveis"
-          message="Não foi possível restaurar os registros. Tente novamente."
-          action={{ label: 'Tentar restaurar novamente', onPress: () => retry() }} />
-      )}
-      {availability.status === 'ready' && <><PersistenceFeedback />{children}</>}
+      <FinancialContent>{children}</FinancialContent>
     </ScreenContainer>
   );
+}
+
+export function FinancialContent({ children }: { children: ReactNode }) {
+  const { availability, retry } = useFinancialRestoration();
+  if (availability.status === 'restoring') {
+    return <View accessibilityLiveRegion="polite">
+      <ActivityIndicator color={colors.primaryAction} />
+      <Text style={styles.body}>Carregando dados financeiros…</Text>
+    </View>;
+  }
+  if (availability.status === 'failed') {
+    return <ErrorState title="Dados financeiros indisponíveis"
+      message="Não foi possível restaurar os registros. Tente novamente."
+      action={{ label: 'Tentar restaurar novamente', onPress: () => retry() }} />;
+  }
+  return <><PersistenceFeedback />{children}</>;
 }
 
 function PersistenceFeedback() {

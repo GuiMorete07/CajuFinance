@@ -3,7 +3,7 @@ import type { TransactionType } from '../models/category';
 import type { EntityId } from '../models/identifiers';
 import type { Money } from '../models/money';
 import type { FinancialCollections } from './collections';
-import { sumCentsExact, sumMoneyExact } from './money-aggregation';
+import { moneyFromExactCents, sumCentsExact, sumMoneyExact } from './money-aggregation';
 import { requireReference, resolveTransactionAccount } from './references';
 
 type BalanceCollections = Pick<FinancialCollections, 'accounts' | 'cards' | 'transactions'>;
@@ -49,5 +49,9 @@ function* netWorthAmounts(collections: BalanceCollections): Iterable<number> {
 }
 
 export function calculateNetWorth(collections: BalanceCollections): Money {
-  return sumMoneyExact(netWorthAmounts(collections));
+  return moneyFromExactCents(netWorthCents(collections));
+}
+
+export function netWorthCents(collections: BalanceCollections): bigint {
+  return sumCentsExact(netWorthAmounts(collections));
 }

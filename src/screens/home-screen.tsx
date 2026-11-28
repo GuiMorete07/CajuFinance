@@ -3,7 +3,10 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenContainer, SectionHeader } from '@/components/ui';
 import { QuickAccessCard } from '@/components/ui/quick-access-card';
-import { borders, colors, layoutSpacing, minimumTouchTarget, palette, radii, shadows, spacing, typography } from '@/theme';
+import { borders, colors, layoutSpacing, minimumTouchTarget, palette, radii, spacing, typography } from '@/theme';
+
+import { FinancialContent } from './account-card-ui';
+import { DashboardSummary } from './dashboard-summary';
 
 const logoFrameSize = minimumTouchTarget + spacing.xs;
 const logoImageSize = logoFrameSize - 2 * (spacing.xxs + borders.decorative.borderWidth);
@@ -50,11 +53,7 @@ export function HomeScreen() {
         <Text accessibilityRole="header" style={[typography.screenTitle, styles.title]}>CajuFinance</Text>
       </View>
 
-      <View style={styles.intro}>
-        <Text accessibilityRole="header" style={[typography.screenTitle, styles.introTitle]}>
-          Organização financeira em um só lugar
-        </Text>
-      </View>
+      <FinancialContent><DashboardSummary /></FinancialContent>
 
       <View style={styles.destinations}>
         <SectionHeader title="Contas, cartões e orçamentos" />
@@ -89,12 +88,5 @@ const styles = StyleSheet.create({
   },
   logo: { width: logoImageSize, height: logoImageSize },
   title: { color: colors.text, flex: 1 },
-  intro: {
-    ...shadows.surface,
-    backgroundColor: colors.balanceSurface,
-    borderRadius: radii.featuredCard,
-    padding: layoutSpacing.roomyCardPadding,
-  },
-  introTitle: { color: colors.onPrimary },
   destinations: { gap: spacing.sm },
 });

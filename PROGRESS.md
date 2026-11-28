@@ -40,7 +40,7 @@ Registro vivo do desenvolvimento acadêmico do CajuFinance. Consultar AGENTS.md 
 | E06 | Transações e categorias | Concluído | CRUD e filtros aprovados em 5/5 verificações manuais no Expo Go. Evidências na seção 50. |
 | E07 | Orçamentos | Concluído | Aprovação técnica do responsável. Validação manual transferida para a E11, conforme seção 51. |
 | E08 | Metas | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 52. |
-| E09 | Dashboard | Pendente | RF-08 |
+| E09 | Dashboard | Concluído | Aprovação técnica do responsável. Validação manual pendente para a E11, conforme seção 53. |
 | E10 | Relatórios | Pendente | RF-09 |
 | E11 | Integração e avaliação | Pendente | Testes integrados e critérios acadêmicos |
 | E12 | Entrega acadêmica | Pendente | Evidências e aceite da equipe |
@@ -596,3 +596,23 @@ Em 28/11/2026, o responsável aprovou tecnicamente a E07 e autorizou o 13º comm
 5. Aguardar a gravação, encerrar completamente o Expo Go e reabrir. Conferir metas, valores, contas, datas, histórico e ausência de duplicatas.
 
 Em 28/11/2026, o responsável aprovou tecnicamente a E08 e autorizou o 14º commit e a implementação da E09. O checklist manual de metas permanece pendente para a E11.
+
+## 53. E09 — Dashboard — 28/11/2026
+
+- A E09 começou no commit `d6484b4bcc6e8a85b2cd3e47d07d12f358b2fd5c`, após a aprovação técnica da E08.
+- A tela Início exibe patrimônio líquido, saldo disponível consolidado, reservas e totais de receitas e despesas de todos os registros. Mostra orçamento por categoria e mês, progresso das metas e até cinco transações, com as datas civis mais recentes primeiro. Foram preservados o logotipo e os atalhos para Contas, Cartões e Orçamentos.
+- Os indicadores usam os seletores de transações, orçamentos e metas. O domínio consolida as reservas e calcula o disponível com centavos exatos antes de validar a faixa da saída. Se um indicador ultrapassa essa faixa, a tela informa o problema e mantém os demais valores disponíveis.
+- As seções vazias têm mensagens específicas. O dashboard reutiliza o feedback de restauração e persistência dos módulos financeiros.
+- Quatro novos testes de interface verificam estados vazios, restauração com falha e nova tentativa, compra por cartão contabilizada uma vez, atualização após retirada e isolamento de estouro monetário. Cobrem RF-08, RN-03 a RN-07 e CT-08 no escopo do dashboard. A comparação com relatórios prevista no CT-07 e no DM-09 fica para as etapas correspondentes.
+
+### Checklist manual para a E11
+
+1. Abrir o Início em uma base vazia de teste. Conferir os cinco indicadores zerados, os estados vazios e os atalhos.
+2. Com contas fictícias que somem R$ 150,00 de saldo inicial, registrar uma receita de R$ 40,00 e uma compra por cartão de R$ 30,00. Conferir patrimônio de R$ 160,00, receitas de R$ 40,00, despesas de R$ 30,00 e ordem decrescente por data nas transações recentes.
+3. Conferir o orçamento de R$ 20,00 no mesmo mês e categoria da compra. Esperar R$ 30,00 de consumo, 150% e excesso de R$ 10,00. Editar a compra e conferir os novos totais e o resumo.
+4. No cenário original, contribuir com R$ 10,00 para uma meta de R$ 40,00. Conferir 25% de progresso, R$ 10,00 reservados, R$ 150,00 disponíveis e patrimônio de R$ 160,00. Retirar R$ 5,00 e conferir as atualizações.
+5. Aguardar a confirmação de gravação, fechar completamente o Expo Go e reabrir. Conferir os indicadores, os resumos, os atalhos e a ausência de duplicatas.
+
+A suíte completa aprovou 24 suítes e 400 testes, incluindo os 396 anteriores. TypeScript, Expo Doctor 20/20 e `git diff --check` passaram. Nenhuma dependência foi adicionada.
+
+Em 28/11/2026, o responsável aprovou tecnicamente a E09 e autorizou o 15º commit e a E10. O checklist manual do dashboard permanece pendente para a E11. A revisão pré-commit confirmou que o patrimônio usa a mesma soma exata e a mesma validação de faixa, e que os totais consolidados de reservas e disponível reutilizam as regras existentes sem alterar validações por conta ou movimento. Passaram 79 testes focados em cinco suítes.

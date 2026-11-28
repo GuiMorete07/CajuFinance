@@ -5,6 +5,8 @@ import {
   calculateAccountReserve,
   calculateAvailableBalance,
   calculateBudgetUsage,
+  calculateConsolidatedAvailableBalance,
+  calculateConsolidatedReserve,
   calculateGoalProgress,
   calculateGoalReserve,
   calculateNetWorth,
@@ -118,6 +120,14 @@ export function selectGoalProgress(state: FinancialState, id: EntityId<'goal'>):
 
 export function selectNetWorth(state: FinancialState): Money {
   return calculateNetWorth(state.collections);
+}
+
+export function selectConsolidatedReserve(state: FinancialState): Money {
+  return calculateConsolidatedReserve(state.collections);
+}
+
+export function selectConsolidatedAvailableBalance(state: FinancialState): Money {
+  return calculateConsolidatedAvailableBalance(state.collections);
 }
 
 export function selectTransactionTotal(

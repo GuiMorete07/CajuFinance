@@ -3,7 +3,7 @@ import { localDate, type LocalDate } from '../models/dates';
 import { createGoal, createGoalMovement, type Goal, type GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
 import type { Money } from '../models/money';
-import { accountBalanceCents } from './balances';
+import { accountBalanceCents, netWorthCents } from './balances';
 import type { FinancialCollections } from './collections';
 import { moneyFromExactCents, utilizationPercentOf } from './money-aggregation';
 import { findRecordById, requireReference, resolveGoalMovementReferences } from './references';
@@ -68,6 +68,22 @@ export function calculateAvailableBalance(collections: ReserveCollections, accou
   const balance = accountBalanceCents(collections, accountId);
   const reserved = totalReserve(reserveGroups(collections.goalMovements, 'accountId', accountId));
   return moneyFromExactCents(balance - reserved);
+}
+
+function consolidatedReserveCents(collections: Pick<ReserveCollections, 'accounts' | 'goalMovements'>): bigint {
+  let reserved = 0n;
+  for (const { id } of collections.accounts) {
+    reserved += totalReserve(reserveGroups(collections.goalMovements, 'accountId', id));
+  }
+  return reserved;
+}
+
+export function calculateConsolidatedReserve(collections: Pick<ReserveCollections, 'accounts' | 'goalMovements'>): Money {
+  return moneyFromExactCents(consolidatedReserveCents(collections));
+}
+
+export function calculateConsolidatedAvailableBalance(collections: ReserveCollections): Money {
+  return moneyFromExactCents(netWorthCents(collections) - consolidatedReserveCents(collections));
 }
 
 export function assertAccountReserveCoverage(collections: ReserveCollections, accountId: EntityId<'account'>): void {
