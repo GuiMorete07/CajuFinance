@@ -21,6 +21,9 @@ import {
   selectTransactionTotal,
 } from '@/state/financial-selectors';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
 const day = localDate('2026-11-27');
 const period = yearMonth('2026-11');
 const cents = moneyFromCents;

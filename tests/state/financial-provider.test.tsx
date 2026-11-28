@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
@@ -7,17 +8,24 @@ import { Text } from 'react-native';
 import RootLayout from '@/app/_layout';
 import { DomainError, localDate, moneyFromCents } from '@/domain';
 import type { FinancialCommand } from '@/state/financial-actions';
-import { FinancialProvider, useFinancialCommands, useFinancialState, type FinancialCommandResult } from '@/state/financial-provider';
+import { FinancialProvider, useFinancialCommands, useFinancialRestoration, useFinancialState, type FinancialCommandResult } from '@/state/financial-provider';
 import { financialReducer } from '@/state/financial-reducer';
 import { selectAccountBalance, selectRecordById, selectRecords } from '@/state/financial-selectors';
 import { initialFinancialState, type FinancialState } from '@/state/financial-state';
 
 // A animação nativa é independente da navegação e do ciclo do provedor.
 jest.mock('@/components/animated-icon', () => ({ AnimatedSplashOverlay: () => null }));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
 jest.mock('@/state/financial-reducer', () => {
   const actual = jest.requireActual<typeof import('@/state/financial-reducer')>('@/state/financial-reducer');
   return { ...actual, financialReducer: jest.fn(actual.financialReducer) };
+});
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+  jest.mocked(AsyncStorage.setItem).mockClear();
 });
 
 const day = localDate('2026-11-27');
@@ -32,6 +40,10 @@ const card = {
 
 function Wrapper({ children }: PropsWithChildren) {
   return <FinancialProvider now={now}>{children}</FinancialProvider>;
+}
+
+function WhenReady({ children }: PropsWithChildren) {
+  return useFinancialRestoration().availability.status === 'ready' ? children : null;
 }
 
 async function setup() {
@@ -268,6 +280,7 @@ test('confirma falhas de publicação sem alterar o estado e continua processand
   ]);
   expect(result.current.state.collections.accounts.map(({ id }) => id)).toEqual(['account:1']);
   expect(result.current.state.lastSequence).toBe(1);
+  expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
 });
 
 test('preserva a falha de preparação e prossegue com a fila', async () => {
@@ -305,7 +318,7 @@ test('mantém a fila durante a repetição de efeitos em Strict Mode sem duplica
     return <Text>{state.collections.accounts.map(({ id }) => id).join(',')}</Text>;
   }
   const clock = jest.fn(now);
-  const { unmount } = await render(<StrictMode><FinancialProvider now={clock}><Consumer /></FinancialProvider></StrictMode>);
+  const { unmount } = await render(<StrictMode><FinancialProvider now={clock}><WhenReady><Consumer /></WhenReady></FinancialProvider></StrictMode>);
   expect(effects).toEqual(['setup', 'cleanup', 'setup']);
   expect(await pending[0]).toMatchObject({ status: 'applied', state: { lastSequence: 1 } });
   expect(clock).toHaveBeenCalledTimes(1);
@@ -328,7 +341,7 @@ test('em Strict Mode preserva a ordem de dois pedidos intencionais, um por setup
     return <Text>{state.collections.accounts.map(({ id, name }) => `${id} ${name}`).join(', ')}</Text>;
   }
   const clock = jest.fn(now);
-  const { unmount } = await render(<StrictMode><FinancialProvider now={clock}><Consumer /></FinancialProvider></StrictMode>);
+  const { unmount } = await render(<StrictMode><FinancialProvider now={clock}><WhenReady><Consumer /></WhenReady></FinancialProvider></StrictMode>);
   expect(effects).toEqual(['setup', 'cleanup', 'setup']);
   expect(pending).toHaveLength(2);
   expect((await Promise.all(pending)).map((outcome) => outcome.status === 'applied' && outcome.state.lastSequence)).toEqual([1, 2]);
@@ -516,6 +529,7 @@ test('preserva o estado do layout raiz ao navegar entre grupos de rotas simulada
     const navigation = await renderRouter({ _layout: RootLayout, '(tabs)/index': Home, '(complementares)/contas': Accounts });
     // renderRouter ativa timers falsos, inclusive para as microtarefas do provedor.
     jest.setSystemTime(now());
+    await act(() => { jest.runAllTicks(); });
     expect(screen.getByText('Início simulado')).toBeOnTheScreen();
     const run = execute;
     if (!run) throw new Error('A rota inicial não recebeu os comandos.');
