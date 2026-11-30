@@ -11,20 +11,23 @@ Os registros editáveis têm `createdAt` e `updatedAt` UTC obrigatórios e em or
 | Entidade | Campos próprios | Garantia local da E04.2 |
 | --- | --- | --- |
 | Account | `id: EntityId<'account'>`, `name: string`, `openingBalance: Money`, `openingDate: LocalDate`, `type?: AccountType` | Nome aparado e preenchido, saldo inicial inteiro seguro, data civil válida e tipo predefinido, se informado. |
-| Card | `id: EntityId<'card'>`, `name: string`, `accountId: EntityId<'account'>` | Nome aparado e preenchido, identificação e formato da referência de conta. |
+| Card | `id: EntityId<'card'>`, `name: string`, `accountId: EntityId<'account'>`, `type?: 'debit' ou 'credit'`. No crédito, `creditLimit: Money`, `closingDay` e `dueDay`. | Nome obrigatório, conta vinculada, limite positivo e dias de 1 a 31 no crédito. O tipo omitido em snapshots antigos equivale a débito. |
 | Transaction | `id: EntityId<'transaction'>`, `type: TransactionType`, `amount: Money`, `date: LocalDate`, `categoryId: CategoryId`, `source: FinancialSource`, `description?: string` | Valor positivo e data válidos, categoria existente e compatível, origem discriminada. Receita exige conta. Descrição aparada, quando preenchida. |
 | Category | `id: CategoryId`, `name: string`, `type: 'income' ou 'expense'` | Catálogo fixo e imutável, sem metadados de edição. |
 | Budget | `id: EntityId<'budget'>`, `categoryId: CategoryId`, `period: YearMonth`, `limit: Money` | Período civil válido, categoria de despesa e limite positivo. |
 | Goal | `id: EntityId<'goal'>`, `name: string`, `targetAmount: Money`, `dueDate?: LocalDate` | Nome aparado e preenchido, alvo positivo e prazo válido, se informado. |
 | GoalMovement | `id: EntityId<'goal-movement'>`, `goalId: EntityId<'goal'>`, `accountId: EntityId<'account'>`, `kind: 'contribution' ou 'withdrawal'`, `amount: Money`, `date: LocalDate` | Formato das duas referências, tipo conhecido, valor positivo e data válida. Somente `createdAt` como metadado. |
+| InvoicePayment | `id: EntityId<'invoice-payment'>`, `cardId`, `accountId`, `closingDate: LocalDate`, `date: LocalDate`, `amount: Money` | Um pagamento integral imutável por cartão e fechamento. O valor coincide com as compras da fatura. Somente `createdAt` como metadado. |
+
+A identidade financeira da conta local é um identificador aleatório estável, separado de nome e e-mail. Perfis e snapshots usam AsyncStorage. O SecureStore guarda apenas o identificador de sessão e os verificadores com salt e algoritmo. A importação registra o titular uma única vez e conserva a fonte. Os pagamentos de fatura pertencem ao snapshot financeiro do usuário, sem duplicar as transações de compra. [Arquitetura da persistência](ARCHITECTURE.md#12-autenticação-local-e-importação)
 
 ### Regras aprovadas por decisão
 
 | ID | Regra e etapa de aplicação |
 | --- | --- |
 | E04-D01 | Contas têm nome obrigatório, saldo inicial, data-base e metadados. Tipo opcional: Conta corrente, Poupança, Carteira ou Outra. Nomes iguais são aceitos com IDs distintos. |
-| E04-D02 | O saldo inicial representa o início da data-base e pode ser positivo, zero ou negativo. Transações na data-base entram no cálculo. Saldo inicial fica fora das receitas. Saldo total = inicial + receitas − despesas. Edição de valor ou data-base revalida histórico e reservas. Saldo negativo é permitido quando não comprometer reserva ativa. |
-| E04-D03 | Cartão tem nome e vínculo obrigatório com conta, sem número completo, CVV, senha, limite, tipo, fatura ou parcelamento. A conta do cartão só pode mudar enquanto não houver compras vinculadas. Cada compra é uma única despesa e reduz imediatamente o saldo da conta do cartão. |
+| E04-D02 | O saldo inicial representa o início da data-base e pode ser positivo, zero ou negativo. Transações na data-base entram no cálculo. Saldo inicial fica fora das receitas. A movimentação do caixa segue a modalidade da despesa e as regras de baixa da E06. Edição de valor ou data-base revalida histórico e reservas. Saldo negativo é permitido quando não comprometer reserva ativa. |
+| E04-D03 | Cartão tem nome e vínculo obrigatório com conta. A conta vinculada só pode mudar enquanto não houver compras. A E06 pós-apresentação manteve o débito imediato para débito e introduziu a cobrança em fatura para crédito. |
 | E04-D04 | Transação usa origem exclusiva de conta ou cartão. Receita usa conta; despesa usa qualquer uma das duas origens. A data fica entre a data-base da conta efetiva e o dia atual, inclusive. Edição e exclusão validam o estado resultante. Filtros futuros combinam por interseção período inclusivo, tipo, categoria, conta efetiva e cartão quando pertinente. |
 | E04-D05 | Catálogo em código com IDs fixos e tipos distintos, sem criação, edição ou exclusão pelo usuário. Reembolsos são receitas manuais sem vínculo automático com despesa anterior. O catálogo fica fora do snapshot. |
 | E04-D06 | Orçamento é único por categoria de despesa e mês civil. Consumo soma despesas elegíveis. Restante = máximo de limite menos consumo e zero. Excedente = máximo de consumo menos limite e zero. Percentual = consumo dividido pelo limite × 100, inclusive acima de 100%. O limite visual da barra pode ser 100%. Excedente não bloqueia a despesa. |
@@ -33,7 +36,7 @@ Os registros editáveis têm `createdAt` e `updatedAt` UTC obrigatórios e em or
 | E04-D09 | Dinheiro em centavos inteiros seguros serializáveis como `number`. Rejeitar entradas inválidas, mais de duas casas e resultados de operações fora da faixa. Arredondamento de percentuais é de apresentação. Comparações de limite e meta usam os valores em centavos. |
 | E04-D10 | Datas financeiras em `YYYY-MM-DD`, meses em `YYYY-MM` e metadados em ISO UTC. IDs locais com prefixo por tipo e sequência global persistível, sem reutilização após exclusão. O catálogo usa namespace separado. Geração fora do reducer. |
 | E04-D11 | Classes para invariantes e comportamento justificados; tipos discriminados e funções puras para os demais contratos. Futuro estado com objetos imutáveis e fábricas para reconstrução validada. Herança e polimorfismo apenas quando houver caso técnico. Requisitos acadêmicos dos cinco pilares seguem em DP-10. |
-| E04-D12 | AsyncStorage com snapshot único, `schemaVersion: 1`, coleções financeiras e sequência. Validação integral antes da hidratação, fila serial de escrita e distinção entre versão em memória e persistida. Totais derivados e catálogo ficam fora do snapshot. |
+| E04-D12 | AsyncStorage com snapshot versionado e sequência por usuário. Validação integral antes da hidratação e fila serial de escrita. A E06 lê a versão 1 e usa a versão 2 quando há crédito. Totais derivados e catálogo ficam fora do snapshot. |
 | E04-D13 | Chave ausente inicia vazia. Falha de leitura, dado inválido ou versão futura impede sobrescrita. Permitir nova tentativa em falha transitória e exigir confirmação para reiniciar. Migração com falha preserva o original. Cópia anterior permanece proposta futura. |
 | E04-D14 | Testes desde a E04.2 e durante cada subtarefa. E04.6 consolida integração, recuperação de falhas e cobertura. |
 | E04-D16 | Validar os centavos inteiros seguros de entrada, converter para `BigInt` e agregar com precisão inteira na E04.3. Verificar os limites seguros do resultado final antes de converter para `number`. Emitir erro estruturado quando a saída não for representável. |
@@ -48,9 +51,9 @@ Os IDs começam com `cat:` e são constantes em `src/domain/models/category.ts`.
 
 ## 4. Indicadores derivados e validações entre registros
 
-- Saldo total da conta = saldo inicial + receitas − despesas, com compra por cartão contabilizada uma vez.
+- Saldo total da conta = saldo inicial + receitas − despesas diretas e no débito − pagamentos simulados de faturas. Compras no crédito formam dívida até o pagamento.
 - Saldo reservado da conta = contribuições − retiradas vinculadas à conta. Saldo disponível = saldo total − reservado.
-- Patrimônio consolidado = soma dos saldos totais. Acumulado da meta = contribuições − retiradas vinculadas à meta. Reserva e liberação não geram receitas, despesas ou consumo de orçamento.
+- Patrimônio consolidado = soma dos saldos totais − dívida de cartões em aberto. Acumulado da meta = contribuições − retiradas vinculadas à meta. Reserva e liberação não geram receitas, despesas ou consumo de orçamento.
 - Percentual de orçamento e progresso de metas são derivados dos registros. Dashboard e relatórios devem usar as mesmas regras de agregação. Períodos e métricas detalhadas dos relatórios seguem para E09/E10.
 
 A E04.2 valida o formato dos IDs, a origem permitida e a categoria do catálogo. A existência das contas, cartões e metas referenciados, a conta efetiva da compra, a janela de datas, a unicidade do orçamento, a ausência de IDs duplicados, as reservas, os saldos agregados e as políticas de exclusão dependem dos serviços da E04.3. A validação da hidratação dependerá das mesmas regras na E04.5. Os saldos, os totais, a reserva e o progresso não são atributos persistidos.

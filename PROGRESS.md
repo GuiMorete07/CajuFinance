@@ -696,3 +696,77 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - A revisão do repositório confirmou uma árvore de rotas em `src/app`, testes em `tests/domain`, `tests/state` e `tests/screens`, e a referência visual em `docs/references`. Os arquivos da E12 são exclusivamente documentais.
 - A reavaliação da E04-D15 confirmou 22 registros moderados na auditoria completa e 20 com `--omit=dev`, com código 1 e nenhum alto ou crítico. Os avisos permanecem nas cadeias já registradas de Expo e Jest. O manifesto e o lockfile foram preservados nesta etapa.
 - Em 28/11/2026, o responsável aprovou a documentação técnica da E12 e autorizou o 18º commit. A DP-10 permanece aberta para o detalhamento acadêmico dos cinco pilares de POO e dos critérios de Avaliação de Software.
+
+## 57. E03 pós-apresentação — Campos de data e competência — 30/11/2026
+
+- O `FormDateField` aplica a máscara DD/MM/AAAA e oferece o calendário do Expo UI em Android e iOS. Está na data-base de contas, na data de transações, no prazo de metas e nas duas datas de cada filtro de transações e relatórios. A digitação com máscara também está disponível na web.
+- O `FormMonthField` aplica a máscara MM/AAAA e permite selecionar mês e ano no formulário de orçamento. A confirmação dos seletores preenche o rascunho do campo e mantém o envio ou a aplicação dos filtros como uma ação separada. O cancelamento preserva a digitação.
+- O calendário de transações usa a data-base da conta efetiva, inclusive para cartão, e o dia atual do relógio do provedor. A validação de datas, intervalos e regras financeiras continua no domínio. A persistência continua usando datas civis AAAA-MM-DD e competências AAAA-MM no snapshot v1. A implementação reutiliza o Expo UI do projeto.
+- Passaram 26 suítes e 416 testes, incluindo 12 novos casos para máscara, seletores simulados, limites, datas inválidas e anos bissextos. A suíte dos campos também passou com `TZ=America/Sao_Paulo` e `TZ=Pacific/Auckland`. TypeScript, Expo Doctor 20/20 e exportação de bundles Hermes para Android e iOS passaram.
+- A execução em dispositivo segue pendente. No Expo Go, conferir digitação, edição, confirmação e cancelamento dos seletores, limites da transação com cartão vinculado, competência de orçamento e preservação da data ao reabrir o aplicativo. Registrar o resultado por plataforma.
+
+## 58. E04 pós-apresentação — Correção dos relatórios — 30/11/2026
+
+- A revisão encontrou duas referências de largura na comparação. A tela estimava a área do cartão a partir da janela, enquanto o ajuste automático do Gifted Charts calculava a largura e o espaçamento das barras pela largura inteira da tela. Isso podia cortar o gráfico dentro do cartão.
+- Cada gráfico agora mede a própria área com `onLayout`. A comparação dimensiona barras e espaçamentos pela área medida. O gráfico de categorias limita seu diâmetro à mesma área. A evolução mantém os marcadores dentro da área útil, centraliza um único mês e permite rolagem horizontal quando os rótulos precisam de mais espaço.
+- As legendas continuam apresentando os valores exatos em BRL. Foram preservados os campos de data da E03, o filtro inclusivo, a agregação financeira e os estados distintos para período sem transações e período sem despesas.
+- Passaram 26 suítes e 418 testes, TypeScript, Expo Doctor 20/20 e a exportação Hermes para Android e iOS. A suíte de relatórios monta os componentes reais pela entrada de código usada pelo Metro e exercita redimensionamento, filtro e atualização após criação, edição e exclusão de transações. As dependências do projeto foram preservadas.
+- A renderização em dispositivo permanece pendente. No Expo Go em Android e iOS, abrir Relatórios, conferir barras, categorias e evolução em uma tela estreita, aplicar e limpar um período usando o calendário e verificar a atualização após alterar um lançamento e o estado vazio após excluir o último lançamento do período.
+
+## 59. E05 pós-apresentação — Preparação do armazenamento por conta — 30/11/2026
+
+- O adaptador financeiro ganhou chaves separadas por identificador de conta local. A identidade do adaptador por conta é estável para o coordenador de gravação. O fluxo atual do aplicativo ainda usa a chave financeira anterior, que permanece acessível pelo adaptador existente.
+- Passaram os seis testes do adaptador, incluindo isolamento entre duas contas e preservação da base anterior, além de TypeScript e `git diff --check`.
+- A integração de login, cadastro, perfil e sessão depende da aprovação das bibliotecas para credenciais e da decisão sobre o destino do snapshot que antecede as contas locais.
+
+## 60. E05 pós-apresentação — Conta local e sessão — 30/11/2026
+
+- A aprovação autorizou `expo-secure-store` 58.0.3, `expo-crypto` 58.0.9 e `@noble/hashes` 2.2.0. As versões nativas coincidem com a matriz do Expo SDK 58. A autenticação local usa scrypt com N = 2¹⁵, r = 8, p = 3, saída de 32 bytes e salt aleatório individual de 16 bytes. O verificador e a sessão persistente ficam no SecureStore.
+- Foram integrados login, cadastro com confirmação, prevenção de e-mail duplicado, edição de perfil, alteração de senha com confirmação da atual e logout. O perfil desacopla o identificador da conta de alterações de e-mail. O Expo Router protege as rotas financeiras e do perfil. A troca de conta desmonta o provedor anterior e restaura apenas o snapshot da conta ativa.
+- O aplicativo oferece importar a base anterior uma vez para uma conta vazia, sob confirmação explícita. Um marcador de progresso reserva a cópia para o titular selecionado, permite retomar após falha e mantém a fonte preservada. Os cálculos, os formulários da E03 e os relatórios da E04 continuam usando os contratos financeiros existentes.
+- Passaram 28 suítes e 425 testes, TypeScript, Expo Doctor 20/20, exportação de bundles Hermes para Android e iOS e `git diff --check`. Os testes verificam cadastro, perfil, restauração da sessão, rotas protegidas, troca de conta, importação única e retomada após gravação parcial.
+- A derivação foi comparada com o scrypt do Node.js e levou de 270 a 382 ms em três execuções no computador. A medição e a validação do armazenamento seguro em dispositivo continuam pendentes. No Expo Go, cadastrar duas contas, confirmar a importação na primeira, reiniciar o aplicativo, sair, entrar na segunda e verificar que ela não recebe os registros importados.
+
+## 61. E06 pós-apresentação — Crédito, limites e faturas — 30/11/2026
+
+- Cartões passaram a distinguir débito e crédito. Cartões anteriores continuam no débito. O crédito exige limite positivo e dias de fechamento e vencimento. O limite utilizado é derivado das faturas não pagas e é revalidado ao cadastrar, editar ou excluir uma compra. O tipo, a conta vinculada e os dias do ciclo ficam protegidos quando há compras.
+- A tela de faturas mostra compras, valor, vencimento e situação por ciclo. A baixa integral simulada exige confirmação e saldo disponível. Debita a conta, libera o limite e registra o pagamento uma única vez. As compras continuam sendo a referência para despesas, relatórios e orçamentos na data original.
+- O dashboard apresenta as faturas em aberto e separa o saldo disponível do patrimônio líquido. O snapshot versão 2 armazena crédito e pagamentos na chave financeira por usuário. O restore aceita a versão 1 e preserva as compras anteriores no débito.
+- Passaram 29 suítes e 430 testes, TypeScript, Expo Doctor 20/20, `git diff --check` e exportação Hermes para Android e iOS. Os testes cobrem o fluxo pela interface, limite, ciclo bissexto, saldo, patrimônio, orçamento, relatórios, pagamento duplicado e restauração do snapshot.
+- A validação em dispositivo segue pendente. No Expo Go, cadastrar cartão com fechamento anterior à data corrente, lançar uma compra datada até aquele fechamento, conferir o limite e o saldo, pagar a fatura simulada, reabrir o app e verificar que a fatura continua paga e que as despesas permanecem iguais. Alternar a conta local para verificar o isolamento.
+
+## 62. E07 pós-apresentação — Validação e consolidação — 30/11/2026
+
+- A revisão percorreu autenticação e sessão, isolamento por conta, contas, débito e crédito, compras e faturas, metas, orçamentos, dashboard, relatórios, campos de data, navegação, persistência e recuperação. O cenário de crédito comprova que a compra é registrada como uma única despesa, o pagamento libera limite e reduz caixa, e o patrimônio permanece estável na baixa. A suíte cobre o restore com a fatura paga e a rejeição do pagamento duplicado.
+- Foram feitas duas correções reproduzidas em testes. A importação agora usa o mesmo coordenador da sessão financeira e preserva revisões ainda recuperáveis em memória. A restauração com verificador inválido encerra apenas a sessão afetada e permite o login de outra conta.
+- Passaram 29 suítes e 432 testes, TypeScript, Expo Doctor 20/20 e `git diff --check`. A exportação gerou bundles Hermes para Android e iOS.
+- `npm audit` registrou 22 ocorrências moderadas e `npm audit --omit=dev` registrou 20, ambas com código 1 e zero ocorrências altas ou críticas. As propostas automáticas retornaram versões inferiores de Expo, Jest e Jest Expo fora das faixas atuais. Nenhuma atualização foi aplicada na E07.
+- [ARCHITECTURE.md](ARCHITECTURE.md#14-exemplos-de-poo-no-código) reúne os exemplos de POO com referências ao código. [README.md](README.md#validação-manual-final-no-expo-go) reúne o checklist de validação em aparelho. A execução no Expo Go, a medição da autenticação no celular e a publicação da E08 permanecem pendentes.
+
+## 63. Correção do processamento de senha — 30/11/2026
+
+- O `scryptAsync` da versão 2.2.0 cedia apenas à fila de microtarefas. No ensaio com Node.js, um timer de 10 ms não executou nenhuma vez durante a derivação. Na versão 2.4.0, o timer executou 36 vezes. O verificador produzido coincidiu com o da implementação anterior e com o scrypt do Node.js.
+- Cadastro, login e troca de senha usam o mesmo adaptador com a derivação atualizada. Os parâmetros e o salt foram preservados. Falhas de leitura e gravação do SecureStore têm mensagens específicas. Um aviso substitui a animação após 20 segundos sem confirmação, com bloqueio de reenvio enquanto a operação puder ser concluída. O cadastro bem-sucedido volta ao login com confirmação.
+- Passaram 30 suítes e 434 testes, TypeScript, Expo Doctor 20/20, `git diff --check` e exportação dos bundles Hermes para Android e iOS. A confirmação do fluxo e do tempo de resposta no Expo Go em dispositivo segue pendente.
+
+## 64. Otimização da autenticação local — 30/11/2026
+
+- Cadastros e novas senhas passaram a usar Argon2id com 19 MiB, duas iterações, paralelismo 1 e salt individual de 16 bytes. Contas existentes continuam verificáveis por scrypt com os mesmos parâmetros e são convertidas na troca de senha. O login não regrava o verificador.
+- Os testes confirmaram uma derivação por cadastro ou login e nenhuma na restauração de sessão. O cadastro usa uma única chamada ao gerador seguro. Sessão e perfil são lidos em paralelo na restauração e a troca de senha deriva a verificação e o novo verificador.
+- Cinco execuções aquecidas no Node.js produziram medianas de 492 ms no scrypt anterior, 466 ms no scrypt ajustado e 272 ms no Argon2id. Os dois resultados criptográficos foram conferidos com as implementações de referência do Node.js, inclusive com senha Unicode. Timers avançaram durante os cálculos.
+- Passaram 30 suítes e 436 testes, TypeScript, `git diff --check` e exportação Hermes para Android e iOS. A medição do tempo total e das etapas nativas no Expo Go depende de aparelho. O modo de desenvolvimento `EXPO_PUBLIC_AUTH_TIMING=1` registra somente nomes de etapas e durações.
+
+## 65. Login lento no Expo Go — 30/11/2026
+
+- O relato indicou aproximadamente 60 segundos com conclusão bem-sucedida. O alerta pertence ao envio do login, que aguarda o serviço de autenticação antes de montar o fluxo financeiro. Os diagnósticos passaram a registrar fila, início e duração da derivação, SecureStore, verificação de importação, restauração financeira e ativação da primeira rota privada. O gargalo específico do aparelho segue pendente de medição.
+- Aumentar os intervalos entre concessões ao agendador reduziu o custo de agendamento em uma simulação no Node com espera de 16 ms por concessão. O scrypt passou de 20 para 8 concessões e o Argon2id de 18 para 6, com verificadores idênticos. Nenhum parâmetro criptográfico nem prazo do alerta foi reduzido ou ampliado.
+- Após autenticar uma senha legada, a migração para Argon2id só começa depois da entrada na rota privada e da restauração financeira. O login não espera a migração. A gravação confere o verificador original antes de substituí-lo. Credenciais e dados financeiros existentes podem continuar sendo usados.
+- Passaram 30 suítes e 437 testes, TypeScript e `git diff --check`. Para a validação em dispositivo, medir dois logins da mesma conta com o diagnóstico ativo e comparar a duração total em modo de produção do Expo Go.
+
+## 66. E08 pós-apresentação — Consolidação para publicação — 30/11/2026
+
+- A revisão documentou calendário, relatórios, autenticação local, perfil, crédito, limites, faturas e regras de persistência. O roadmap distingue as etapas originais das entregas posteriores à apresentação.
+- Passaram 437 testes em 30 suítes, TypeScript, Expo Doctor 20/20 e a verificação de espaços do Git. O relato de latência em aparelho continua aberto até nova medição. O checklist de Android e iOS está no README, com resultados manuais ainda pendentes.
+- A triagem do conteúdo para publicação verificou formatos comuns de chaves e tokens, arquivos locais sensíveis e e-mails literais. Os e-mails dos testes usam domínios reservados para exemplos.
+- A referência de partida da branch principal era `9a09c87`, alinhada a `origin/main`. A publicação foi autorizada para o repositório oficial `GuiMorete07/CajuFinance` com preservação do histórico.
+- A implementação foi consolidada no commit `594e5a0`. A [issue #26](https://github.com/GuiMorete07/CajuFinance/issues/26) acompanha a medição da latência e o checklist em aparelho.

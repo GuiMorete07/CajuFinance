@@ -6,7 +6,7 @@ Arquitetura do front-end mobile entregue pelo CajuFinance. As responsabilidades 
 
 ## 2. Limites arquiteturais
 
-Toda a lógica financeira é executada no aplicativo. O escopo exclui back-end, servidor, banco de dados, APIs externas, autenticação real, integração bancária, Open Finance, operações reais, IA generativa e funcionalidades conversacionais. Os registros são persistidos localmente via AsyncStorage.
+Toda a lógica financeira é executada no aplicativo. O escopo exclui back-end, servidor, banco de dados, APIs externas, autenticação remota, integração bancária, Open Finance, operações reais, IA generativa e funcionalidades conversacionais. Os registros são persistidos localmente via AsyncStorage por conta.
 
 Stack aprovada: React Native, Expo, TypeScript, Expo Router, Context API, useReducer, AsyncStorage, React Native StyleSheet, Lucide React Native, React Native Gifted Charts, Jest, React Native Testing Library, Git e GitHub.
 
@@ -53,7 +53,7 @@ O Expo Router usa uma única árvore em `src/app/`. O grupo `(tabs)` contém In�
 | Domínio | Representar entidades, validar dados e calcular indicadores | TypeScript/JavaScript e funções puras necessárias |
 | Tema e utilitários | Padronizar estilos e formatação | Sem dependência de telas ou estado |
 
-A persistência lê e grava um snapshot local versionado, com as seis coleções financeiras e a sequência de identificadores. O estado coordena a restauração e valida os dados pelo domínio antes de publicá-los. As telas recebem estados explícitos de restauração e gravação, descritos na seção 11.
+A persistência lê e grava um snapshot local versionado, com as coleções financeiras e a sequência de identificadores. O estado coordena a restauração e valida os dados pelo domínio antes de publicá-los. As telas recebem estados explícitos de restauração e gravação, descritos na seção 11.
 
 O domínio não deve depender de React Native, navegação ou componentes visuais. Evitar dependências circulares. Componentes não devem duplicar cálculos financeiros. Não introduzir camadas de servidor, repositórios de banco ou abstrações sem necessidade demonstrada.
 
@@ -87,14 +87,17 @@ Context API e useReducer foram aprovados. O reducer mantém atualizações puras
 | Relatórios | RF-09 | Distribuição de despesas e evolução financeira |
 | Navegação e formulários | RF-01, RF-10 | Acesso às telas e validação das entradas |
 
-### Mapa aprovado na E03.1
+### Mapa de rotas com autenticação local
 
 A pilha raiz em `src/app/_layout.tsx` abriga o grupo `(tabs)` com `Tabs` do Expo Router e o grupo `(complementares)`, apresentado sem barra inferior. Os grupos organizam os layouts sem acrescentar segmentos aos caminhos.
 
 | Destino | Caminhos e entradas |
 | --- | --- |
+| Entrada e cadastro | `/login` e `/cadastro`, disponíveis sem sessão. |
+| Perfil | `/perfil`, acessível pelo cabeçalho do Início com sessão ativa. |
 | Abas | `/` (Início), `/transacoes`, `/metas` e `/relatorios` |
 | Listagens complementares | `/contas`, `/cartoes` e `/orcamentos`, acessíveis pelo Início |
+| Faturas | `/cartoes/[id]/faturas`, acessível na listagem de cartões de crédito. |
 | Cadastros | `/contas/nova`, `/cartoes/novo`, `/orcamentos/novo`, `/transacoes/nova` e `/metas/nova`, acessíveis pelo módulo correspondente |
 | Edição | `/<modulo>/[id]/editar` para os cinco módulos com cadastro, conforme as operações aplicáveis e as regras aprovadas |
 
@@ -148,12 +151,12 @@ Consultar REQUIREMENTS.md e PROGRESS.md para as decisões consolidadas. Os contr
 
 ## 11. Contratos públicos do estado financeiro
 
-O layout raiz monta um único `FinancialProvider` para as rotas. O provedor encapsula o dispatch, ordena comandos e encaminha ao coordenador de persistência somente estados publicados pelo React. O reducer verifica a base e a sequência, sem efeitos externos. As ações, os seletores e o codec usam as regras do domínio. A representação compartilhada pelo provedor e pelo codec em `financial-state.ts` depende apenas do domínio, o que mantém o grafo de dependências acíclico.
+O layout raiz monta um único `FinancialProvider` para as rotas financeiras da conta autenticada. O provedor encapsula o dispatch, ordena comandos e encaminha ao coordenador de persistência somente estados publicados pelo React. O reducer verifica a base e a sequência, sem efeitos externos. As ações, os seletores e o codec usam as regras do domínio. A representação compartilhada pelo provedor e pelo codec em `financial-state.ts` depende apenas do domínio, o que mantém o grafo de dependências acíclico.
 
 | Hook | Retorno |
 | --- | --- |
 | `useFinancialRestoration()` | `Readonly<{ availability: FinancialAvailability; retry: () => boolean }>` |
-| `useFinancialState()` | `FinancialState`, com seis coleções imutáveis e `lastSequence` |
+| `useFinancialState()` | `FinancialState`, com coleções imutáveis e `lastSequence`. Pagamentos de fatura aparecem quando registrados. |
 | `useFinancialCommands()` | `(command: FinancialCommand) => Promise<FinancialCommandResult>` |
 | `useFinancialPersistence()` | `Readonly<{ persistence: FinancialPersistenceStatus; retry: () => boolean }>` |
 
@@ -184,3 +187,40 @@ Os seletores recebem `FinancialState` como primeiro argumento, com exceção dos
 | `selectNetWorth` | Somente o estado → `Money`. |
 
 Buscas opcionais devolvem `undefined`. Consultas que exigem referências e cálculos fora da faixa podem lançar `DomainError`, incluindo `MISSING_REFERENCE` e `MONEY_OVERFLOW`. A auditoria e a matriz de evidências estão na seção 48 de [PROGRESS.md](PROGRESS.md).
+
+## 12. Autenticação local e importação
+
+| Dependência aprovada | Versão instalada | Função |
+| --- | --- | --- |
+| `expo-secure-store` | `58.0.3` | Sessão local e verificador por conta, protegidos pelo armazenamento seguro nativo. |
+| `expo-crypto` | `58.0.9` | Geração aleatória nativa do identificador e do salt individual de 16 bytes. |
+| `@noble/hashes` | `2.4.0` | Argon2id para senhas novas e scrypt para verificadores existentes. Ambos são JavaScript com saída de 32 bytes. |
+
+As versões nativas seguem a matriz do Expo SDK 58 e estão incluídas no Expo Go. A biblioteca usa `TextEncoder`, fornecido pelo Hermes no React Native 0.88. Senhas novas usam Argon2id com 19 MiB, duas iterações e paralelismo 1, conforme a OWASP. Verificadores anteriores sem o campo de algoritmo usam scrypt com N = 2¹⁵, r = 8 e p = 3. O login legado verifica a senha e salva a sessão. A migração ocorre em uma tarefa separada após a abertura da rota privada e a restauração financeira. O verificador migrado usa Argon2id e um novo salt de 16 bytes. A gravação só substitui o verificador original quando ele ainda corresponde ao que foi autenticado. O SecureStore recebe algoritmo, salt e verificador. O identificador de sessão fica em uma chave separada. [Expo SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/) · [Expo Crypto](https://docs.expo.dev/versions/v58.0.0/sdk/crypto/) · [APIs de codificação do Expo](https://docs.expo.dev/versions/v58.0.0/sdk/expo/#encoding-apis) · [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+
+- `src/auth/local-auth.ts` serializa o cadastro, a validação de credenciais e as mutações de perfil por processo. Nome, e-mail normalizado e identificador são guardados no AsyncStorage. O e-mail é exclusivo entre as contas da instalação. A edição de dados mantém o identificador. A restauração verifica a existência do perfil e do verificador antes de liberar o acesso.
+- O layout raiz protege as rotas com `Stack.Protected`. `FinancialSession` cria um provedor financeiro identificado pela conta autenticada. O AsyncStorage usa uma chave de snapshot e um coordenador de gravação por conta. Ao sair, a sessão persistida é removida e o navegador autenticado é desmontado.
+- `src/persistence/legacy-import.ts` valida o snapshot anterior e consulta o mesmo coordenador de gravação do provedor financeiro. Um snapshot salvo ou uma revisão recuperável em memória ocupa o destino. A confirmação mantém a posse temporária do coordenador durante a gravação do marcador pendente, a cópia e o registro da conclusão. Se houver interrupção, apenas a mesma conta pode retomar. A fonte é preservada. Para importar, escolha uma conta vazia.
+- Na restauração, um verificador ausente ou inválido encerra apenas a sessão daquela conta. O aplicativo preserva o perfil e os dados financeiros e permite a entrada em outra conta. Uma falha nativa ao ler o SecureStore mantém a opção de tentar novamente.
+- As versões assíncronas das duas derivações permitem que timers e interface avancem durante o cálculo. O limite de memória da biblioteca é 24 MiB para Argon2id e 40 MiB para scrypt. Se uma ação da interface passar de 20 segundos, o indicador dá lugar a um aviso. A operação continua aguardando a resposta e o envio duplicado permanece bloqueado até a confirmação ou falha.
+- Cadastro e login executam uma derivação por tentativa válida. O cadastro obtém o identificador e o salt em uma chamada de aleatoriedade. A restauração lê sessão e perfil em paralelo e valida a estrutura do verificador, com zero derivações. A troca de senha requer verificar a senha atual e derivar o novo verificador.
+- No Expo Go, foi relatada uma tentativa de login de aproximadamente 60 segundos. O tempo após o último ajuste e a etapa responsável no aparelho ainda não foram confirmados. O diagnóstico de desenvolvimento mede fila, derivação, SecureStore, restauração financeira e ativação da rota privada. [Instruções](README.md#validação-manual-final-no-expo-go)
+- A conta é local à instalação e usa SecureStore no Android e no iOS. A versão web apresenta uma orientação para abrir o aplicativo no celular. O e-mail serve de identificador local, não há verificação por mensagem nem recuperação remota de senha. O AsyncStorage não criptografa os dados de perfil e financeiros. A separação vale dentro da aplicação e depende do isolamento do sistema operacional. Desinstalação, limpeza do aplicativo ou restauração parcial podem interromper o acesso aos dados locais.
+
+## 13. Crédito e faturas simuladas
+
+- O tipo omitido em antigos cartões mantém o comportamento de débito. Cartões de crédito têm limite positivo e dias de fechamento e vencimento entre 1 e 31. Tipo, conta vinculada e dias de faturamento ficam protegidos enquanto existirem compras vinculadas. Nome e limite continuam editáveis se o novo limite cobrir todo o crédito utilizado.
+- Cada compra vai para a primeira data de fechamento igual ou posterior à data da compra. Compras no dia do fechamento entram no ciclo que termina naquele dia. O dia configurado é ajustado ao último dia do mês quando necessário. O vencimento é a primeira data configurada posterior ao fechamento, no mesmo mês quando possível. A fatura fica aberta até o fim do dia do fechamento e vencida após o dia de vencimento. O total de faturas ainda não pagas é o limite utilizado.
+- O comando `pay-invoice` deriva o valor das compras do ciclo no estado atual. Uma fatura fechada ou vencida pode ser paga integralmente quando a conta vinculada tem saldo disponível suficiente após considerar as reservas. O comando grava um registro imutável na data civil atual e rejeita uma segunda baixa do mesmo ciclo. Alterações que mudariam o total de uma fatura já paga são bloqueadas.
+- O pagamento altera caixa e limite. A compra original permanece como despesa na data e categoria em que foi registrada. Assim, o saldo bancário só diminui na baixa, os orçamentos e relatórios contam apenas a compra e o patrimônio já considera a dívida em aberto.
+- O snapshot versão 2 inclui cartões de crédito e a coleção opcional de pagamentos. A versão 1 continua válida para dados sem crédito. As duas versões passam pelas mesmas validações de integridade e usam a chave financeira por usuário da E05. Todas as operações ocorrem localmente.
+
+## 14. Exemplos de POO no código
+
+| Conceito | Exemplo para a apresentação |
+| --- | --- |
+| Classes e objetos | A classe [`Transaction`](src/domain/models/transaction.ts#L38) representa uma transação validada. [`Transaction.create`](src/domain/models/transaction.ts#L45) constrói um objeto da classe após validar a origem, a categoria, a data e o valor. |
+| Abstração | O contrato [`FinancialStorage`](src/persistence/financial-storage.ts#L5) oferece leitura e gravação de snapshots. O [coordenador](src/persistence/financial-save-queue.ts#L27) opera sobre essas duas ações. A escolha de chave e backend pertence ao adaptador. |
+| Encapsulamento | [`Transaction`](src/domain/models/transaction.ts#L39) guarda o estado em `#data`, congela os dados e usa um construtor privado. [`isExpense` e `toData`](src/domain/models/transaction.ts#L68) expõem o comportamento e a visão serializável. |
+| Herança | [`DomainError`](src/domain/errors/domain-error.ts#L29) e [`FinancialStorageError`](src/persistence/financial-storage.ts#L24) estendem a classe `Error`. Cada subclasse inicializa a classe-base com `super` e acrescenta informações próprias. |
+| Polimorfismo estrutural | O [`FinancialProvider`](src/state/financial-provider.tsx#L178) recebe qualquer objeto que satisfaça `FinancialStorage`. Em execução, o [coordenador](src/persistence/financial-save-queue.ts#L49) chama `write` ou `read` na implementação recebida. O aplicativo usa [AsyncStorage](src/persistence/financial-storage.ts#L15) e os [testes de persistência](tests/state/financial-persistence.test.tsx) usam um armazenamento controlado com o mesmo contrato. |

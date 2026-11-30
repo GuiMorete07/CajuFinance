@@ -83,4 +83,15 @@ PROGRESS.md será o registro vivo das etapas, tarefas, decisões, testes, bloque
 
 ## 7. Próxima ação
 
-A E11 está encerrada com aprovação manual geral no Expo Go. A E12 foi concluída com a aprovação da documentação técnica, que reúne a matriz de rastreabilidade, as instruções de execução e o roteiro de demonstração. A DP-10 permanece aberta para o detalhamento acadêmico. A reavaliação das dependências conforme E04-D15 está registrada na seção 56 de [PROGRESS.md](PROGRESS.md).
+A E11 e a E12 originais permanecem no histórico técnico. Depois da apresentação, a equipe aprovou uma sequência complementar. Os identificadores abaixo são desse ciclo e não substituem as etapas de mesmo número da tabela original.
+
+| Etapa complementar | Entrega registrada | Evidência |
+| --- | --- | --- |
+| E03 | Campos de data com máscara, calendário e competência mensal | Seção 57 de PROGRESS.md |
+| E04 | Correções de layout e atualização dos relatórios | Seção 58 de PROGRESS.md |
+| E05 | Autenticação, perfil, sessão e importação única da base anterior | Seções 59–60 de PROGRESS.md |
+| E06 | Cartões de crédito, limites, ciclos de cobrança e baixa simulada | Seção 61 de PROGRESS.md |
+| E07 | Consolidação, testes e correções da autenticação | Seções 62–65 de PROGRESS.md |
+| E08 | Revisão documental e publicação da versão consolidada | Seção 66 de PROGRESS.md |
+
+Os registros do ciclo complementar foram datados em 30/11/2026. A validação em Android e iOS, a medição do login após as correções e a DP-10 permanecem pendentes. O cronograma acadêmico pode usar os registros como evidência de sequência, com as datas e responsabilidades que a equipe tiver confirmado.

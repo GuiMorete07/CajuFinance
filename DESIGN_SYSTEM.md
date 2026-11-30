@@ -101,7 +101,7 @@ Nomes são sugestões de implementação, não exigência de criar todos os arqu
 ## 6. Organização das telas
 
 ### Dashboard (RF-08)
-- Cabeçalho com identidade CajuFinance, sem exigir perfil ou autenticação.
+- Cabeçalho com identidade CajuFinance e acesso ao perfil da conta local.
 - Card principal verde profundo com saldo consolidado, receitas e despesas.
 - Gráfico dourado de evolução como proposta visual, condicionado à confirmação do conteúdo do dashboard e do período; não desenhar tendência fictícia como resultado real.
 - Atalhos de receita, despesa, metas e relatórios inspirados na referência.
@@ -117,7 +117,7 @@ Nomes são sugestões de implementação, não exigência de criar todos os arqu
 - Formulários (RF-10): rótulos, validação junto ao campo e feedback claro.
 
 ### Navegação aprovada (RF-01)
-Barra inferior com Início, Transações, Metas e Relatórios, usando `Tabs` do Expo Router. Contas, Cartões e Orçamentos têm entradas claramente identificadas no Início e abrem na pilha raiz, com a barra inferior oculta. Usar ícones e rótulos visíveis, destaque verde e estado de seleção acessível. O mapa e a estratégia de retorno constam em ARCHITECTURE.md. Não incluir login, perfil, chatbot ou configurações não aprovadas. Ocultar saldo, filtros de 7/30 dias e detalhes de fatura vistos na imagem não estão incluídos pela imagem. Os filtros básicos aprovados serão definidos separadamente em DP-06.
+Barra inferior com Início, Transações, Metas e Relatórios, usando `Tabs` do Expo Router. Contas, Cartões e Orçamentos têm entradas claramente identificadas no Início e abrem fora das abas. Usar ícones e rótulos visíveis, destaque verde e estado de seleção acessível. Login e cadastro precedem as rotas financeiras. O perfil abre pelo cabeçalho do Início. Faturas abrem pelo cartão de crédito e usam confirmação explícita para registrar o pagamento simulado. O mapa e a estratégia de retorno constam em ARCHITECTURE.md.
 
 ## 7. Gráficos e indicadores
 
