@@ -4,10 +4,12 @@ import { createBudget } from '../models/budget';
 import { createCard } from '../models/card';
 import { localDate, type LocalDate } from '../models/dates';
 import { createGoal, createGoalMovement } from '../models/goal';
+import { createInvoicePayment } from '../models/invoice-payment';
 import { Transaction } from '../models/transaction';
 import { readRecord } from '../rules/input';
 import { validateBudget } from './budgets';
 import { createFinancialCollections, type FinancialCollections } from './collections';
+import { assertCreditState } from './credit-card-invoices';
 import { assertAccountReserveCoverage } from './goals';
 import { resolveCardAccount, resolveGoalMovementReferences } from './references';
 import { validateTransaction } from './transactions';
@@ -33,6 +35,9 @@ export function readFinancialCollections(input: unknown): FinancialCollections {
     budgets: readCollection(record, 'budgets', createBudget),
     goals: readCollection(record, 'goals', createGoal),
     goalMovements: readCollection(record, 'goalMovements', createGoalMovement),
+    ...(record.invoicePayments === undefined ? {} : {
+      invoicePayments: readCollection(record, 'invoicePayments', createInvoicePayment),
+    }),
   });
 }
 
@@ -40,6 +45,7 @@ export function assertFinancialState(state: FinancialCollections, today: LocalDa
   const currentDate = localDate(today, 'today');
   for (const card of state.cards) resolveCardAccount(card, state);
   for (const transaction of state.transactions) validateTransaction(transaction, state, currentDate);
+  assertCreditState(state, currentDate);
   for (const budget of state.budgets) validateBudget(budget, state);
   for (const movement of state.goalMovements) {
     const { account } = resolveGoalMovementReferences(movement, state);

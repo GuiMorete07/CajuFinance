@@ -37,14 +37,19 @@ export function validateCardLink(
   const card = createCard(input);
   resolveCardAccount(card, collections);
   const previous = findRecordById(collections.cards, card.id);
-  if (previous && previous.accountId !== card.accountId && collections.transactions.some(
+  if (previous && collections.transactions.some(
     ({ source }) => source.kind === 'card' && source.id === card.id,
   )) {
-    throw new DomainError(
-      'CARD_ACCOUNT_CHANGE_BLOCKED',
-      'accountId',
-      'A conta vinculada não pode mudar enquanto houver compras no cartão.',
-    );
+    if (previous.accountId !== card.accountId) {
+      throw new DomainError('CARD_ACCOUNT_CHANGE_BLOCKED', 'accountId',
+        'A conta vinculada não pode mudar enquanto houver compras no cartão.');
+    }
+    if ((previous.type === 'credit') !== (card.type === 'credit') ||
+      (previous.type === 'credit' && card.type === 'credit'
+        && (previous.closingDay !== card.closingDay || previous.dueDay !== card.dueDay))) {
+      throw new DomainError('CARD_BILLING_CHANGE_BLOCKED', 'type',
+        'O tipo e as datas da fatura não podem mudar enquanto houver compras no cartão.');
+    }
   }
   return card;
 }

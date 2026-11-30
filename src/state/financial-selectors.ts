@@ -23,6 +23,7 @@ import {
   type Category,
   type CategoryId,
   type EntityId,
+  type EditableFinancialCollection,
   type FinancialCollections,
   type GoalMovement,
   type GoalProgress,
@@ -34,7 +35,7 @@ import {
 } from '@/domain';
 import type { FinancialState } from './financial-state';
 
-type Collection = keyof FinancialCollections;
+type Collection = EditableFinancialCollection;
 type FinancialRecord<Key extends Collection> = FinancialCollections[Key][number];
 
 export function selectRecords<Key extends Collection>(state: FinancialState, collection: Key): FinancialCollections[Key] {

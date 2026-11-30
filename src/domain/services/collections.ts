@@ -4,6 +4,7 @@ import type { Budget } from '../models/budget';
 import type { Card } from '../models/card';
 import type { Goal, GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
+import type { InvoicePayment } from '../models/invoice-payment';
 import type { TransactionData } from '../models/transaction';
 
 export type FinancialCollections = Readonly<{
@@ -13,7 +14,10 @@ export type FinancialCollections = Readonly<{
   budgets: readonly Budget[];
   goals: readonly Goal[];
   goalMovements: readonly GoalMovement[];
+  invoicePayments?: readonly InvoicePayment[];
 }>;
+
+export type EditableFinancialCollection = Exclude<keyof FinancialCollections, 'invoicePayments'>;
 
 export function assertUniqueRecordIds(records: Iterable<Readonly<{ id: EntityId }>>): void {
   const ids = new Set<EntityId>();
@@ -32,6 +36,7 @@ export function createFinancialCollections(records: FinancialCollections): Finan
     budgets: Object.freeze([...records.budgets]),
     goals: Object.freeze([...records.goals]),
     goalMovements: Object.freeze([...records.goalMovements]),
+    ...(records.invoicePayments?.length ? { invoicePayments: Object.freeze([...records.invoicePayments]) } : {}),
   } satisfies FinancialCollections;
   for (const collection of Object.values(collections)) {
     assertUniqueRecordIds(collection);

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { FormTextField } from '@/components/ui/form-fields';
+import { FormDateField } from '@/components/ui/form-date-field';
 import { DomainError, entityId, parseMoneyPtBr, type Goal } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectRecordById } from '@/state/financial-selectors';
@@ -60,8 +61,8 @@ function GoalForm({ goal }: { goal?: Goal }) {
     <FormTextField label="Nome" value={name} onChangeText={setName} disabled={mutation.busy} error={nameError} />
     <FormTextField label="Valor-alvo" placeholder="Ex.: 500,00" value={target} onChangeText={setTarget}
       keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={targetError} />
-    <FormTextField label="Prazo (opcional)" placeholder="DD/MM/AAAA" value={dueDate} onChangeText={setDueDate}
-      keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={dueDateError} />
+    <FormDateField label="Prazo (opcional)" value={dueDate} onChangeText={setDueDate}
+      disabled={mutation.busy} error={dueDateError} />
     <OperationMessage message={nameError || targetError || dueDateError ? undefined : mutation.error?.message} />
     <PrimaryButton label="Salvar" onPress={submit} loading={mutation.busy} />
     <SecondaryButton label="Cancelar" onPress={goBack} disabled={mutation.busy} />

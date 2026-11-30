@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { CreditCard, Landmark, Wallet } from 'lucide-react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -51,6 +52,7 @@ export function HomeScreen() {
           />
         </View>
         <Text accessibilityRole="header" style={[typography.screenTitle, styles.title]}>CajuFinance</Text>
+        <Link href="/perfil" asChild><Text style={styles.profile}>Perfil</Text></Link>
       </View>
 
       <FinancialContent><DashboardSummary /></FinancialContent>
@@ -88,5 +90,6 @@ const styles = StyleSheet.create({
   },
   logo: { width: logoImageSize, height: logoImageSize },
   title: { color: colors.text, flex: 1 },
+  profile: { ...typography.button, color: colors.primaryAction, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
   destinations: { gap: spacing.sm },
 });

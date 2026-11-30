@@ -98,7 +98,7 @@ test.each([undefined, '1', 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])('rejeita ve
 });
 
 test('distingue versão válida desconhecida sem interpretar as coleções', () => {
-  expect(() => restore({ schemaVersion: 2 }))
+  expect(() => restore({ schemaVersion: 3 }))
     .toThrow(expect.objectContaining({ code: 'UNSUPPORTED_VERSION', field: 'schemaVersion' }));
 });
 

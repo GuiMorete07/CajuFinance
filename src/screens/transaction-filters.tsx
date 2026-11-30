@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { PrimaryButton, SecondaryButton } from '@/components/ui';
-import { FormOptions, FormTextField } from '@/components/ui/form-fields';
+import { FormDateField, PrimaryButton, SecondaryButton } from '@/components/ui';
+import { FormOptions } from '@/components/ui/form-fields';
 import { DomainError, type TransactionFilters } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectCategories, selectRecords, selectTransactions } from '@/state/financial-selectors';
@@ -45,10 +45,10 @@ export function TransactionFiltersForm({ apply }: { apply: (filters: Transaction
     apply({});
   }
   return <View style={moduleStyles.form}>
-    <FormTextField label="Data inicial" placeholder="DD/MM/AAAA" value={from} onChangeText={setFrom}
-      keyboardType="numbers-and-punctuation" error={error?.field === 'from' ? error.message : undefined} />
-    <FormTextField label="Data final" placeholder="DD/MM/AAAA" value={to} onChangeText={setTo}
-      keyboardType="numbers-and-punctuation" error={error?.field === 'to' ? error.message : undefined} />
+    <FormDateField label="Data inicial" value={from} onChangeText={setFrom}
+      error={error?.field === 'from' ? error.message : undefined} />
+    <FormDateField label="Data final" value={to} onChangeText={setTo}
+      error={error?.field === 'to' ? error.message : undefined} />
     <FormOptions label="Tipo" value={criteria.type ?? ''} onChange={(value) => update('type', value || undefined)}
       options={[{ value: '', label: 'Todos os tipos' }, ...transactionTypeOptions]} />
     <FormOptions label="Categoria" value={criteria.categoryId ?? ''} onChange={(value) => update('categoryId', value || undefined)}

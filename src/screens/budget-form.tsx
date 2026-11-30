@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { FormOptions, FormTextField } from '@/components/ui/form-fields';
+import { FormMonthField } from '@/components/ui/form-month-field';
 import { DomainError, entityId, parseMoneyPtBr, type Budget, type CategoryId } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectCategories, selectRecordById } from '@/state/financial-selectors';
@@ -63,8 +64,8 @@ function BudgetForm({ budget }: { budget?: Budget }) {
   return <View style={moduleStyles.form}>
     <FormOptions label="Categoria de despesa" options={expenseOptions} value={categoryId}
       onChange={setCategoryId} disabled={mutation.busy} error={categoryError} />
-    <FormTextField label="Mês de referência" placeholder="MM/AAAA" value={period} onChangeText={setPeriod}
-      keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={periodError} />
+    <FormMonthField label="Mês de referência" value={period} onChangeText={setPeriod}
+      disabled={mutation.busy} error={periodError} />
     <FormTextField label="Limite mensal" placeholder="Ex.: 300,00" value={limit} onChangeText={setLimit}
       keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={limitError} />
     <OperationMessage message={categoryError || periodError || limitError ? undefined : mutation.error?.message} />

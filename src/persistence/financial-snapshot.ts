@@ -2,7 +2,8 @@ import { validateFinancialState, type FinancialCollections, type LocalDate } fro
 import { readRecord } from '@/domain/rules/input';
 import { createFinancialState, type FinancialState } from '@/state/financial-state';
 
-export const FINANCIAL_SCHEMA_VERSION = 1;
+const LEGACY_SCHEMA_VERSION = 1;
+export const FINANCIAL_SCHEMA_VERSION = 2;
 
 export type FinancialSnapshotErrorCode =
   | 'INVALID_JSON'
@@ -42,9 +43,9 @@ function readSequence(value: unknown, collections: FinancialCollections): number
 
 /** Serializa um estado imutável produzido pelo fluxo validado do aplicativo. */
 export function serializeFinancialSnapshot({ collections, lastSequence }: FinancialState): string {
-  const { accounts, cards, transactions, budgets, goals, goalMovements } = collections;
+  const { accounts, cards, transactions, budgets, goals, goalMovements, invoicePayments } = collections;
   return JSON.stringify({
-    schemaVersion: FINANCIAL_SCHEMA_VERSION,
+    schemaVersion: cards.some(({ type }) => type === 'credit') ? FINANCIAL_SCHEMA_VERSION : LEGACY_SCHEMA_VERSION,
     lastSequence,
     accounts,
     cards,
@@ -52,6 +53,7 @@ export function serializeFinancialSnapshot({ collections, lastSequence }: Financ
     budgets,
     goals,
     goalMovements,
+    ...(invoicePayments?.length ? { invoicePayments } : {}),
   });
 }
 
@@ -74,11 +76,15 @@ export function deserializeFinancialSnapshot(content: string, today: LocalDate):
   if (typeof schemaVersion !== 'number' || !Number.isSafeInteger(schemaVersion) || schemaVersion < 1) {
     throw new FinancialSnapshotError('INVALID_VERSION', 'schemaVersion', 'A versão do snapshot está ausente ou é inválida.');
   }
-  if (schemaVersion !== FINANCIAL_SCHEMA_VERSION) {
+  if (schemaVersion !== FINANCIAL_SCHEMA_VERSION && schemaVersion !== LEGACY_SCHEMA_VERSION) {
     throw new FinancialSnapshotError('UNSUPPORTED_VERSION', 'schemaVersion', 'A versão do snapshot financeiro não é suportada.');
   }
 
-  return validateRestoredFinancialState(envelope, lastSequence, today);
+  const state = validateRestoredFinancialState(envelope, lastSequence, today);
+  if (schemaVersion === LEGACY_SCHEMA_VERSION && state.collections.cards.some(({ type }) => type === 'credit')) {
+    throw new FinancialSnapshotError('INVALID_VERSION', 'schemaVersion', 'Cartões de crédito exigem o snapshot versão 2.');
+  }
+  return state;
 }
 
 export function validateRestoredFinancialState(input: unknown, sequence: unknown, today: LocalDate): FinancialState {

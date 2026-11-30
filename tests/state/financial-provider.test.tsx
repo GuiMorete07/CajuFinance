@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { StrictMode, Suspense, use, useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
 import { Text } from 'react-native';
@@ -15,6 +15,9 @@ import { initialFinancialState, type FinancialState } from '@/state/financial-st
 
 // A animação nativa é independente da navegação e do ciclo do provedor.
 jest.mock('@/components/animated-icon', () => ({ AnimatedSplashOverlay: () => null }));
+jest.mock('@/auth/native-auth', () => ({
+  localAuth: { restore: async () => ({ id: 'test-account', name: 'Conta de teste', email: 'teste@example.com' }) },
+}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
@@ -526,7 +529,11 @@ test('preserva o estado do layout raiz ao navegar entre grupos de rotas simulada
   }
 
   try {
-    const navigation = await renderRouter({ _layout: RootLayout, '(tabs)/index': Home, '(complementares)/contas': Accounts });
+    const navigation = await renderRouter({
+      _layout: RootLayout, '(tabs)/index': Home, '(complementares)/contas': Accounts,
+      '(tabs)/_layout': () => <Stack />, '(complementares)/_layout': () => <Stack />,
+      login: () => null, cadastro: () => null, perfil: () => null,
+    });
     // renderRouter ativa timers falsos, inclusive para as microtarefas do provedor.
     jest.setSystemTime(now());
     await act(() => { jest.runAllTicks(); });

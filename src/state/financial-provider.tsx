@@ -12,7 +12,8 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import { DomainError, localDate, utcTimestamp, type DomainErrorCode, type LocalDate } from '@/domain';
+import { measureAuthStep } from '@/auth/auth-timing';
+import { DomainError, civilDate, utcTimestamp, type DomainErrorCode, type LocalDate } from '@/domain';
 import { invalidData } from '@/domain/errors/domain-error';
 import { readRecord } from '@/domain/rules/input';
 import { FinancialStorageInUseError, getFinancialSaveQueue, type FinancialSaveRead, type FinancialSaveStatus } from '@/persistence/financial-save-queue';
@@ -69,6 +70,7 @@ type ProviderState = {
 const restoring = { status: 'restoring' } as const;
 const initialProviderState: ProviderState = { financial: initialFinancialState, availability: restoring };
 const FinancialStateContext = createContext<FinancialState | undefined>(undefined);
+const FinancialClockContext = createContext<(() => Date) | undefined>(undefined);
 const FinancialCommandsContext = createContext<ExecuteFinancialCommand | undefined>(undefined);
 const FinancialRestorationContext = createContext<Readonly<{
   availability: FinancialAvailability;
@@ -115,13 +117,6 @@ function publish(current: ProviderState, { token, action }: Publication): Provid
   } catch (error) {
     return { ...current, receipt: { token, failure: { status: 'failed', reason: 'unexpected', error } } };
   }
-}
-
-function civilDate(instant: Date) {
-  const year = String(instant.getFullYear()).padStart(4, '0');
-  const month = String(instant.getMonth() + 1).padStart(2, '0');
-  const day = String(instant.getDate()).padStart(2, '0');
-  return localDate(`${year}-${month}-${day}`);
 }
 
 function operationTime(instant: Date): FinancialOperationTime {
@@ -226,7 +221,8 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
     const token = Symbol();
     attempt.current = token;
     if (retry) dispatch({ type: 'restore-started' });
-    void restoreFinancialState(() => saveQueue.read(owner.current), now).then((action) => {
+    void measureAuthStep('financeiro:restauração', () =>
+      restoreFinancialState(() => saveQueue.read(owner.current), now)).then((action) => {
       if (lifecycle.current === 'active' && attempt.current === token) dispatch(action);
     });
     return true;
@@ -310,7 +306,7 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
       <FinancialCommandsContext.Provider value={execute}>
         <FinancialRestorationContext.Provider value={restoration}>
           <FinancialPersistenceContext.Provider value={persistenceContext}>
-            {children}
+            <FinancialClockContext.Provider value={now}>{children}</FinancialClockContext.Provider>
           </FinancialPersistenceContext.Provider>
         </FinancialRestorationContext.Provider>
       </FinancialCommandsContext.Provider>
@@ -335,6 +331,12 @@ export function useFinancialState(): FinancialState {
   const state = useContext(FinancialStateContext);
   if (state === undefined) throw new Error('useFinancialState deve ser usado dentro de FinancialProvider.');
   return state;
+}
+
+export function useFinancialClock() {
+  const now = useContext(FinancialClockContext);
+  if (now === undefined) throw new Error('useFinancialClock deve ser usado dentro de FinancialProvider.');
+  return now;
 }
 
 export function useFinancialCommands(): ExecuteFinancialCommand {

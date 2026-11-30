@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { BarChart, LineChart, PieChart } from 'react-native-gifted-charts';
 
-import { EmptyState, ErrorState, PrimaryButton, SecondaryButton, SectionHeader } from '@/components/ui';
-import { FormTextField } from '@/components/ui/form-fields';
+import { EmptyState, ErrorState, FormDateField, PrimaryButton, SecondaryButton, SectionHeader } from '@/components/ui';
 import { DomainError } from '@/domain';
 import { selectFinancialReport, type ReportPeriod } from '@/state/financial-report';
 import { useFinancialState } from '@/state/financial-provider';
@@ -62,10 +61,10 @@ function PeriodForm({ apply }: { apply: (period: ReportPeriod) => void }) {
 
   return <View style={styles.card}>
     <SectionHeader title="Período" description="Preencha uma ou ambas as datas para limitar os resultados." />
-    <FormTextField label="Data inicial" placeholder="DD/MM/AAAA" value={from} onChangeText={setFrom}
-      keyboardType="numbers-and-punctuation" error={error?.field === 'from' ? error.message : undefined} />
-    <FormTextField label="Data final" placeholder="DD/MM/AAAA" value={to} onChangeText={setTo}
-      keyboardType="numbers-and-punctuation" error={error?.field === 'to' ? error.message : undefined} />
+    <FormDateField label="Data inicial" value={from} onChangeText={setFrom}
+      error={error?.field === 'from' ? error.message : undefined} />
+    <FormDateField label="Data final" value={to} onChangeText={setTo}
+      error={error?.field === 'to' ? error.message : undefined} />
     <PrimaryButton label="Aplicar período" onPress={submit} />
     <SecondaryButton label="Limpar período" onPress={clear} />
   </View>;
@@ -73,8 +72,6 @@ function PeriodForm({ apply }: { apply: (period: ReportPeriod) => void }) {
 
 function ReportResults({ period }: { period: ReportPeriod }) {
   const state = useFinancialState();
-  const { width } = useWindowDimensions();
-  const chartWidth = Math.max(120, width - 2 * (layoutSpacing.screenHorizontal + layoutSpacing.cardPadding) - spacing.lg);
   const { from, to } = period;
   const periodLabel = from && to ? `${dateInputValue(from)} a ${dateInputValue(to)}`
     : from ? `A partir de ${dateInputValue(from)}` : to ? `Até ${dateInputValue(to)}` : 'Todos os registros';
@@ -92,32 +89,41 @@ function ReportResults({ period }: { period: ReportPeriod }) {
     <SectionHeader title="Resultados" description={periodLabel} />
     {!report.months.length ? <EmptyState title="Nenhuma transação neste período"
       description="Registre uma movimentação ou altere o período para ver os gráficos." /> : <>
-      <Comparison report={report} width={chartWidth} />
-      <ExpenseCategories report={report} width={chartWidth} />
-      <Evolution report={report} width={chartWidth} />
+      <Comparison report={report} />
+      <ExpenseCategories report={report} />
+      <Evolution report={report} />
     </>}
   </>;
 }
 
-function Comparison({ report, width }: { report: Report; width: number }) {
+function ChartPlot({ testID, children }: { testID: string; children: (width: number) => ReactNode }) {
+  const [width, setWidth] = useState(0);
+  return <View aria-hidden testID={testID} style={styles.plot}
+    onLayout={({ nativeEvent }) => setWidth(Math.floor(nativeEvent.layout.width))}>
+    {width > 0 && children(width)}
+  </View>;
+}
+
+function Comparison({ report }: { report: Report }) {
   const { income, expenses } = report;
   const data = [
-    { value: income / 100, label: 'Receitas', frontColor: colors.success },
-    { value: expenses / 100, label: 'Despesas', frontColor: colors.accentAction },
+    { value: income / 100, frontColor: colors.success },
+    { value: expenses / 100, frontColor: colors.accentAction },
   ];
   return <View style={styles.card}>
     <SectionHeader title="Receitas e despesas" />
-    <View aria-hidden>
-      <BarChart data={data} width={width} height={120} adjustToWidth hideYAxisText disablePress
-        maxValue={Math.max(income, expenses) / 100} noOfSections={3} yAxisThickness={0}
-        xAxisColor={colors.controlBorder} xAxisLabelTextStyle={styles.detail} />
-    </View>
+    <ChartPlot testID="report-comparison-plot">{(width) => (
+      <BarChart data={data} width={width} height={120} disableScroll hideYAxisText disablePress
+        barWidth={width / 4} spacing={width / 4} initialSpacing={width / 8} endSpacing={width / 8}
+        maxValue={Math.max(income, expenses) / 100 * 1.1} noOfSections={3} yAxisThickness={0} yAxisLabelWidth={0}
+        xAxisColor={colors.controlBorder} />
+    )}</ChartPlot>
     <Legend label="Receitas" value={formatMoney(income)} color={colors.success} />
     <Legend label="Despesas" value={formatMoney(expenses)} color={colors.accentAction} />
   </View>;
 }
 
-function ExpenseCategories({ report, width }: { report: Report; width: number }) {
+function ExpenseCategories({ report }: { report: Report }) {
   const categories = report.categories.map((category, index) => ({
     ...category, value: category.amount, color: categoryColors[index % categoryColors.length],
   }));
@@ -125,9 +131,12 @@ function ExpenseCategories({ report, width }: { report: Report; width: number })
   return <View style={styles.card}>
     <SectionHeader title="Despesas por categoria" />
     {categories.length ? <>
-      <View aria-hidden style={styles.pie}>
-        <PieChart data={categories} donut radius={Math.min(82, width / 2)} />
-      </View>
+      <ChartPlot testID="report-categories-plot">{(width) => (
+        <View style={styles.pie}>
+          <PieChart data={categories} donut radius={Math.min(82, width / 2)}
+            innerCircleColor={colors.surface} paddingHorizontal={0} paddingVertical={0} />
+        </View>
+      )}</ChartPlot>
       {categories.map(({ id, label, amount, color }) => (
         <Legend key={id} label={label} value={formatMoney(amount)} color={color} />
       ))}
@@ -135,22 +144,29 @@ function ExpenseCategories({ report, width }: { report: Report; width: number })
   </View>;
 }
 
-function Evolution({ report, width }: { report: Report; width: number }) {
+function Evolution({ report }: { report: Report }) {
   const data = report.months.map(({ month, result }) => ({ value: result / 100, label: monthLabel(month) }));
-  const max = data.reduce((largest, point) => Math.max(largest, Math.abs(point.value)), 0) || 1;
+  const max = data.reduce((largest, point) => Math.max(largest, Math.abs(point.value)), 0) * 1.1 || 1;
   const hasNegative = data.some(({ value }) => value < 0);
-  const spacingBetweenMonths = 76;
+  const minimumMonthSpacing = 76;
+  const pointRadius = 4;
 
   return <View style={styles.card}>
     <SectionHeader title="Evolução financeira" description="Resultado mensal das movimentações: receitas menos despesas. O gráfico mostra os meses com lançamentos." />
-    <View aria-hidden>
-      <LineChart data={data} width={width} height={hasNegative ? 72 : 115}
+    <ChartPlot testID="report-evolution-plot">{(width) => {
+      if (width <= pointRadius) return null;
+      const plotWidth = width - pointRadius;
+      const scrolls = data.length * minimumMonthSpacing > plotWidth;
+      const monthSpacing = Math.max(minimumMonthSpacing, plotWidth / data.length);
+      const inset = Math.min(plotWidth, monthSpacing) / 2;
+      return <LineChart data={data} width={plotWidth} height={hasNegative ? 72 : 115}
         maxValue={max} mostNegativeValue={hasNegative ? -max : 0} noOfSections={2}
-        noOfSectionsBelowXAxis={hasNegative ? 2 : 0} hideYAxisText yAxisThickness={0}
+        noOfSectionsBelowXAxis={hasNegative ? 2 : 0} hideYAxisText yAxisThickness={0} yAxisLabelWidth={0}
         xAxisColor={colors.controlBorder} color={palette.primary} dataPointsColor={palette.orangeAccessible}
-        thickness={2} initialSpacing={spacing.xl} endSpacing={spacing.xxl} spacing={spacingBetweenMonths}
-        xAxisLabelTextStyle={styles.detail} />
-    </View>
+        dataPointsRadius={pointRadius} thickness={2} initialSpacing={inset} endSpacing={inset}
+        spacing={monthSpacing} disableScroll={!scrolls} showScrollIndicator={scrolls}
+        nestedScrollEnabled xAxisLabelsHeight={24} xAxisLabelTextStyle={styles.detail} />;
+    }}</ChartPlot>
     {report.months.map(({ month, result }) => (
       <Legend key={month} label={monthLabel(month)} value={formatMoney(result)} color={palette.primary} />
     ))}
@@ -174,6 +190,7 @@ const styles = StyleSheet.create({
     ...borders.decorative, ...moduleStyles.form, backgroundColor: colors.surface,
     borderRadius: radii.card, padding: layoutSpacing.cardPadding,
   },
+  plot: { alignSelf: 'stretch' },
   pie: { alignItems: 'center' },
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
   swatch: { width: spacing.sm, height: spacing.sm, borderRadius: radii.pill },

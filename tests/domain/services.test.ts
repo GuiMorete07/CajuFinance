@@ -83,7 +83,7 @@ describe('coleções e integridade referencial', () => {
     const input = collectionInput();
     const collections = createFinancialCollections(input);
     expect(Object.isFrozen(collections)).toBe(true);
-    for (const key of Object.keys(collections) as (keyof typeof collections)[]) {
+    for (const key of Object.keys(collections) as (keyof typeof input)[]) {
       expect(Object.isFrozen(collections[key])).toBe(true);
       expect(collections[key]).not.toBe(input[key]);
     }

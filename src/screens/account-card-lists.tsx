@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Text } from 'react-native';
 
-import { EmptyState, PrimaryButton } from '@/components/ui';
-import { DomainError, type EntityId } from '@/domain';
+import { EmptyState, PrimaryButton, SecondaryButton } from '@/components/ui';
+import { creditSummary, DomainError, type EntityId } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import { selectAccountBalance, selectCardAccount, selectRecords } from '@/state/financial-selectors';
+import { colors, typography } from '@/theme';
 
 import { FinancialModule, OperationMessage, RecordTile, useFinancialMutation } from './account-card-ui';
 import { formatMoney } from './financial-input';
@@ -45,7 +47,8 @@ function Records({ kind }: { kind: Selection['kind'] }) {
 
   const records = kind === 'account'
     ? accounts.map(({ id, name }) => ({ kind, id, name, detail: accountDetail(state, id) }))
-    : selectRecords(state, 'cards').map(({ id, name }) => ({ kind, id, name, detail: `Conta vinculada: ${selectCardAccount(state, id).name}` }));
+    : selectRecords(state, 'cards').map((card) => ({ kind, id: card.id, name: card.name,
+      detail: `Conta vinculada: ${selectCardAccount(state, card.id).name}`, card }));
 
   return (
     <>
@@ -55,8 +58,10 @@ function Records({ kind }: { kind: Selection['kind'] }) {
         <EmptyState title={kind === 'account' ? 'Nenhuma conta cadastrada' : 'Nenhum cartão cadastrado'}
           description="Os registros cadastrados aparecerão aqui." />
       )}
-      {records.map((record) => (
-        <RecordTile key={record.id} {...record} busy={mutation.busy} confirming={selection?.id === record.id}
+      {records.map((record) => {
+        const card = 'card' in record ? record.card : undefined;
+        const limits = card?.type === 'credit' ? creditSummary(card, state.collections) : undefined;
+        return <RecordTile key={record.id} {...record} busy={mutation.busy} confirming={selection?.id === record.id}
           message={failureId === record.id ? mutation.error?.message : undefined}
           edit={() => record.kind === 'account'
             ? router.push({ pathname: '/contas/[id]/editar', params: { id: record.id } })
@@ -70,8 +75,22 @@ function Records({ kind }: { kind: Selection['kind'] }) {
               : { type: 'delete', kind: 'card', id: record.id }, () => setSelection(undefined))
               .finally(() => setSelection(undefined));
           }}
-        />
-      ))}
+        >
+          {card && (card.type === 'credit' && limits ? <>
+            <Text style={[typography.label, { color: colors.text }]}>
+              {[
+                'Crédito',
+                `Limite total: ${formatMoney(card.creditLimit)}`,
+                `Utilizado: ${formatMoney(limits.used)}`,
+                `Disponível: ${formatMoney(limits.available)}`,
+              ].join('\n')}
+            </Text>
+            <SecondaryButton label="Ver faturas" accessibilityLabel={`Ver faturas de ${record.name}`}
+              disabled={mutation.busy || selection?.id === record.id}
+              onPress={() => router.push({ pathname: '/cartoes/[id]/faturas', params: { id: card.id } })} />
+          </> : <Text style={[typography.label, { color: colors.text }]}>Débito</Text>)}
+        </RecordTile>;
+      })}
       {failureId && !records.some(({ id }) => id === failureId) && <OperationMessage message={mutation.error?.message} />}
     </>
   );

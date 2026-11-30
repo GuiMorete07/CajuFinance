@@ -2,7 +2,7 @@ import { DomainError } from '../errors/domain-error';
 import type { LocalDate } from '../models/dates';
 import type { GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
-import type { FinancialCollections } from './collections';
+import type { EditableFinancialCollection, FinancialCollections } from './collections';
 import { validateCardLink } from './account-and-card-validation';
 import { validateGoalMovement } from './goals';
 import { findRecordById, requireReference } from './references';
@@ -43,6 +43,14 @@ export function validateProposedState(
 ): FinancialCollections {
   const validated = readFinancialCollections(proposal);
   assertDeletionsAllowed(current, validated);
+  for (const payment of current.invoicePayments ?? []) {
+    const next = findRecordById(validated.invoicePayments ?? [], payment.id);
+    if (!next || next.cardId !== payment.cardId || next.accountId !== payment.accountId
+      || next.closingDate !== payment.closingDate || next.date !== payment.date
+      || next.amount !== payment.amount || next.createdAt !== payment.createdAt) {
+      throw new DomainError('PAID_INVOICE_IMMUTABLE', 'closingDate', 'O pagamento registrado é imutável.');
+    }
+  }
   for (const movement of current.goalMovements) {
     const next = findRecordById(validated.goalMovements, movement.id);
     if (!next || !sameMovement(movement, next)) {
@@ -50,9 +58,9 @@ export function validateProposedState(
     }
   }
 
-  assertFinancialState(validated, today);
   const previousLinks = { ...current, accounts: validated.accounts };
   for (const card of validated.cards) validateCardLink(card, previousLinks);
+  assertFinancialState(validated, today);
 
   const acceptedMovements = [...current.goalMovements];
   const newMovements = validated.goalMovements.filter(({ id }) => !findRecordById(current.goalMovements, id));
@@ -65,7 +73,7 @@ export function validateProposedState(
 }
 
 export function deleteFinancialRecord(
-  current: FinancialCollections, collection: keyof FinancialCollections, id: EntityId, today: LocalDate,
+  current: FinancialCollections, collection: EditableFinancialCollection, id: EntityId, today: LocalDate,
 ): FinancialCollections {
   const records: readonly Readonly<{ id: EntityId }>[] = current[collection];
   requireReference(records, id, 'id', 'O registro informado não existe.');

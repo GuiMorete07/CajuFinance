@@ -27,6 +27,13 @@ export function localDate(value: unknown, field = 'date'): LocalDate {
   return value;
 }
 
+export function civilDate(instant: Date): LocalDate {
+  const year = String(instant.getFullYear()).padStart(4, '0');
+  const month = String(instant.getMonth() + 1).padStart(2, '0');
+  const day = String(instant.getDate()).padStart(2, '0');
+  return localDate(`${year}-${month}-${day}`);
+}
+
 export function yearMonth(value: unknown, field = 'period'): YearMonth {
   if (!isYearMonth(value)) invalidData(field, 'Informe um mês válido no formato AAAA-MM.');
   return value;

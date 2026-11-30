@@ -2,11 +2,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EmptyState, PrimaryButton, SecondaryButton } from '@/components/ui';
+import { EmptyState, FormDateField, PrimaryButton, SecondaryButton } from '@/components/ui';
 import { FormOptions, FormTextField } from '@/components/ui/form-fields';
-import { DomainError, entityId, parseMoneyPtBr, type CategoryId, type FinancialSource,
+import { civilDate, DomainError, entityId, parseMoneyPtBr, type CategoryId, type FinancialSource,
   type TransactionData, type TransactionType } from '@/domain';
-import { useFinancialState } from '@/state/financial-provider';
+import { useFinancialClock, useFinancialState } from '@/state/financial-provider';
 import { selectCategories, selectRecordById, selectRecords } from '@/state/financial-selectors';
 
 import { FinancialModule, MissingRecord, OperationMessage, moduleStyles,
@@ -46,6 +46,7 @@ function TransactionFormContent({ editing, id }: { editing: boolean; id?: string
 
 function TransactionForm({ record }: { record?: TransactionData }) {
   const state = useFinancialState();
+  const now = useFinancialClock();
   const goBack = useModuleBack('/transacoes');
   const mutation = useFinancialMutation(true);
   const [type, setType] = useState<TransactionType>(record?.type ?? 'expense');
@@ -54,9 +55,17 @@ function TransactionForm({ record }: { record?: TransactionData }) {
   const [categoryId, setCategoryId] = useState<CategoryId | undefined>(record?.categoryId);
   const [source, setSource] = useState<FinancialSource | undefined>(record?.source);
   const [description, setDescription] = useState(record?.description ?? '');
+  const effectiveAccountId = source?.kind === 'card'
+    ? selectRecordById(state, 'cards', source.id)?.accountId
+    : source?.id;
+  const minimumDate = effectiveAccountId && selectRecordById(state, 'accounts', effectiveAccountId)?.openingDate;
+  const cards = selectRecords(state, 'cards');
   const sources = [
     ...namedRecordOptions(selectRecords(state, 'accounts'), 'Conta: '),
-    ...(type === 'expense' ? namedRecordOptions(selectRecords(state, 'cards'), 'Cartão: ') : []),
+    ...(type === 'expense' ? namedRecordOptions(cards, 'Cartão: ').map((option) => ({
+      ...option, label: cards.find(({ id }) => id === option.value)?.type === 'credit'
+        ? `${option.label} · Crédito` : option.label,
+    })) : []),
   ];
   const categoryOptions = selectCategories().filter((category) => category.type === type)
     .map(({ id, name }) => ({ value: id, label: name }));
@@ -91,8 +100,8 @@ function TransactionForm({ record }: { record?: TransactionData }) {
       disabled={mutation.busy} error={fieldError('type')} />
     <FormTextField label="Valor" value={amount} onChangeText={setAmount} placeholder="Ex.: 25,50"
       keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={fieldError('amount')} />
-    <FormTextField label="Data" value={date} onChangeText={setDate} placeholder="DD/MM/AAAA"
-      keyboardType="numbers-and-punctuation" disabled={mutation.busy} error={fieldError('date')} />
+    <FormDateField label="Data" value={date} onChangeText={setDate} minimumDate={minimumDate}
+      latestDate={() => civilDate(now())} disabled={mutation.busy} error={fieldError('date')} />
     <FormOptions label="Categoria" value={categoryId} options={categoryOptions} onChange={setCategoryId}
       disabled={mutation.busy} error={fieldError('categoryId')} />
     <FormOptions label="Origem" value={source?.id} options={sources} onChange={(id) => {

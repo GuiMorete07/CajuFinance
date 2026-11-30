@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState, SectionHeader } from '@/components/ui';
-import { DomainError, type Money } from '@/domain';
+import { creditSummary, DomainError, sumMoneyExact, type Money } from '@/domain';
 import { useFinancialState } from '@/state/financial-provider';
 import {
   selectBudgetUsage, selectCategoryById, selectConsolidatedAvailableBalance, selectConsolidatedReserve,
@@ -38,6 +38,7 @@ export function DashboardSummary() {
 }
 
 function BalanceCard({ state }: { state: FinancialState }) {
+  const creditCards = state.collections.cards.filter((card) => card.type === 'credit');
   return <View style={styles.balanceCard}>
     <BalanceMetric label="Patrimônio líquido" value={indicator(() => selectNetWorth(state))} featured />
     <View style={styles.metrics}>
@@ -47,6 +48,8 @@ function BalanceCard({ state }: { state: FinancialState }) {
         tint={colors.expenseOnDark} />
       <BalanceMetric label="Saldo disponível" value={indicator(() => selectConsolidatedAvailableBalance(state))} />
       <BalanceMetric label="Reservas" value={indicator(() => selectConsolidatedReserve(state))} />
+      {creditCards.length > 0 && <BalanceMetric label="Faturas em aberto"
+        value={indicator(() => sumMoneyExact(creditCards.map((card) => creditSummary(card, state.collections).used)))} />}
     </View>
   </View>;
 }

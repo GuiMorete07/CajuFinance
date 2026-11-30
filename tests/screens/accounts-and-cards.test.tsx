@@ -4,6 +4,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AccountFormScreen, CardFormScreen } from '@/screens/account-card-forms';
 import { AccountsScreen, CardsScreen } from '@/screens/account-card-lists';
+import { CardInvoicesScreen } from '@/screens/card-invoices-screen';
+import { TransactionFormScreen } from '@/screens/transaction-form';
 import { FinancialProvider } from '@/state/financial-provider';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -46,6 +48,48 @@ async function fillAccount(amount: string, date = '29/02/2024') {
   await change('Saldo inicial', amount);
   await change('Data-base', date);
 }
+
+test('cadastra cartão de crédito e paga a fatura com confirmação pela interface', async () => {
+  const app = await mount(<AccountFormScreen />);
+  await fillAccount('100,00');
+  await press('Salvar');
+  await app.show(<CardFormScreen />);
+  await change('Nome', 'Cartão de crédito fictício');
+  await press('Crédito');
+  await change('Limite total', '80,00');
+  await change('Dia de fechamento', '20');
+  await change('Dia de vencimento', '05');
+  await press('Conta fictícia');
+  await press('Salvar');
+
+  await app.show(<TransactionFormScreen />);
+  await change('Valor', '30,00');
+  await change('Data', '18112026');
+  await press('Alimentação');
+  await press('Cartão: Cartão de crédito fictício · Crédito');
+  await press('Salvar');
+  await app.show(<AccountsScreen />);
+  expect(await screen.findByText('Saldo: R$ 100,00')).toBeOnTheScreen();
+
+  await app.show(<CardsScreen />);
+  await press('Ver faturas de Cartão de crédito fictício');
+  expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/cartoes/[id]/faturas', params: { id: 'card:2' } });
+  mockParams = { id: 'card:2' };
+  await app.show(<CardInvoicesScreen />);
+  expect(await screen.findByText('Fechada')).toBeOnTheScreen();
+  expect(screen.getByText('Vencimento: 05/12/2026')).toBeOnTheScreen();
+  expect(screen.getByText('Limite disponível: R$ 50,00')).toBeOnTheScreen();
+  await press('Simular pagamento da fatura de 20/11/2026');
+  await press('Cancelar pagamento');
+  expect(screen.queryByText('Paga')).toBeNull();
+  await press('Simular pagamento da fatura de 20/11/2026');
+  await press('Confirmar pagamento simulado');
+  expect(await screen.findByText('Paga')).toBeOnTheScreen();
+  expect(screen.getByText('Limite disponível: R$ 80,00')).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Simular pagamento da fatura de 20/11/2026')).toBeNull();
+  await app.show(<AccountsScreen />);
+  expect(await screen.findByText('Saldo: R$ 70,00')).toBeOnTheScreen();
+});
 
 test.each([['-10,50', '-R$ 10,50'], ['0', 'R$ 0,00'], ['1234,56', 'R$ 1.234,56']])(
   'cadastra saldo %s, grava e atualiza a lista', async (amount, displayed) => {

@@ -1,15 +1,6 @@
-import { DomainError, localDate, type Money } from '@/domain';
+import { type Money } from '@/domain';
 
-export function dateInputValue(date: string) {
-  return date.split('-').reverse().join('/');
-}
-
-export function parseCivilDate(value: string, field: string) {
-  const parts = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-  if (!parts) throw new DomainError('INVALID_DATA', field, 'Informe a data no formato DD/MM/AAAA.');
-  const [, day, month, year] = parts;
-  return localDate(`${year}-${month}-${day}`, field);
-}
+export { dateInputValue, parseCivilDate } from '@/components/ui/date-input';
 
 export function moneyInputValue(cents: Money) {
   const digits = String(Math.abs(cents)).padStart(3, '0');

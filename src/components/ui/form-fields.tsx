@@ -10,7 +10,8 @@ type FieldProps = {
 };
 
 export function FormTextField({ label, error, disabled, ...input }: FieldProps &
-  Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'keyboardType'>) {
+  Pick<TextInputProps, 'value' | 'onChangeText' | 'placeholder' | 'keyboardType' | 'inputMode'
+    | 'secureTextEntry' | 'autoCapitalize' | 'autoComplete' | 'maxLength'>) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>

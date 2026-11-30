@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createFinancialStorage, FinancialStorageError, FINANCIAL_STORAGE_KEY } from '@/persistence/financial-storage';
+import {
+  createFinancialStorage, FinancialStorageError, FINANCIAL_STORAGE_KEY, getUserFinancialStorage,
+} from '@/persistence/financial-storage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -25,6 +27,19 @@ test('grava e lê os dados brutos na chave financeira', async () => {
   await storage.write(content);
   expect(AsyncStorage.setItem).toHaveBeenCalledWith(FINANCIAL_STORAGE_KEY, content);
   await expect(storage.read()).resolves.toBe(content);
+});
+
+test('isola cada conta local e conserva a base sem titular', async () => {
+  const first = getUserFinancialStorage('user-1');
+  const second = getUserFinancialStorage('user-2');
+  await storage.write('base anterior');
+  await first.write('dados da primeira conta');
+  await expect(second.read()).resolves.toBeNull();
+  await second.write('dados da segunda conta');
+  await expect(first.read()).resolves.toBe('dados da primeira conta');
+  await expect(second.read()).resolves.toBe('dados da segunda conta');
+  await expect(storage.read()).resolves.toBe('base anterior');
+  expect(getUserFinancialStorage('user-1')).toBe(first);
 });
 
 test('propaga falha de leitura com causa e preserva o conteúdo preexistente', async () => {

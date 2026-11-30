@@ -2,15 +2,18 @@ import {
   allocateEntityId,
   deleteFinancialRecord,
   DomainError,
+  invoicePaymentDetails,
   requireReference,
   validateProposedState,
   type Account,
   type Budget,
   type Card,
   type FinancialCollections,
+  type EntityId,
   type Goal,
   type GoalMovement,
   type LocalDate,
+  type Money,
   type TransactionData,
   type UtcTimestamp,
 } from '@/domain';
@@ -28,7 +31,8 @@ type EditableRecords = {
 };
 
 type EditableKind = keyof EditableRecords;
-type RecordInput<Kind extends EditableKind> = Omit<EditableRecords[Kind], 'id' | 'createdAt' | 'updatedAt'>;
+type WithoutMetadata<Record> = Record extends unknown ? Omit<Record, 'id' | 'createdAt' | 'updatedAt'> : never;
+type RecordInput<Kind extends EditableKind> = WithoutMetadata<EditableRecords[Kind]>;
 
 type RecordCommand = {
   [Kind in EditableKind]: Readonly<{ kind: Kind }> & (
@@ -41,7 +45,7 @@ type RecordCommand = {
 export type FinancialCommand = RecordCommand | Readonly<{
   type: 'record-movement';
   input: Omit<GoalMovement, 'id' | 'createdAt' | 'date'>;
-}>;
+}> | Readonly<{ type: 'pay-invoice'; cardId: EntityId<'card'>; closingDate: LocalDate; expectedAmount?: Money }>;
 
 export type FinancialOperationTime = Readonly<{ today: LocalDate; timestamp: UtcTimestamp }>;
 
@@ -60,6 +64,19 @@ const collectionsByKind = {
 function proposeChange(state: FinancialState, command: FinancialCommand, time: FinancialOperationTime): FinancialState {
   const { collections, lastSequence } = state;
   const { today, timestamp } = time;
+
+  if (command.type === 'pay-invoice') {
+    const details = invoicePaymentDetails(collections, command.cardId, command.closingDate, today);
+    if (command.expectedAmount !== undefined && command.expectedAmount !== details.amount) {
+      throw new DomainError('INVALID_INVOICE_PAYMENT', 'amount', 'O valor da fatura mudou. Confira o novo total.');
+    }
+    const { id, sequence } = allocateEntityId('invoice-payment', lastSequence);
+    const validated = validateProposedState(collections, {
+      ...collections,
+      invoicePayments: [...(collections.invoicePayments ?? []), { ...details, id, createdAt: timestamp }],
+    }, today);
+    return createFinancialState(validated, sequence);
+  }
 
   if (command.type === 'record-movement') {
     const { id, sequence } = allocateEntityId('goal-movement', lastSequence);

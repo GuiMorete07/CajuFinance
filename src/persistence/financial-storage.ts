@@ -31,17 +31,33 @@ export class FinancialStorageError extends Error {
 }
 
 export function createFinancialStorage(backend: StorageBackend = nativeBackend): FinancialStorage {
+  return createStorageAtKey(FINANCIAL_STORAGE_KEY, backend);
+}
+
+const userStorage = new Map<string, FinancialStorage>();
+
+export function getUserFinancialStorage(userId: string): FinancialStorage {
+  if (!/^[a-zA-Z0-9_-]+$/.test(userId)) throw new Error('Identificador da conta local inválido.');
+
+  const existing = userStorage.get(userId);
+  if (existing) return existing;
+  const storage = createStorageAtKey(`${FINANCIAL_STORAGE_KEY}/users/${userId}`, nativeBackend);
+  userStorage.set(userId, storage);
+  return storage;
+}
+
+function createStorageAtKey(key: string, backend: StorageBackend): FinancialStorage {
   return {
     async read() {
       try {
-        return await backend.getItem(FINANCIAL_STORAGE_KEY);
+        return await backend.getItem(key);
       } catch (error) {
         throw new FinancialStorageError('READ_FAILED', error);
       }
     },
     async write(content) {
       try {
-        await backend.setItem(FINANCIAL_STORAGE_KEY, content);
+        await backend.setItem(key, content);
       } catch (error) {
         throw new FinancialStorageError('WRITE_FAILED', error);
       }

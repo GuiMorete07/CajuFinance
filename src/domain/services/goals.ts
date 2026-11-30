@@ -3,12 +3,12 @@ import { localDate, type LocalDate } from '../models/dates';
 import { createGoal, createGoalMovement, type Goal, type GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
 import type { Money } from '../models/money';
-import { accountBalanceCents, netWorthCents } from './balances';
+import { accountBalanceCents, consolidatedCashCents } from './balances';
 import type { FinancialCollections } from './collections';
 import { moneyFromExactCents, utilizationPercentOf } from './money-aggregation';
 import { findRecordById, requireReference, resolveGoalMovementReferences } from './references';
 
-type ReserveCollections = Pick<FinancialCollections, 'accounts' | 'cards' | 'transactions' | 'goalMovements'>;
+type ReserveCollections = Pick<FinancialCollections, 'accounts' | 'cards' | 'transactions' | 'goalMovements' | 'invoicePayments'>;
 
 function reserveGroups(
   movements: readonly GoalMovement[],
@@ -65,9 +65,13 @@ export function calculateAccountReserve(
 }
 
 export function calculateAvailableBalance(collections: ReserveCollections, accountId: EntityId<'account'>): Money {
+  return moneyFromExactCents(availableBalanceCents(collections, accountId));
+}
+
+export function availableBalanceCents(collections: ReserveCollections, accountId: EntityId<'account'>): bigint {
   const balance = accountBalanceCents(collections, accountId);
   const reserved = totalReserve(reserveGroups(collections.goalMovements, 'accountId', accountId));
-  return moneyFromExactCents(balance - reserved);
+  return balance - reserved;
 }
 
 function consolidatedReserveCents(collections: Pick<ReserveCollections, 'accounts' | 'goalMovements'>): bigint {
@@ -83,7 +87,7 @@ export function calculateConsolidatedReserve(collections: Pick<ReserveCollection
 }
 
 export function calculateConsolidatedAvailableBalance(collections: ReserveCollections): Money {
-  return moneyFromExactCents(netWorthCents(collections) - consolidatedReserveCents(collections));
+  return moneyFromExactCents(consolidatedCashCents(collections) - consolidatedReserveCents(collections));
 }
 
 export function assertAccountReserveCoverage(collections: ReserveCollections, accountId: EntityId<'account'>): void {

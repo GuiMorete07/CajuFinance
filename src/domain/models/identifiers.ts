@@ -1,6 +1,6 @@
 import { DomainError, invalidData } from '../errors/domain-error';
 
-const entityKinds = ['account', 'card', 'transaction', 'budget', 'goal', 'goal-movement'] as const;
+const entityKinds = ['account', 'card', 'transaction', 'budget', 'goal', 'goal-movement', 'invoice-payment'] as const;
 
 export type EntityKind = (typeof entityKinds)[number];
 export type EntityId<Kind extends EntityKind = EntityKind> = `${Kind}:${number}`;

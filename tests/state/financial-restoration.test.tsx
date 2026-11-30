@@ -118,7 +118,7 @@ test.each([
   ['', { kind: 'snapshot', code: 'INVALID_JSON', field: 'snapshot' }],
   ['[]', { kind: 'snapshot', code: 'INVALID_ENVELOPE', field: 'snapshot' }],
   ['{}', { kind: 'snapshot', code: 'INVALID_VERSION', field: 'schemaVersion' }],
-  ['{"schemaVersion":2}', { kind: 'snapshot', code: 'UNSUPPORTED_VERSION', field: 'schemaVersion' }],
+  ['{"schemaVersion":3}', { kind: 'snapshot', code: 'UNSUPPORTED_VERSION', field: 'schemaVersion' }],
   [JSON.stringify({ ...snapshot, lastSequence: 0 }), { kind: 'snapshot', code: 'INVALID_SEQUENCE', field: 'lastSequence' }],
   [JSON.stringify({ ...snapshot, accounts: [] }), { kind: 'domain', code: 'MISSING_REFERENCE', field: 'accountId' }],
 ] as const)('mantém a base indisponível e o armazenamento intacto com erro %j', async (content, error) => {
