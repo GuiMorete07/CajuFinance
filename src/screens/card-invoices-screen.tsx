@@ -13,6 +13,10 @@ import { dateInputValue, formatMoney } from './financial-input';
 
 const statusLabels = { open: 'Aberta', closed: 'Fechada', overdue: 'Vencida', paid: 'Paga' };
 
+function isPayable(status: keyof typeof statusLabels) {
+  return status === 'closed' || status === 'overdue';
+}
+
 export function CardInvoicesScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   return <FinancialModule title="Faturas" fallback="/cartoes"><Invoices key={id} id={id} /></FinancialModule>;
@@ -36,6 +40,8 @@ function Invoices({ id }: { id?: string }) {
   const account = selectCardAccount(state, cardId);
   const summary = creditSummary(card, state.collections);
   const invoices = creditInvoices(card, state.collections, civilDate(now()));
+  const activeConfirmation = invoices.some(({ closingDate, status }) =>
+    closingDate === confirmation?.closingDate && isPayable(status)) ? confirmation : undefined;
   return <>
     <SectionHeader title={card.name} description={`Conta vinculada: ${account.name}`} />
     <View style={styles.card}>
@@ -49,8 +55,7 @@ function Invoices({ id }: { id?: string }) {
     {!invoices.length && <EmptyState title="Nenhuma fatura" description="As compras no crédito aparecerão aqui." />}
     {invoices.map((invoice) => {
       const closingDate = invoice.closingDate;
-      const confirming = confirmation?.closingDate === closingDate;
-      const canPay = invoice.status === 'closed' || invoice.status === 'overdue';
+      const confirming = activeConfirmation?.closingDate === closingDate;
 
       return <View key={closingDate} style={styles.card}>
         <SectionHeader title={`Fatura de ${dateInputValue(closingDate)}`} description={statusLabels[invoice.status]} />
@@ -62,15 +67,15 @@ function Invoices({ id }: { id?: string }) {
             {dateInputValue(date)} · {description || selectCategoryById(categoryId)?.name} · {formatMoney(amount)}
           </Text>
         ))}
-        {canPay && (confirming ? <>
-          <Text style={styles.detail}>Debitar {formatMoney(confirmation.amount)} da conta {account.name}?</Text>
+        {isPayable(invoice.status) && (confirming ? <>
+          <Text style={styles.detail}>Debitar {formatMoney(activeConfirmation.amount)} da conta {account.name}?</Text>
           <PrimaryButton label="Confirmar pagamento simulado" loading={mutation.busy}
             onPress={() => void mutation.run(
-              () => ({ type: 'pay-invoice', cardId, closingDate, expectedAmount: confirmation.amount }),
+              () => ({ type: 'pay-invoice', cardId, closingDate, expectedAmount: activeConfirmation.amount }),
               () => { setConfirmation(undefined); setPaid(true); },
             ).finally(() => setConfirmation(undefined))} />
           <SecondaryButton label="Cancelar pagamento" disabled={mutation.busy} onPress={() => setConfirmation(undefined)} />
-        </> : <SecondaryButton label="Simular pagamento integral" disabled={mutation.busy || !!confirmation}
+        </> : <SecondaryButton label="Simular pagamento integral" disabled={mutation.busy || !!activeConfirmation}
           accessibilityLabel={`Simular pagamento da fatura de ${dateInputValue(closingDate)}`}
           onPress={() => {
             mutation.clearError();

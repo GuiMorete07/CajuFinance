@@ -803,3 +803,9 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - Datas e competências com dígitos excedentes são preservadas no campo e rejeitadas no envio. O seletor de ano mantém a confirmação indisponível com entrada inválida. Os dias de fechamento e vencimento do cartão chegam completos à validação existente de 1 a 31.
 - Quatro cenários de regressão falharam na versão anterior e passaram após a correção. A suíte completa aprovou 450 testes em 31 suítes. TypeScript sem emissão, Expo Doctor (20/20) e `git diff --check` também passaram.
 - A revisão incluiu contas, cartões, transações, faturas, metas, movimentos, orçamentos e autenticação. A revisão do truncamento nativo no campo de senha ficou pendente por exigir avaliação de compatibilidade com credenciais já cadastradas.
+
+## 72. Etapa 06 — Experiência do usuário e acessibilidade — 01/12/2026
+
+- A tela de faturas libera outras opções de pagamento quando a fatura em confirmação deixa de aceitar pagamento. A confirmação explícita e as validações financeiras continuam sendo aplicadas.
+- As confirmações genéricas de exclusão identificam o registro e o botão informa o alvo como dica de acessibilidade. Os grupos de opções reutilizam o rótulo visível como nome de acessibilidade e mantêm cada opção selecionável.
+- Passaram 451 testes em 31 suítes, TypeScript sem emissão, Expo Doctor (20/20) e `git diff --check`. A regressão de faturas usou relógio e armazenamento simulados. Os testes de interface verificaram o rótulo do grupo de opções e o texto e a dica da confirmação de exclusão. A experiência com leitores de tela e tamanhos de tela foi inspecionada no código.

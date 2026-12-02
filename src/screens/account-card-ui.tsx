@@ -149,9 +149,9 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
       </View>
       {confirming && (
         <View style={styles.actions}>
-          <Text style={styles.tileDetail}>{confirmation ?? 'Excluir este registro?'}</Text>
+          <Text style={styles.tileDetail}>{confirmation ?? `Excluir “${name}” definitivamente?`}</Text>
           <SecondaryButton label="Cancelar exclusão" onPress={cancel} disabled={busy} />
-          <PrimaryButton label="Confirmar exclusão" onPress={confirm} loading={busy} />
+          <PrimaryButton label="Confirmar exclusão" accessibilityHint={`Excluir ${name}`} onPress={confirm} loading={busy} />
         </View>
       )}
       {message && <Text accessibilityRole="alert" style={styles.tileDetail}>{message}</Text>}

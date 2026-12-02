@@ -27,14 +27,14 @@ beforeEach(() => {
   mockParams = {};
 });
 
-async function mount(initial: ReactNode) {
-  let disk: string | null = null;
+async function mount(initial: ReactNode, clock = now, initialSnapshot: string | null = null) {
+  let disk = initialSnapshot;
   const storage = {
     read: jest.fn(async () => disk),
     write: jest.fn(async (value: string) => { disk = value; }),
   };
   function tree(content: ReactNode) {
-    return <SafeAreaProvider><FinancialProvider now={now} storage={storage}>{content}</FinancialProvider></SafeAreaProvider>;
+    return <SafeAreaProvider><FinancialProvider now={clock} storage={storage}>{content}</FinancialProvider></SafeAreaProvider>;
   }
   const view = await render(tree(initial));
   return { ...view, storage, show: (content: ReactNode) => view.rerender(tree(content)) };
@@ -89,6 +89,36 @@ test('cadastra cartão de crédito e paga a fatura com confirmação pela interf
   expect(screen.queryByLabelText('Simular pagamento da fatura de 20/11/2026')).toBeNull();
   await app.show(<AccountsScreen />);
   expect(await screen.findByText('Saldo: R$ 70,00')).toBeOnTheScreen();
+});
+
+test('libera outra fatura quando a selecionada deixa de aceitar pagamento', async () => {
+  const metadata = { createdAt: '2026-10-01T12:00:00.000Z', updatedAt: '2026-10-01T12:00:00.000Z' };
+  const disk = JSON.stringify({
+    schemaVersion: 2, lastSequence: 4, budgets: [], goals: [], goalMovements: [],
+    accounts: [{ id: 'account:1', name: 'Conta fictícia', openingBalance: 10000, openingDate: '2026-10-01', ...metadata }],
+    cards: [{ id: 'card:2', name: 'Cartão fictício', accountId: 'account:1', type: 'credit',
+      creditLimit: 8000, closingDay: 20, dueDay: 5, ...metadata }],
+    transactions: ['2026-10-18', '2026-11-18'].map((date, index) => ({
+      id: `transaction:${index + 3}`, type: 'expense', amount: 3000, date, categoryId: 'cat:food',
+      source: { kind: 'card', id: 'card:2' }, ...metadata,
+    })),
+  });
+  mockParams = { id: 'card:2' };
+  let instant = now();
+  const app = await mount(<CardInvoicesScreen />, () => instant, disk);
+  const october = 'Simular pagamento da fatura de 20/10/2026';
+  const november = 'Simular pagamento da fatura de 20/11/2026';
+  await press(november);
+  expect(screen.getByLabelText(october)).toBeDisabled();
+
+  instant = new Date(2026, 10, 19, 12);
+  await app.show(<CardInvoicesScreen />);
+  expect(screen.queryByLabelText('Confirmar pagamento simulado')).toBeNull();
+  expect(screen.getByLabelText(october)).toBeEnabled();
+  await press(october);
+  await press('Confirmar pagamento simulado');
+  expect(await screen.findByText('Paga')).toBeOnTheScreen();
+  expect(JSON.parse(app.storage.write.mock.calls[0][0]).invoicePayments).toMatchObject([{ closingDate: '2026-10-20' }]);
 });
 
 test.each([['-10,50', '-R$ 10,50'], ['0', 'R$ 0,00'], ['1234,56', 'R$ 1.234,56']])(
@@ -169,6 +199,8 @@ test('edita os dois registros, exige confirmação e respeita o bloqueio por ví
   await change('Nome', 'Cartão fictício');
   await press('Salvar');
   expect(await screen.findByText('Selecione a conta vinculada.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Conta vinculada').props.accessibilityRole).toBe('radiogroup');
+  expect(screen.getByRole('radio', { name: 'Conta editada' })).toBeEnabled();
   await press('Conta editada');
   await press('Salvar');
   await app.show(<CardsScreen />);
@@ -181,6 +213,8 @@ test('edita os dois registros, exige confirmação e respeita o bloqueio por ví
   await press('Salvar');
   await app.show(<AccountsScreen />);
   await press('Excluir Conta editada');
+  expect(screen.getByText('Excluir “Conta editada” definitivamente?')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Confirmar exclusão' }).props.accessibilityHint).toBe('Excluir Conta editada');
   await press('Cancelar exclusão');
   expect(screen.queryByLabelText('Confirmar exclusão')).toBeNull();
   await press('Excluir Conta editada');

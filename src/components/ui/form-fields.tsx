@@ -39,7 +39,7 @@ export function FormOptions<Value extends string>({ label, error, disabled, valu
 }) {
   const [focused, setFocused] = useState<Value>();
   return (
-    <View style={styles.field} accessibilityRole="radiogroup">
+    <View style={styles.field} accessibilityRole="radiogroup" accessibilityLabel={label}>
       <Text accessibilityRole="header" style={styles.label}>{label}</Text>
       {options.map((option) => {
         const selected = option.value === value;
