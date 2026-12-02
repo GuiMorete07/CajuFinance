@@ -31,7 +31,7 @@ export type FinancialCommandResult =
   | Readonly<{ status: 'applied'; state: FinancialState }>
   | Readonly<{ status: 'rejected'; error: DomainError }>
   | Readonly<{ status: 'failed'; reason: 'unmounted' }>
-  | Readonly<{ status: 'unavailable'; reason: 'restoring' | 'restore-failed' }>
+  | Readonly<{ status: 'unavailable'; reason: 'restoring' | 'restore-failed' | 'closing-session' }>
   | PublicationFailure;
 
 type RestorationFailure =
@@ -79,6 +79,8 @@ const FinancialRestorationContext = createContext<Readonly<{
 const FinancialPersistenceContext = createContext<Readonly<{
   persistence: FinancialPersistenceStatus;
   retry: () => boolean;
+  saveStatus: FinancialSaveStatus;
+  closeSession: (logout: () => Promise<void>) => Promise<boolean>;
 }> | undefined>(undefined);
 
 // Preserva o formato do comando tipado: todos os valores são escalares
@@ -192,6 +194,7 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
   const queue = useRef<Request[]>([]);
   const inFlight = useRef<{ token: symbol; request: Request } | undefined>(undefined);
   const lifecycle = useRef<'waiting' | 'active' | 'disposed'>('waiting');
+  const closingSession = useRef(false);
 
   const processQueue = useCallback(() => {
     if (lifecycle.current !== 'active' || confirmed.current.availability.status !== 'ready' || inFlight.current) return;
@@ -272,6 +275,10 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
       settle({ status: 'failed', reason: 'unmounted' });
       return;
     }
+    if (closingSession.current) {
+      settle({ status: 'unavailable', reason: 'closing-session' });
+      return;
+    }
     const status = confirmed.current.availability.status;
     if (status !== 'ready') {
       settle({ status: 'unavailable', reason: status === 'restoring' || attempt.current ? 'restoring' : 'restore-failed' });
@@ -289,6 +296,22 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
     queueMicrotask(processQueue);
   }), [now, processQueue]);
 
+  const closeSession = useCallback(async (logout: () => Promise<void>) => {
+    // Confere também comandos que ainda não chegaram à fila de gravação.
+    if (lifecycle.current !== 'active' || closingSession.current || inFlight.current
+      || queue.current.length || saveQueue.getStatus().status !== 'synced') return false;
+
+    closingSession.current = true;
+    try {
+      await logout();
+      // O provedor pertence à sessão encerrada e será desmontado.
+      return true;
+    } catch (error) {
+      closingSession.current = false;
+      throw error;
+    }
+  }, [saveQueue]);
+
   const retry = useCallback(() => startRestoration(true), [startRestoration]);
   const restoration = useMemo(() => ({ availability: committed.availability, retry }), [committed.availability, retry]);
   const retryWrite = useCallback(() => lifecycle.current === 'active'
@@ -299,7 +322,8 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
     if (availabilityStatus === 'ready') return saveStatus;
     return { status: 'unavailable', reason: availabilityStatus === 'restoring' ? 'restoring' : 'restore-failed' };
   }, [availabilityStatus, saveStatus]);
-  const persistenceContext = useMemo(() => ({ persistence, retry: retryWrite }), [persistence, retryWrite]);
+  const persistenceContext = useMemo(() => ({ persistence, retry: retryWrite, saveStatus, closeSession }),
+    [persistence, retryWrite, saveStatus, closeSession]);
 
   return (
     <FinancialStateContext.Provider value={committed.financial}>

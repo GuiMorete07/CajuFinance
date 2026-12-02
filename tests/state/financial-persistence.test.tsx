@@ -83,6 +83,29 @@ async function send(execute: ReturnType<typeof useFinancialCommands>, ...command
   return Promise.all(pending);
 }
 
+test('bloqueia a saída com comando enfileirado e impede novas operações durante o logout', async () => {
+  const storage = makeStorage();
+  const { result } = await mount(storage);
+  const close = deferred();
+  const logout = jest.fn(() => close.promise);
+  let queuedExit!: Promise<boolean>;
+  await act(() => {
+    void result.current.execute(account);
+    queuedExit = result.current.closeSession(logout);
+  });
+  await expect(queuedExit).resolves.toBe(false);
+  expect(logout).not.toHaveBeenCalled();
+  expect(result.current.persistence.status).toBe('synced');
+
+  const leaving = result.current.closeSession(logout);
+  await expect(result.current.closeSession(logout)).resolves.toBe(false);
+  await expect(result.current.execute(edit)).resolves.toEqual({ status: 'unavailable', reason: 'closing-session' });
+  expect(logout).toHaveBeenCalledTimes(1);
+  close.reject(new Error('Falha ao remover a sessão'));
+  await expect(leaving).rejects.toThrow('Falha ao remover a sessão');
+  expect(await send(result.current.execute, edit)).toMatchObject([{ status: 'applied' }]);
+});
+
 test('em Strict Mode não grava na montagem ou rejeição e separa commit de escrita confirmada', async () => {
   const storage = makeStorage(true);
   const effects: string[] = [];

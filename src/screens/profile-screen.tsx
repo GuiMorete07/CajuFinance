@@ -6,6 +6,7 @@ import type { LocalProfile } from '@/auth/local-auth';
 import { useSession } from '@/auth/session';
 import { PrimaryButton, SecondaryButton, SectionHeader } from '@/components/ui';
 import { FormTextField } from '@/components/ui/form-fields';
+import { useFinancialPersistence } from '@/state/financial-provider';
 import { colors, radii, spacing, typography } from '@/theme';
 import { AuthFeedback, AuthPage, EmailField, PasswordField, authStyles, useAuthAction } from './auth-ui';
 
@@ -17,6 +18,7 @@ export function ProfileScreen() {
 function Profile({ user }: { user: LocalProfile }) {
   const router = useRouter();
   const { updateProfile, changePassword, logout } = useSession();
+  const { persistence, saveStatus, retry, closeSession } = useFinancialPersistence();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [current, setCurrent] = useState('');
@@ -24,8 +26,9 @@ function Profile({ user }: { user: LocalProfile }) {
   const [confirmation, setConfirmation] = useState('');
   const personal = useAuthAction();
   const credentials = useAuthAction();
-  const signout = useAuthAction();
-  const busy = personal.busy || credentials.busy || signout.busy;
+  const signout = useAuthAction('A saída ainda não foi confirmada pelo armazenamento seguro.');
+  const [waitingToLeave, setWaitingToLeave] = useState(false);
+  const busy = personal.busy || credentials.busy || signout.busy || waitingToLeave;
   const parts = user.name.split(' ');
   const initials = parts.length > 1
     ? `${Array.from(parts[0])[0] ?? ''}${Array.from(parts[parts.length - 1])[0] ?? ''}`
@@ -61,7 +64,21 @@ function Profile({ user }: { user: LocalProfile }) {
         }, 'Senha atualizada.')} />
     </View>
     <AuthFeedback {...signout} />
-    <SecondaryButton label="Sair da conta" disabled={busy} onPress={() => void signout.run(logout)} />
+    {waitingToLeave && <>
+      {saveStatus.status === 'pending' && <AuthFeedback feedback="Salvamento pendente. Aguarde a confirmação ou cancele a saída." />}
+      {saveStatus.status === 'failed' && <AuthFeedback error={persistence.status === 'unavailable'
+        ? 'Há alterações por salvar. Cancele a saída e restaure os dados financeiros para tentar novamente.'
+        : 'Não foi possível salvar as alterações financeiras. Tente gravar novamente ou cancele a saída.'} />}
+      {saveStatus.status === 'synced' && <AuthFeedback feedback="Você já pode tentar sair novamente." />}
+      {saveStatus.status === 'failed' && persistence.status !== 'unavailable' &&
+        <PrimaryButton label="Tentar gravar novamente" disabled={signout.busy} onPress={() => retry()} />}
+      <SecondaryButton label="Cancelar saída" disabled={signout.busy} onPress={() => setWaitingToLeave(false)} />
+    </>}
+    <SecondaryButton label="Sair da conta"
+      disabled={personal.busy || credentials.busy || signout.busy || (waitingToLeave && saveStatus.status !== 'synced')}
+      onPress={() => void signout.run(async () => {
+        if (!await closeSession(logout)) setWaitingToLeave(true);
+      })} />
     <SecondaryButton label="Voltar ao início" disabled={busy} onPress={() => router.replace('/')} />
   </AuthPage>;
 }

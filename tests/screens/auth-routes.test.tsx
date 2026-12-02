@@ -3,12 +3,15 @@ import { Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { act } from '@testing-library/react-native';
 
 import RootLayout from '@/app/_layout';
+import { PrimaryButton } from '@/components/ui';
+import { localDate, moneyFromCents } from '@/domain';
 import { LoginScreen, SignupScreen } from '@/screens/auth-screens';
 import { ProfileScreen } from '@/screens/profile-screen';
 import { getUserFinancialStorage } from '@/persistence/financial-storage';
-import { useFinancialState } from '@/state/financial-provider';
+import { useFinancialCommands, useFinancialRestoration, useFinancialState } from '@/state/financial-provider';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -33,7 +36,16 @@ import { localAuth } from '@/auth/native-auth';
 
 function PrivateHome() {
   const { collections } = useFinancialState();
-  return <Text>{collections.accounts[0]?.name ?? 'Início protegido'}</Text>;
+  const { availability } = useFinancialRestoration();
+  const execute = useFinancialCommands();
+  return <>
+    <Text>{collections.accounts[0]?.name ?? 'Início protegido'}</Text>
+    <PrimaryButton label="Criar conta fictícia" disabled={availability.status !== 'ready'}
+      onPress={() => void execute({
+        type: 'create', kind: 'account',
+        input: { name: 'Conta fictícia salva', openingDate: localDate('2024-01-01'), openingBalance: moneyFromCents(1200) },
+      })} />
+  </>;
 }
 
 const routes = {
@@ -114,4 +126,127 @@ test('cadastra pela interface, edita o perfil e exige a senha atual para alterá
   await tap('Salvar nova senha');
   expect(await screen.findByText('Senha atualizada.')).toBeOnTheScreen();
   await navigation.unmount();
+});
+
+const tap = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((finish) => { resolve = finish; });
+  return { promise, resolve };
+}
+
+async function enter(email: string) {
+  await fireEvent.changeText(await screen.findByLabelText('E-mail'), email);
+  await fireEvent.changeText(screen.getByLabelText('Senha'), 'Senha de teste!');
+  await tap('Entrar');
+  await screen.findByRole('button', { name: 'Criar conta fictícia' });
+}
+
+async function createAccountAndOpenProfile() {
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Criar conta fictícia' })).toBeEnabled());
+  await tap('Criar conta fictícia');
+  await screen.findByText('Conta fictícia salva');
+  await testRouter.push('/perfil');
+  await screen.findByRole('button', { name: 'Sair da conta' });
+}
+
+test('permite cancelar a espera da saída e só encerra após confirmar a gravação do perfil correto', async () => {
+  const email = 'pendente@example.com';
+  const otherEmail = 'outro-perfil@example.com';
+  await localAuth.register('Perfil Pendente', email, 'Senha de teste!', 'Senha de teste!');
+  await localAuth.register('Outro Perfil', otherEmail, 'Senha de teste!', 'Senha de teste!');
+  const otherId = (await localAuth.login(otherEmail, 'Senha de teste!')).id;
+  const { id } = await localAuth.login(email, 'Senha de teste!');
+  const storage = getUserFinancialStorage(id);
+  const write = deferred();
+  const persist = storage.write.bind(storage);
+  const save = jest.spyOn(storage, 'write').mockImplementation(async (content) => {
+    await write.promise;
+    await persist(content);
+  });
+  const nativeLogout = localAuth.logout.bind(localAuth);
+  const logout = jest.spyOn(localAuth, 'logout');
+  try {
+    await renderRouter(routes, { initialUrl: '/' });
+    await createAccountAndOpenProfile();
+    await tap('Sair da conta');
+    expect(await screen.findByText(/Salvamento pendente/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Sair da conta' })).toBeDisabled();
+    expect(logout).not.toHaveBeenCalled();
+    await tap('Cancelar saída');
+    expect(screen.queryByText(/Salvamento pendente/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeEnabled();
+    await tap('Sair da conta');
+    await act(() => write.resolve());
+    expect(await screen.findByText('Você já pode tentar sair novamente.')).toBeOnTheScreen();
+    expect(logout).not.toHaveBeenCalled();
+    const removeSession = deferred();
+    logout.mockImplementationOnce(async () => {
+      await removeSession.promise;
+      await nativeLogout();
+    });
+    await tap('Sair da conta');
+    await tap('Sair da conta');
+    expect(logout).toHaveBeenCalledTimes(1);
+    await act(() => removeSession.resolve());
+    await screen.findByRole('button', { name: 'Entrar' });
+
+    await enter(otherEmail);
+    expect(await screen.findByText('Início protegido')).toBeOnTheScreen();
+    expect(await getUserFinancialStorage(otherId).read()).toBeNull();
+    await testRouter.push('/perfil');
+    logout.mockRestore();
+    await tap('Sair da conta');
+    await enter(email);
+    expect(await screen.findByText('Conta fictícia salva')).toBeOnTheScreen();
+    expect(save).toHaveBeenCalledTimes(1);
+  } finally {
+    write.resolve();
+    logout.mockRestore();
+    save.mockRestore();
+  }
+});
+
+test('mantém a sessão e o rascunho após falhas repetidas e permite sair após regravar', async () => {
+  const email = 'falha-gravacao@example.com';
+  await localAuth.register('Perfil Falha', email, 'Senha de teste!', 'Senha de teste!');
+  const { id } = await localAuth.login(email, 'Senha de teste!');
+  const storage = getUserFinancialStorage(id);
+  const original = JSON.stringify({
+    schemaVersion: 1, lastSequence: 0, accounts: [], cards: [], transactions: [], budgets: [], goals: [], goalMovements: [],
+  });
+  await storage.write(original);
+  const persist = storage.write.bind(storage);
+  const write = jest.spyOn(storage, 'write')
+    .mockRejectedValueOnce(new Error('Falha simulada'))
+    .mockRejectedValueOnce(new Error('Falha persistente'))
+    .mockImplementation(persist);
+  const logout = jest.spyOn(localAuth, 'logout');
+  try {
+    await renderRouter(routes, { initialUrl: '/' });
+    await createAccountAndOpenProfile();
+    await tap('Sair da conta');
+    expect(await screen.findByText(/Não foi possível salvar as alterações financeiras/)).toBeOnTheScreen();
+    await tap('Tentar gravar novamente');
+    expect(await screen.findByText(/Não foi possível salvar as alterações financeiras/)).toBeOnTheScreen();
+    expect(write).toHaveBeenCalledTimes(2);
+    expect(await storage.read()).toBe(original);
+    expect(logout).not.toHaveBeenCalled();
+    await tap('Cancelar saída');
+    await tap('Voltar ao início');
+    expect(await screen.findByText('Conta fictícia salva')).toBeOnTheScreen();
+
+    await testRouter.push('/perfil');
+    await tap('Sair da conta');
+    await tap('Tentar gravar novamente');
+    expect(await screen.findByText('Você já pode tentar sair novamente.')).toBeOnTheScreen();
+    expect(await storage.read()).toContain('Conta fictícia salva');
+    await tap('Sair da conta');
+    await enter(email);
+    expect(await screen.findByText('Conta fictícia salva')).toBeOnTheScreen();
+  } finally {
+    logout.mockRestore();
+    write.mockRestore();
+  }
 });

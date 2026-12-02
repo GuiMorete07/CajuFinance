@@ -784,3 +784,10 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - Os erros de sessão e restauração financeira continuam no fluxo existente. Se a API nativa também falhar na alternativa, o aplicativo registra um aviso e remove a sobreposição React. A remoção da camada nativa depende do Expo.
 - Passaram 441 testes em 31 suítes, TypeScript, Expo Doctor (20/20) e `git diff --check`. O Expo gerou os bundles Hermes para Android e iOS. Os testes simularam sucesso, rejeições nativas e ausência de resposta ou de callback. A validação foi automatizada, sem execução em aparelho.
 - Pendências para a próxima semana. Tratar gravações pendentes durante logout e troca de perfil. Tratar a restauração financeira quando o relógio do aparelho retrocede.
+
+## 69. Etapa 03 — Proteção das gravações financeiras na saída — 01/12/2026
+
+- O perfil informa quando há gravação pendente ou com falha. A pessoa pode cancelar a tentativa de saída, tentar gravar novamente em caso de falha e solicitar a saída depois que a gravação for confirmada.
+- O provedor financeiro verifica comandos enfileirados, publicações em andamento e a última revisão persistida antes de iniciar o logout. Durante o encerramento, recusa novos comandos e solicitações de saída concorrentes. Se o logout falhar, libera novamente as operações financeiras.
+- A fila e o armazenamento por identificador de perfil foram preservados. O cancelamento se aplica à espera pelo salvamento. Depois de iniciada, a remoção nativa da sessão precisa retornar para que o aplicativo possa confirmar a saída ou apresentar a falha.
+- Passaram 444 testes em 31 suítes, TypeScript, Expo Doctor (20/20) e `git diff --check`. Os testes cobrem saída normal, gravação pendente, falhas repetidas, cancelamento, nova tentativa, concorrência, isolamento e preservação dos dados após novo login. A validação usou armazenamento simulado.

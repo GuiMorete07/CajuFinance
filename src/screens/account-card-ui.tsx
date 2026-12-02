@@ -99,7 +99,9 @@ export function useFinancialMutation(closeOnSuccess = false) {
           setError(result.error);
           break;
         case 'unavailable':
-          setError({ message: 'Os dados financeiros estão indisponíveis. Aguarde a restauração e tente novamente.' });
+          setError({ message: result.reason === 'closing-session'
+            ? 'A sessão está sendo encerrada.'
+            : 'Os dados financeiros estão indisponíveis. Aguarde a restauração e tente novamente.' });
           break;
         case 'failed':
           setError({ message: 'Não foi possível aplicar a operação. Tente novamente.' });
