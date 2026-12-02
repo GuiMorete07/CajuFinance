@@ -151,7 +151,9 @@ test('registra contribuição e retirada compensatória e preserva o histórico'
     reserved.collections.goalMovements[0],
     { ...movement, id: 'goal-movement:4', kind: 'withdrawal', date: later.today, createdAt: later.timestamp },
   ]);
-  expectRejection(released, { type: 'delete', kind: 'goal', id: 'goal:2' }, 'RECORD_IN_USE', 'goalId');
+  const deleted = apply(released, { type: 'delete', kind: 'goal', id: 'goal:2' }, later);
+  expect(deleted.lastSequence).toBe(4);
+  expect(deleted.collections).toEqual({ ...released.collections, goals: [], goalMovements: [] });
 });
 
 test('encaminha erros de valor e de exaustão do alocador', () => {

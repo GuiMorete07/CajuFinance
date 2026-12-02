@@ -132,11 +132,11 @@ describe('transições e exclusões', () => {
     expectDomainError(() => deleteFinancialRecord(state(), 'cards', card.id, today), 'RECORD_IN_USE', 'cardId');
   });
 
-  test('bloqueia meta com histórico de reserva zerada e alteração ou remoção de movimentos', () => {
+  test('bloqueia reserva ativa e alteração ou remoção isolada de movimentos', () => {
     const release = createGoalMovement({ ...reserve, id: 'goal-movement:9', kind: 'withdrawal' });
     const current = state({ goalMovements: [release, reserve] });
     expect(calculateGoalProgress(goal, current).accumulated).toBe(0);
-    expectDomainError(() => deleteFinancialRecord(current, 'goals', goal.id, today), 'RECORD_IN_USE', 'goalId');
+    expectDomainError(() => deleteFinancialRecord(state(), 'goals', goal.id, today), 'RECORD_IN_USE', 'goalId');
     expectDomainError(() => deleteFinancialRecord(current, 'goalMovements', reserve.id, today), 'IMMUTABLE_GOAL_MOVEMENT', 'id');
     for (const change of [
       { accountId: second.id }, { goalId: 'goal:99' }, { amount: 121 },
@@ -146,6 +146,34 @@ describe('transições e exclusões', () => {
         ...current, goalMovements: [createGoalMovement({ ...reserve, ...change }), release],
       }, today), 'IMMUTABLE_GOAL_MOVEMENT', 'id');
     }
+  });
+
+  test('exclui apenas a meta e seu histórico quando a reserva zera em todas as contas', () => {
+    const funded = createAccount({ ...second, openingBalance: 120 });
+    const otherGoal = createGoal({ ...goal, id: 'goal:9' });
+    const otherReserve = createGoalMovement({ ...reserve, id: 'goal-movement:10', goalId: otherGoal.id, amount: 10 });
+    const release = createGoalMovement({ ...reserve, id: 'goal-movement:11', kind: 'withdrawal' });
+    const secondReserve = createGoalMovement({ ...reserve, id: 'goal-movement:12', accountId: funded.id });
+    const secondRelease = createGoalMovement({ ...secondReserve, id: 'goal-movement:13', kind: 'withdrawal' });
+    const partial = state({
+      accounts: [account, funded], goals: [goal, otherGoal],
+      goalMovements: [reserve, release, secondReserve, otherReserve],
+    });
+    expectDomainError(() => deleteFinancialRecord(partial, 'goals', goal.id, today), 'RECORD_IN_USE', 'goalId');
+    expectDomainError(() => validateProposedState(partial, {
+      ...partial, goals: [otherGoal], goalMovements: [otherReserve],
+    }, today), 'RECORD_IN_USE', 'goalId');
+
+    const current = state({ ...partial, goalMovements: [...partial.goalMovements, secondRelease] });
+    expectDomainError(() => validateProposedState(current, {
+      ...current, goals: [otherGoal],
+    }, today), 'MISSING_REFERENCE', 'goalId');
+    expectDomainError(() => validateProposedState(current, {
+      ...current, goals: [otherGoal], goalMovements: [],
+    }, today), 'IMMUTABLE_GOAL_MOVEMENT', 'id');
+    const deleted = deleteFinancialRecord(current, 'goals', goal.id, today);
+    expect(deleted).toEqual({ ...current, goals: [otherGoal], goalMovements: [otherReserve] });
+    expect(calculateNetWorth(deleted)).toBe(calculateNetWorth(current));
   });
 
   test('permite exclusões sem dependências e preserva registros em outras coleções', () => {

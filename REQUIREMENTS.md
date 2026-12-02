@@ -33,7 +33,7 @@ Todos os requisitos desta seção pertencem ao escopo essencial previsto. Os cri
 | RF-13 | Entrada de datas e competência | Campos civis aceitam máscara DD/MM/AAAA e calendário no Android e iOS. Orçamentos usam MM/AAAA e seleção de mês e ano. |
 | RF-14 | Faturas de crédito | Agrupa compras por ciclo, exibe total, vencimento e situação e permite uma baixa integral simulada por fatura encerrada. |
 
-Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtros básicos estão aprovados. Alterações e exclusões válidas atualizam indicadores afetados e preservam referências. Aplicam-se E04-D04 para filtros de transação e E04-D08 para integridade e exclusão. Exclusão automática em cascata e categorias personalizáveis estão excluídas.
+Nos módulos pertinentes, cadastro, visualização, edição, exclusão e filtros básicos estão aprovados. Alterações e exclusões válidas atualizam indicadores afetados e preservam referências. Aplicam-se E04-D04 para filtros de transação e E04-D08 para integridade e exclusão. A exclusão definitiva de uma meta inclui apenas seu histórico e exige confirmação e reserva zerada em cada conta vinculada. Exclusões automáticas em cascata para os demais registros e categorias personalizáveis estão excluídas.
 
 ## 4. Regras de negócio (RN)
 

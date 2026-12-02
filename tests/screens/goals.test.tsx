@@ -44,11 +44,14 @@ async function mount(initial: ReactNode) {
   const tree = (content: ReactNode) => <SafeAreaProvider>
     <FinancialProvider now={now} storage={storage}>{content}</FinancialProvider>
   </SafeAreaProvider>;
-  const view = await render(tree(initial));
+  let view = await render(tree(initial));
   return {
     show: (content: ReactNode) => view.rerender(tree(content)),
     saved: () => deserializeFinancialSnapshot(disk, localDate('2026-11-28')),
-    reopen: async (content: ReactNode) => { await view.unmount(); await render(tree(content)); },
+    reopen: async (content: ReactNode) => {
+      await view.unmount();
+      view = await render(tree(content));
+    },
   };
 }
 
@@ -101,7 +104,7 @@ test('valida cadastro, edita prazo e exclui meta sem histórico após confirmaç
   expect(app.saved().lastSequence).toBe(2);
 });
 
-test('protege saldo disponível, mantém patrimônio e restaura histórico compensatório', async () => {
+test('bloqueia reserva ativa e persiste a exclusão definitiva após resgate integral', async () => {
   const app = await mount(<GoalFormScreen />);
   await fillGoal('50');
   await press('Salvar');
@@ -122,6 +125,10 @@ test('protege saldo disponível, mantém patrimônio e restaura histórico compe
   await app.show(<GoalsScreen />);
   expect(await screen.findByText(/100%.*Meta atingida/s)).toBeOnTheScreen();
   expect(selectAvailableBalance(app.saved(), 'account:1')).toBe(5000);
+  await press('Excluir Meta fictícia');
+  expect(screen.getByText('Excluir definitivamente esta meta e seu histórico de aportes e resgates?')).toBeOnTheScreen();
+  await press('Confirmar exclusão');
+  expect(await screen.findByText(/Resgate todo o valor reservado em cada conta/i)).toBeOnTheScreen();
 
   await app.show(<GoalMovementsScreen />);
   await press('Retirar');
@@ -135,15 +142,19 @@ test('protege saldo disponível, mantém patrimônio e restaura histórico compe
   await app.show(<GoalsScreen />);
   expect(await screen.findByText(/Acumulado: R\$ 0,00 · 0%/)).toBeOnTheScreen();
   expect(screen.queryByText(/Meta atingida/)).toBeNull();
-  await press('Excluir Meta fictícia');
-  await press('Confirmar exclusão');
-  expect(await screen.findByText(/histórico de movimentos/i)).toBeOnTheScreen();
-
   await app.reopen(<GoalMovementsScreen />);
   expect(await screen.findByText('Contribuição · R$ 50,00')).toBeOnTheScreen();
   expect(screen.getByText('Retirada · R$ 50,00')).toBeOnTheScreen();
-  expect(screen.getAllByText(/28\/11\/2026 · Conta fictícia/)).toHaveLength(2);
+
+  await app.show(<GoalsScreen />);
+  await press('Excluir Meta fictícia');
+  await press('Confirmar exclusão');
+  expect(await screen.findByText('Nenhuma meta cadastrada')).toBeOnTheScreen();
+  await app.reopen(<GoalsScreen />);
+  expect(await screen.findByText('Nenhuma meta cadastrada')).toBeOnTheScreen();
   const state = app.saved();
+  expect(state.collections.goals).toEqual([]);
+  expect(state.collections.goalMovements).toEqual([]);
   expect(state.lastSequence).toBe(4);
   expect(selectAvailableBalance(state, 'account:1')).toBe(10000);
   expect(selectAccountBalance(state, 'account:1')).toBe(10000);

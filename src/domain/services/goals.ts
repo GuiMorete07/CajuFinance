@@ -38,6 +38,16 @@ function totalReserve(groups: ReadonlyMap<EntityId<'account' | 'goal'>, bigint>)
   return total;
 }
 
+export function hasActiveGoalReserve(
+  collections: Pick<FinancialCollections, 'goalMovements'>,
+  goalId: EntityId<'goal'>,
+): boolean {
+  for (const reserve of reserveGroups(collections.goalMovements, 'goalId', goalId).values()) {
+    if (reserve > 0n) return true;
+  }
+  return false;
+}
+
 function assertCoverage(balance: bigint, reserved: bigint): void {
   if (reserved > 0n && balance < reserved) {
     throw new DomainError('UNCOVERED_ACCOUNT_RESERVE', 'accountId', 'O saldo da conta não cobre suas reservas ativas.');

@@ -122,7 +122,7 @@ export function OperationMessage({ message }: { message?: string }) {
   return message ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : null;
 }
 
-export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message, children }: {
+export function RecordTile({ name, detail, kind, edit, remove, confirming, confirm, cancel, busy, message, confirmation, children }: {
   name: string;
   detail: string;
   kind: 'account' | 'card' | 'income' | 'expense' | 'budget' | 'over-budget' | 'goal';
@@ -133,6 +133,7 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
   cancel: () => void;
   busy: boolean;
   message?: string;
+  confirmation?: string;
   children?: ReactNode;
 }) {
   return (
@@ -146,7 +147,7 @@ export function RecordTile({ name, detail, kind, edit, remove, confirming, confi
       </View>
       {confirming && (
         <View style={styles.actions}>
-          <Text style={styles.tileDetail}>Excluir este registro?</Text>
+          <Text style={styles.tileDetail}>{confirmation ?? 'Excluir este registro?'}</Text>
           <SecondaryButton label="Cancelar exclusão" onPress={cancel} disabled={busy} />
           <PrimaryButton label="Confirmar exclusão" onPress={confirm} loading={busy} />
         </View>

@@ -44,6 +44,7 @@ function Goals() {
       const detail = [`Valor-alvo: ${formatMoney(targetAmount)}`, indicators.detail,
         ...(dueDate ? [`Prazo: ${dateInputValue(dueDate)}`] : [])].join('\n');
       return <RecordTile key={id} name={name} detail={detail} kind="goal" busy={mutation.busy} confirming={confirming === id}
+        confirmation="Excluir definitivamente esta meta e seu histórico de aportes e resgates?"
         edit={() => router.push({ pathname: '/metas/[id]/editar', params: { id } })}
         remove={() => { mutation.clearError(); setConfirming(id); }}
         cancel={() => setConfirming(undefined)}

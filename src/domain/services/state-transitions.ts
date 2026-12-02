@@ -4,7 +4,7 @@ import type { GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
 import type { EditableFinancialCollection, FinancialCollections } from './collections';
 import { validateCardLink } from './account-and-card-validation';
-import { validateGoalMovement } from './goals';
+import { hasActiveGoalReserve, validateGoalMovement } from './goals';
 import { findRecordById, requireReference } from './references';
 import { assertFinancialState, readFinancialCollections } from './state-validation';
 
@@ -25,8 +25,11 @@ function assertDeletionsAllowed(current: FinancialCollections, proposed: Financi
   }
   for (const { id } of current.goals) {
     if (findRecordById(proposed.goals, id)) continue;
-    if (current.goalMovements.some(({ goalId }) => goalId === id)) {
-      throw new DomainError('RECORD_IN_USE', 'goalId', 'A meta possui histórico de movimentos.');
+    if (hasActiveGoalReserve(current, id)) {
+      throw new DomainError(
+        'RECORD_IN_USE', 'goalId',
+        'Resgate todo o valor reservado em cada conta na tela Movimentos antes de excluir a meta.',
+      );
     }
   }
 }
@@ -53,6 +56,7 @@ export function validateProposedState(
   }
   for (const movement of current.goalMovements) {
     const next = findRecordById(validated.goalMovements, movement.id);
+    if (!next && !findRecordById(validated.goals, movement.goalId)) continue;
     if (!next || !sameMovement(movement, next)) {
       throw new DomainError('IMMUTABLE_GOAL_MOVEMENT', 'id', 'Use um movimento compensatório para corrigir o histórico.');
     }
@@ -62,7 +66,7 @@ export function validateProposedState(
   for (const card of validated.cards) validateCardLink(card, previousLinks);
   assertFinancialState(validated, today);
 
-  const acceptedMovements = [...current.goalMovements];
+  const acceptedMovements = current.goalMovements.filter(({ goalId }) => findRecordById(validated.goals, goalId));
   const newMovements = validated.goalMovements.filter(({ id }) => !findRecordById(current.goalMovements, id));
   // A sequência aprovada dos IDs determina a ordem das propostas no lote.
   newMovements.sort((a, b) => Number(a.id.split(':')[1]) - Number(b.id.split(':')[1]));
@@ -80,5 +84,8 @@ export function deleteFinancialRecord(
   return validateProposedState(current, {
     ...current,
     [collection]: records.filter((record) => record.id !== id),
+    ...(collection === 'goals' ? {
+      goalMovements: current.goalMovements.filter(({ goalId }) => goalId !== id),
+    } : {}),
   }, today);
 }

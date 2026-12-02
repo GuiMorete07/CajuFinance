@@ -670,7 +670,7 @@ Usar apenas registros fictícios, cadastrados pela interface. Executar os cenár
 #### Metas
 
 - [ ] Criar e editar metas com e sem prazo. Testar valor zero e data inválida. Em conta com R$ 100,00 disponíveis, contribuir com R$ 50,00 para uma meta de R$ 50,00 e conferir 100%. Tentar nova contribuição acima do disponível e retirada acima da reserva.
-- [ ] Retirar R$ 50,00 e conferir a reabertura da meta, as duas entradas no histórico e a preservação do saldo total e das transações. Cancelar uma exclusão, excluir uma meta sem histórico e conferir o bloqueio da que tem movimentos, inclusive com reserva zerada.
+- [ ] Com uma reserva ativa, tentar excluir a meta e conferir a orientação de resgate. Retirar R$ 50,00 e conferir a reabertura da meta, as duas entradas no histórico e a preservação do saldo total e das transações. Cancelar uma exclusão, excluir uma meta sem histórico e confirmar a exclusão definitiva da meta com histórico e reserva zerada. Reabrir o aplicativo e conferir a ausência da meta e a preservação dos saldos.
 
 #### Dashboard
 
@@ -770,3 +770,10 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - A triagem do conteúdo para publicação verificou formatos comuns de chaves e tokens, arquivos locais sensíveis e e-mails literais. Os e-mails dos testes usam domínios reservados para exemplos.
 - A referência de partida da branch principal era `9a09c87`, alinhada a `origin/main`. A publicação foi autorizada para o repositório oficial `GuiMorete07/CajuFinance` com preservação do histórico.
 - A implementação foi consolidada no commit `594e5a0`. A [issue #26](https://github.com/GuiMorete07/CajuFinance/issues/26) acompanha a medição da latência e o checklist em aparelho.
+
+## 67. E08 — Exclusão definitiva de metas — 01/12/2026
+
+- A revisão aprovada da E04-D08 permite excluir metas sem histórico ou com reserva zerada em todas as contas. Meta e movimentos vinculados são removidos na mesma transição validada, preservando os demais registros, saldos e referências.
+- A confirmação informa que o histórico será removido. Com reserva ativa, a tela orienta o resgate integral em cada conta vinculada.
+- Passaram 438 testes em 30 suítes com `npm.cmd test -- --no-cache`, TypeScript com `tsc --noEmit` e `git diff --check`. Os testes cobrem múltiplas contas, preservação de outros registros, rejeição de referências órfãs e reabertura com armazenamento simulado.
+- Em 01/12/2026, o responsável confirmou a conclusão da validação manual da E04-D08 no Expo Go, com 12 de 12 itens aprovados.
