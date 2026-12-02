@@ -13,7 +13,7 @@ import {
 } from 'react';
 
 import { measureAuthStep } from '@/auth/auth-timing';
-import { DomainError, civilDate, utcTimestamp, type DomainErrorCode, type LocalDate } from '@/domain';
+import { DomainError, civilDate, utcTimestamp, type DomainErrorCode } from '@/domain';
 import { invalidData } from '@/domain/errors/domain-error';
 import { readRecord } from '@/domain/rules/input';
 import { FinancialStorageInUseError, getFinancialSaveQueue, type FinancialSaveRead, type FinancialSaveStatus } from '@/persistence/financial-save-queue';
@@ -142,7 +142,7 @@ function reduceProvider(current: ProviderState, action: ProviderAction): Provide
   }
 }
 
-async function restoreFinancialState(read: () => Promise<FinancialSaveRead>, now: () => Date): Promise<ProviderAction> {
+async function restoreFinancialState(read: () => Promise<FinancialSaveRead>): Promise<ProviderAction> {
   let source: FinancialSaveRead;
   try {
     source = await read();
@@ -153,16 +153,10 @@ async function restoreFinancialState(read: () => Promise<FinancialSaveRead>, now
   }
   if (source.kind === 'missing') return { type: 'restored', financial: initialFinancialState };
 
-  let today: LocalDate;
-  try {
-    today = civilDate(now());
-  } catch {
-    return { type: 'restore-failed', error: { kind: 'unexpected', code: 'RESTORE_FAILED' } };
-  }
   try {
     const financial = source.kind === 'retained'
-      ? validateRestoredFinancialState(source.state.collections, source.state.lastSequence, today)
-      : deserializeFinancialSnapshot(source.content, today);
+      ? validateRestoredFinancialState(source.state.collections, source.state.lastSequence)
+      : deserializeFinancialSnapshot(source.content);
     return { type: 'restored', financial };
   } catch (error) {
     if (error instanceof FinancialSnapshotError) {
@@ -225,11 +219,11 @@ export function FinancialProvider({ children, now = systemNow, storage = localSt
     attempt.current = token;
     if (retry) dispatch({ type: 'restore-started' });
     void measureAuthStep('financeiro:restauração', () =>
-      restoreFinancialState(() => saveQueue.read(owner.current), now)).then((action) => {
+      restoreFinancialState(() => saveQueue.read(owner.current))).then((action) => {
       if (lifecycle.current === 'active' && attempt.current === token) dispatch(action);
     });
     return true;
-  }, [saveQueue, now]);
+  }, [saveQueue]);
 
   useEffect(() => {
     lifecycle.current = 'active';

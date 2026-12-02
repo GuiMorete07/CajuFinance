@@ -36,7 +36,7 @@ function state(changes: Partial<FinancialCollections> = {}) {
 describe('consistência global', () => {
   test('reconstrói estado serializado, aceita movimento histórico e integra os indicadores', () => {
     const original = state();
-    const result = validateFinancialState(JSON.parse(JSON.stringify(original)), today);
+    const result = validateFinancialState(JSON.parse(JSON.stringify(original)));
     expect(result).toEqual(original);
     expect(result).not.toBe(original);
     expect(Object.isFrozen(result.goalMovements[0])).toBe(true);
@@ -51,7 +51,7 @@ describe('consistência global', () => {
     const getter = jest.fn(() => account);
     const accessor = Object.defineProperty([account], 0, { get: getter });
     for (const accounts of [null, new Array(1), accessor]) {
-      expectDomainError(() => validateFinancialState({ ...current, accounts }, today), 'INVALID_DATA', 'accounts');
+      expectDomainError(() => validateFinancialState({ ...current, accounts }), 'INVALID_DATA', 'accounts');
     }
     expect(getter).not.toHaveBeenCalled();
   });
@@ -64,13 +64,12 @@ describe('consistência global', () => {
     ['budgets', [budget, { ...budget, id: 'budget:10' }], 'DUPLICATE_BUDGET_PERIOD', 'period'],
     ['accounts', [{ ...account, openingBalance: 0.5 }], 'INVALID_DATA', 'openingBalance'],
     ['transactions', [{ ...purchase, categoryId: 'cat:salary' }], 'INCOMPATIBLE_CATEGORY', 'categoryId'],
-    ['transactions', [{ ...income, date: '2026-01-06' }], 'TRANSACTION_DATE_OUT_OF_RANGE', 'date'],
+    ['transactions', [{ ...income, date: '2026-01-01' }], 'TRANSACTION_DATE_OUT_OF_RANGE', 'date'],
     ['goalMovements', [{ ...reserve, date: '2026-01-01' }], 'GOAL_MOVEMENT_DATE_OUT_OF_RANGE', 'date'],
-    ['goalMovements', [{ ...reserve, date: '2026-01-06' }], 'GOAL_MOVEMENT_DATE_OUT_OF_RANGE', 'date'],
     ['goalMovements', [{ ...reserve, kind: 'withdrawal' }], 'NEGATIVE_GOAL_RESERVE', 'amount'],
     ['goalMovements', [{ ...reserve, amount: 151 }], 'UNCOVERED_ACCOUNT_RESERVE', 'accountId'],
   ] as const)('rejeita estado inválido em %s (%j)', (collection, records, code, field) => {
-    expectDomainError(() => validateFinancialState({ ...state(), [collection]: records }, today), code, field);
+    expectDomainError(() => validateFinancialState({ ...state(), [collection]: records }), code, field);
   });
 
   test('preserva cancelamento consolidado sem converter saldos individuais cedo', () => {
@@ -81,8 +80,8 @@ describe('consistência global', () => {
     ];
     const transactions = [income, Transaction.create({ ...purchase, source: { kind: 'account', id: second.id }, amount: 100 }).toData()];
     const input = state({ accounts, transactions });
-    expect(calculateNetWorth(validateFinancialState(input, today))).toBe(0);
-    expect(calculateNetWorth(validateFinancialState({ ...input, accounts: [...accounts].reverse(), transactions: [...transactions].reverse() }, today))).toBe(0);
+    expect(calculateNetWorth(validateFinancialState(input))).toBe(0);
+    expect(calculateNetWorth(validateFinancialState({ ...input, accounts: [...accounts].reverse(), transactions: [...transactions].reverse() }))).toBe(0);
   });
 });
 

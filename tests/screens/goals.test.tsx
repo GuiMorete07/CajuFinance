@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { type ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { localDate } from '@/domain';
 import { deserializeFinancialSnapshot } from '@/persistence/financial-snapshot';
 import { GoalFormScreen } from '@/screens/goal-form';
 import { GoalMovementsScreen } from '@/screens/goal-movements';
@@ -47,7 +46,7 @@ async function mount(initial: ReactNode) {
   let view = await render(tree(initial));
   return {
     show: (content: ReactNode) => view.rerender(tree(content)),
-    saved: () => deserializeFinancialSnapshot(disk, localDate('2026-11-28')),
+    saved: () => deserializeFinancialSnapshot(disk),
     reopen: async (content: ReactNode) => {
       await view.unmount();
       view = await render(tree(content));

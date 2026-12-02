@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { civilDate } from '@/domain';
 import { deserializeFinancialSnapshot } from './financial-snapshot';
 import { getFinancialSaveQueue, type FinancialSaveRead } from './financial-save-queue';
 import { createFinancialStorage, getUserFinancialStorage, type FinancialStorage } from './financial-storage';
@@ -50,7 +49,7 @@ export function createLegacyImport(legacy: FinancialStorage, destination: (id: s
       if (journal?.status === 'complete') return;
       const original = await legacy.read();
       if (original === null) throw new Error('Base anterior indisponível.');
-      deserializeFinancialSnapshot(original, civilDate(new Date()));
+      deserializeFinancialSnapshot(original);
       await withDestination(id, async (storage, current) => {
         if (current.kind === 'retained' || (current.kind === 'stored' && (!journal || current.content !== original))) {
           throw new Error('A conta de destino já tem registros.');

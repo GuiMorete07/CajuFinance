@@ -1,12 +1,14 @@
 import { DomainError } from '../errors/domain-error';
-import type { LocalDate } from '../models/dates';
+import { localDate, type LocalDate } from '../models/dates';
 import type { GoalMovement } from '../models/goal';
 import type { EntityId } from '../models/identifiers';
+import type { TransactionData } from '../models/transaction';
 import type { EditableFinancialCollection, FinancialCollections } from './collections';
 import { validateCardLink } from './account-and-card-validation';
 import { hasActiveGoalReserve, validateGoalMovement } from './goals';
 import { findRecordById, requireReference } from './references';
 import { assertFinancialState, readFinancialCollections } from './state-validation';
+import { assertTransactionCurrentDate } from './transactions';
 
 function assertDeletionsAllowed(current: FinancialCollections, proposed: FinancialCollections): void {
   for (const { id } of current.accounts) {
@@ -40,10 +42,19 @@ function sameMovement(previous: GoalMovement, proposed: GoalMovement): boolean {
     && previous.date === proposed.date && previous.createdAt === proposed.createdAt;
 }
 
+function sameTransaction(previous: TransactionData | undefined, proposed: TransactionData): boolean {
+  return previous !== undefined && previous.date === proposed.date && previous.amount === proposed.amount
+    && previous.type === proposed.type && previous.categoryId === proposed.categoryId
+    && previous.source.kind === proposed.source.kind && previous.source.id === proposed.source.id
+    && previous.description === proposed.description && previous.createdAt === proposed.createdAt
+    && previous.updatedAt === proposed.updatedAt;
+}
+
 /** O estado atual vem de uma validação anterior. A proposta é uma operação sem efeitos colaterais. */
 export function validateProposedState(
   current: FinancialCollections, proposal: unknown, today: LocalDate,
 ): FinancialCollections {
+  const currentDate = localDate(today, 'today');
   const validated = readFinancialCollections(proposal);
   assertDeletionsAllowed(current, validated);
   for (const payment of current.invoicePayments ?? []) {
@@ -64,14 +75,25 @@ export function validateProposedState(
 
   const previousLinks = { ...current, accounts: validated.accounts };
   for (const card of validated.cards) validateCardLink(card, previousLinks);
-  assertFinancialState(validated, today);
+  assertFinancialState(validated);
+  for (const transaction of validated.transactions) {
+    if (transaction.date > currentDate
+      && !sameTransaction(findRecordById(current.transactions, transaction.id), transaction)) {
+      assertTransactionCurrentDate(transaction, currentDate);
+    }
+  }
+  for (const payment of validated.invoicePayments ?? []) {
+    if (payment.date > currentDate && !findRecordById(current.invoicePayments ?? [], payment.id)) {
+      throw new DomainError('INVALID_INVOICE_PAYMENT', 'closingDate', 'O pagamento da fatura é inválido.');
+    }
+  }
 
   const acceptedMovements = current.goalMovements.filter(({ goalId }) => findRecordById(validated.goals, goalId));
   const newMovements = validated.goalMovements.filter(({ id }) => !findRecordById(current.goalMovements, id));
   // A sequência aprovada dos IDs determina a ordem das propostas no lote.
   newMovements.sort((a, b) => Number(a.id.split(':')[1]) - Number(b.id.split(':')[1]));
   for (const movement of newMovements) {
-    acceptedMovements.push(validateGoalMovement(movement, { ...validated, goalMovements: acceptedMovements }, today));
+    acceptedMovements.push(validateGoalMovement(movement, { ...validated, goalMovements: acceptedMovements }, currentDate));
   }
   return validated;
 }

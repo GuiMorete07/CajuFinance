@@ -60,7 +60,7 @@ test('grava A e depois C, mesmo quando edição e exclusão preservam o contador
   await Promise.resolve();
   expect(storage.write).toHaveBeenCalledTimes(2);
   expect(queue.getStatus()).toEqual({ status: 'pending', confirmedRevision: 3, persistedRevision: 1 });
-  expect(storage.write.mock.calls.map(([content]) => deserializeFinancialSnapshot(content, today))).toEqual([created, deleted]);
+  expect(storage.write.mock.calls.map(([content]) => deserializeFinancialSnapshot(content))).toEqual([created, deleted]);
   storage.writes[1].resolve();
   expect(await queue.read(owner)).toEqual({ kind: 'stored', content: realSerializer(deleted) });
   expect(queue.getStatus()).toEqual({ status: 'synced', hasSnapshot: true, confirmedRevision: 3, persistedRevision: 3 });
@@ -81,7 +81,7 @@ test('retém a primeira revisão que falhou e recupera apenas o snapshot confirm
   expect(queue.retry(owner)).toBe(true);
   expect(queue.retry(owner)).toBe(false);
   await Promise.resolve();
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0], today)).toEqual(edited);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0])).toEqual(edited);
   storage.writes[1].reject(new Error('Falha outra vez'));
   await queue.read(owner);
   expect(queue.getStatus()).toEqual({ status: 'failed', code: 'WRITE_FAILED', confirmedRevision: 2, persistedRevision: null });
@@ -90,7 +90,7 @@ test('retém a primeira revisão que falhou e recupera apenas o snapshot confirm
   queue.enqueue(owner, deleted);
   storage.writes[2].resolve();
   await Promise.resolve();
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[3][0], today)).toEqual(deleted);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[3][0])).toEqual(deleted);
   storage.writes[3].resolve();
   await queue.read(owner);
   expect(queue.getStatus()).toEqual({ status: 'synced', hasSnapshot: true, confirmedRevision: 3, persistedRevision: 3 });

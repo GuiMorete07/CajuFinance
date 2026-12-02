@@ -36,19 +36,19 @@ const state = commands.reduce(apply, initialFinancialState);
 const snapshot = { schemaVersion: 1, lastSequence: state.lastSequence, ...state.collections };
 
 function restore(value: unknown): FinancialState {
-  return deserializeFinancialSnapshot(JSON.stringify(value), today);
+  return deserializeFinancialSnapshot(JSON.stringify(value));
 }
 
 test('faz ida e volta do estado inicial vazio com o envelope v1', () => {
   const raw = serializeFinancialSnapshot(initialFinancialState);
   expect(JSON.parse(raw)).toEqual({ schemaVersion: 1, lastSequence: 0, ...initialFinancialState.collections });
-  expect(deserializeFinancialSnapshot(raw, today)).toEqual(initialFinancialState);
+  expect(deserializeFinancialSnapshot(raw)).toEqual(initialFinancialState);
 });
 
 test('reconstrói as seis coleções e o histórico com metadados e opcionais, sem indicadores', () => {
   const raw = serializeFinancialSnapshot(state);
   expect(JSON.parse(raw)).toEqual(snapshot);
-  const restored = deserializeFinancialSnapshot(raw, today);
+  const restored = deserializeFinancialSnapshot(raw);
   expect(restored).toEqual(state);
   expect(restored.collections.transactions[0].source).toEqual({ kind: 'card', id: 'card:2' });
   expect(restored.collections.goalMovements[0]).toMatchObject({ date: day, goalId: 'goal:5', accountId: 'account:1' });
@@ -82,7 +82,7 @@ test('ignora campos desconhecidos no envelope e nas entidades', () => {
 });
 
 test('distingue JSON inválido e omite conteúdo sensível da mensagem', () => {
-  const decode = () => deserializeFinancialSnapshot('{"nome":"registro-privado",', today);
+  const decode = () => deserializeFinancialSnapshot('{"nome":"registro-privado",');
   expect(decode).toThrow(FinancialSnapshotError);
   expect(decode).toThrow(expect.objectContaining({ code: 'INVALID_JSON', field: 'snapshot' }));
   expect(decode).toThrow('O conteúdo financeiro não é um JSON válido.');
@@ -118,7 +118,7 @@ test.each([
   [{ budgets: [budget, { ...budget, id: 'budget:7' }], lastSequence: 7 }, 'DUPLICATE_BUDGET_PERIOD', 'period'],
   [{ goalMovements: [{ ...movement, kind: 'withdrawal' }] }, 'NEGATIVE_GOAL_RESERVE', 'amount'],
   [{ goalMovements: [{ ...movement, amount: 8001 }] }, 'UNCOVERED_ACCOUNT_RESERVE', 'accountId'],
-  [{ goalMovements: [{ ...movement, date: '2026-11-29' }] }, 'GOAL_MOVEMENT_DATE_OUT_OF_RANGE', 'date'],
+  [{ goalMovements: [{ ...movement, date: '2026-11-01' }] }, 'GOAL_MOVEMENT_DATE_OUT_OF_RANGE', 'date'],
 ])('preserva o erro do domínio para %j', (changes, code, field) => {
   const decode = () => restore({ ...snapshot, ...changes });
   expect(decode).toThrow(DomainError);
@@ -148,7 +148,7 @@ test('aceita lacunas, contador maior e estado vazio com contador positivo', () =
 test('preserva o contador após exclusão do maior ID e retoma a alocação sem reutilização', () => {
   const created = apply(state, { type: 'create', kind: 'account', input: account.input });
   const deleted = apply(created, { type: 'delete', kind: 'account', id: 'account:7' });
-  const restored = deserializeFinancialSnapshot(serializeFinancialSnapshot(deleted), today);
+  const restored = deserializeFinancialSnapshot(serializeFinancialSnapshot(deleted));
   expect(restored.lastSequence).toBe(7);
   const next = apply(restored, account);
   expect(next.collections.accounts.map(({ id }) => id)).toEqual(['account:1', 'account:8']);

@@ -76,16 +76,17 @@ export function creditInvoices(card: CreditCard, collections: CreditCollections,
   });
 }
 
-export function assertCreditState(collections: FinancialCollections, today: LocalDate) {
+export function assertCreditState(collections: FinancialCollections) {
   for (const payment of collections.invoicePayments ?? []) {
     const card = requireReference(collections.cards, payment.cardId, 'cardId', 'O cartão da fatura não existe.');
-    if (card.type !== 'credit' || card.accountId !== payment.accountId || payment.date <= payment.closingDate || payment.date > today) {
+    if (card.type !== 'credit' || card.accountId !== payment.accountId || payment.date <= payment.closingDate) {
       throw new DomainError('INVALID_INVOICE_PAYMENT', 'closingDate', 'O pagamento da fatura é inválido.');
     }
   }
   for (const card of collections.cards) {
     if (card.type !== 'credit') continue;
     const { grouped, paid } = creditActivity(card, collections);
+    for (const closingDate of grouped.keys()) invoiceDueDate(closingDate, card);
     for (const [closingDate, payment] of paid) {
       if (grouped.get(closingDate)?.amount !== BigInt(payment.amount)) {
         throw new DomainError('PAID_INVOICE_IMMUTABLE', 'closingDate', 'As compras de uma fatura paga não podem alterar seu total.');

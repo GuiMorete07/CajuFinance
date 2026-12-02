@@ -9,17 +9,27 @@ import { resolveTransactionAccount } from './references';
 type TransactionReferences = Pick<FinancialCollections, 'accounts' | 'cards'>;
 
 export function validateTransaction(input: unknown, collections: TransactionReferences, today: LocalDate): TransactionData {
-  const currentDate = localDate(today, 'today');
   const transaction = Transaction.create(input).toData();
+  assertTransactionAccountDate(transaction, collections);
+  assertTransactionCurrentDate(transaction, localDate(today, 'today'));
+  return transaction;
+}
+
+export function assertTransactionAccountDate(transaction: TransactionData, collections: TransactionReferences): void {
   const account = resolveTransactionAccount(transaction, collections);
-  if (transaction.date < account.openingDate || transaction.date > currentDate) {
+  if (transaction.date < account.openingDate) {
     throw new DomainError(
       'TRANSACTION_DATE_OUT_OF_RANGE',
       'date',
       'A data da transação deve estar entre a data-base da conta e o dia atual.',
     );
   }
-  return transaction;
+}
+
+export function assertTransactionCurrentDate(transaction: TransactionData, today: LocalDate): void {
+  if (transaction.date > today) {
+    throw new DomainError('TRANSACTION_DATE_OUT_OF_RANGE', 'date', 'A data da transação deve estar entre a data-base da conta e o dia atual.');
+  }
 }
 
 export type TransactionFilters = Readonly<{

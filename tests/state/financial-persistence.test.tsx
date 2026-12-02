@@ -157,7 +157,7 @@ test('uma falha permanece explícita e a remontagem recupera a edição sem rele
   });
   expect(fresh.result.current.persistence.status).toBe('pending');
   expect(fresh.result.current.state).toBe(base);
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0], day)).toEqual(base);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0])).toEqual(base);
   await act(() => { storage.calls[1].resolve(); });
   expect(fresh.result.current.persistence).toMatchObject({ status: 'synced', persistedRevision: 2 });
   expect(fresh.result.current.state.lastSequence).toBe(1);
@@ -176,7 +176,7 @@ test('a remontagem espera a gravação em curso e a exclusão pendente', async (
   await act(() => { storage.calls[0].resolve(); });
   expect(storage.write).toHaveBeenCalledTimes(2);
   expect(storage.read).toHaveBeenCalledTimes(1);
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0], day).collections.accounts).toEqual([]);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[1][0]).collections.accounts).toEqual([]);
   await act(() => { storage.calls[1].resolve(); });
   expect(fresh.result.current.restoration.availability.status).toBe('ready');
   expect(fresh.result.current.state.collections.accounts).toEqual([]);
@@ -295,7 +295,7 @@ test('restaura as seis coleções e seus vínculos a partir do último snapshot 
   });
   expect(old.result.current.persistence).toMatchObject({ status: 'synced', persistedRevision: 12 });
   const writes = storage.write.mock.calls.length;
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[writes - 1][0], day)).toEqual(expected);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[writes - 1][0])).toEqual(expected);
   await old.unmount();
   const fresh = await mount(storage);
   const restored = fresh.result.current.state;
@@ -341,7 +341,7 @@ test('remonta em ready durante falha de serialização e grava a revisão mais r
   await act(() => { expect(fresh.result.current.retry()).toBe(true); });
   expect(fresh.result.current.persistence).toEqual({ status: 'synced', hasSnapshot: true, confirmedRevision: 2, persistedRevision: 2 });
   expect(storage.write).toHaveBeenCalledTimes(1);
-  expect(deserializeFinancialSnapshot(storage.write.mock.calls[0][0], day)).toEqual(latest);
+  expect(deserializeFinancialSnapshot(storage.write.mock.calls[0][0])).toEqual(latest);
   await fresh.unmount();
 
   const fromDisk = await mount(storage);
@@ -351,29 +351,32 @@ test('remonta em ready durante falha de serialização e grava a revisão mais r
   expect(fromDisk.result.current.state.collections.accounts[2].id).toBe('account:3');
 });
 
-test('revalida o estado retido na data civil da remontagem e preserva os dados se não puder publicá-los', async () => {
+test('recupera revisão retida após falha de gravação e retrocesso do relógio', async () => {
   const storage = makeStorage();
   const old = await mount(storage);
-  serializer.mockImplementation(() => { throw new RangeError('Falha controlada'); });
-  expect(await send(old.result.current.execute, account, { type: 'create', kind: 'transaction', input: {
+  expect(await send(old.result.current.execute, account)).toMatchObject([{ status: 'applied' }]);
+  const original = await storage.read();
+  storage.write.mockRejectedValueOnce(new Error('Falha de gravação simulada'));
+  expect(await send(old.result.current.execute, { type: 'create', kind: 'transaction', input: {
     type: 'income', amount: moneyFromCents(50), date: day, categoryId: 'cat:salary',
     source: { kind: 'account', id: 'account:1' },
-  } })).toMatchObject([{ status: 'applied' }, { status: 'applied' }]);
+  } })).toMatchObject([{ status: 'applied' }]);
   const retained = old.result.current.state;
+  expect(await storage.read()).toBe(original);
   await old.unmount();
 
   const earlier = await mount(storage, undefined, () => new Date(2026, 10, 26, 12));
-  expect(earlier.result.current.restoration.availability).toMatchObject({
-    status: 'failed', error: { kind: 'domain', code: 'TRANSACTION_DATE_OUT_OF_RANGE', field: 'date' },
-  });
-  expect(earlier.result.current.state.collections.accounts).toEqual([]);
-  expect(earlier.result.current.persistence).toEqual({ status: 'unavailable', reason: 'restore-failed' });
-  expect(earlier.result.current.retry()).toBe(false);
-  expect(storage.write).not.toHaveBeenCalled();
+  expect(earlier.result.current.restoration.availability).toEqual({ status: 'ready' });
+  expect(earlier.result.current.state).toEqual(retained);
+  expect(earlier.result.current.persistence).toMatchObject({ status: 'failed', confirmedRevision: 2, persistedRevision: 1 });
+  expect(storage.write).toHaveBeenCalledTimes(2);
+  await act(() => { expect(earlier.result.current.retry()).toBe(true); });
+  expect(earlier.result.current.persistence).toMatchObject({ status: 'synced', confirmedRevision: 2, persistedRevision: 2 });
+  expect(storage.write).toHaveBeenCalledTimes(3);
+  expect(await storage.read()).toBe(serializeFinancialSnapshot(retained));
   await earlier.unmount();
 
-  const restored = await mount(storage);
+  const restored = await mount(storage, undefined, () => new Date(2026, 10, 26, 12));
   expect(restored.result.current.state).toEqual(retained);
-  expect(restored.result.current.persistence).toMatchObject({ status: 'failed', confirmedRevision: 2, persistedRevision: null });
-  expect(serializer).toHaveBeenCalledTimes(1);
+  expect(storage.write).toHaveBeenCalledTimes(3);
 });

@@ -83,7 +83,7 @@ test('debita no pagamento único, libera limite e mantém os gastos do orçament
 
   const serialized = serializeFinancialSnapshot(state);
   expect(JSON.parse(serialized).schemaVersion).toBe(2);
-  const restored = deserializeFinancialSnapshot(serialized, today);
+  const restored = deserializeFinancialSnapshot(serialized);
   expect(restored).toEqual(state);
   expect(creditInvoices(storedCard(restored), restored.collections, today).map(({ status }) => status)).toEqual(['open', 'paid']);
 });

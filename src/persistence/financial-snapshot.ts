@@ -1,4 +1,4 @@
-import { validateFinancialState, type FinancialCollections, type LocalDate } from '@/domain';
+import { validateFinancialState, type FinancialCollections } from '@/domain';
 import { readRecord } from '@/domain/rules/input';
 import { createFinancialState, type FinancialState } from '@/state/financial-state';
 
@@ -58,7 +58,7 @@ export function serializeFinancialSnapshot({ collections, lastSequence }: Financ
 }
 
 /** Campos desconhecidos são ignorados no envelope e nas entidades reconstruídas. */
-export function deserializeFinancialSnapshot(content: string, today: LocalDate): FinancialState {
+export function deserializeFinancialSnapshot(content: string): FinancialState {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -80,14 +80,14 @@ export function deserializeFinancialSnapshot(content: string, today: LocalDate):
     throw new FinancialSnapshotError('UNSUPPORTED_VERSION', 'schemaVersion', 'A versão do snapshot financeiro não é suportada.');
   }
 
-  const state = validateRestoredFinancialState(envelope, lastSequence, today);
+  const state = validateRestoredFinancialState(envelope, lastSequence);
   if (schemaVersion === LEGACY_SCHEMA_VERSION && state.collections.cards.some(({ type }) => type === 'credit')) {
     throw new FinancialSnapshotError('INVALID_VERSION', 'schemaVersion', 'Cartões de crédito exigem o snapshot versão 2.');
   }
   return state;
 }
 
-export function validateRestoredFinancialState(input: unknown, sequence: unknown, today: LocalDate): FinancialState {
-  const collections = validateFinancialState(input, today);
+export function validateRestoredFinancialState(input: unknown, sequence: unknown): FinancialState {
+  const collections = validateFinancialState(input);
   return createFinancialState(collections, readSequence(sequence, collections));
 }

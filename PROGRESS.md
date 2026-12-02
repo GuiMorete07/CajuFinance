@@ -791,3 +791,9 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - O provedor financeiro verifica comandos enfileirados, publicações em andamento e a última revisão persistida antes de iniciar o logout. Durante o encerramento, recusa novos comandos e solicitações de saída concorrentes. Se o logout falhar, libera novamente as operações financeiras.
 - A fila e o armazenamento por identificador de perfil foram preservados. O cancelamento se aplica à espera pelo salvamento. Depois de iniciada, a remoção nativa da sessão precisa retornar para que o aplicativo possa confirmar a saída ou apresentar a falha.
 - Passaram 444 testes em 31 suítes, TypeScript, Expo Doctor (20/20) e `git diff --check`. Os testes cobrem saída normal, gravação pendente, falhas repetidas, cancelamento, nova tentativa, concorrência, isolamento e preservação dos dados após novo login. A validação usou armazenamento simulado.
+
+## 70. Etapa 04 — Restauração com retrocesso do relógio — 01/12/2026
+
+- O snapshot persistido e a revisão retida após falha de escrita passam pela mesma validação histórica, independente do relógio do aparelho. A restauração conserva datas, dados e sequência, sem migrar nem regravar o snapshot.
+- Datas civis, data-base, referências, valores, reservas, ciclos e valores de fatura continuam sendo verificados. As propostas mantêm os limites de data aplicáveis a transações novas ou alteradas, novos movimentos de meta e pagamentos. O isolamento por perfil foi preservado.
+- Passaram 449 testes em 31 suítes, TypeScript sem emissão, Expo Doctor (20/20) e `git diff --check`. Os testes usaram relógio e armazenamento simulados para verificar preservação dos registros, rejeição de dados inconsistentes, isolamento entre perfis e recuperação de uma revisão após falha de gravação.

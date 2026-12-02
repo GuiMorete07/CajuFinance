@@ -3,8 +3,8 @@ import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { StrictMode, Suspense, use, useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
 import { Text } from 'react-native';
 
-import { localDate, moneyFromCents } from '@/domain';
-import { FINANCIAL_STORAGE_KEY, type FinancialStorage } from '@/persistence/financial-storage';
+import { creditInvoices, localDate, moneyFromCents } from '@/domain';
+import { FINANCIAL_STORAGE_KEY, getUserFinancialStorage, type FinancialStorage } from '@/persistence/financial-storage';
 import {
   FinancialProvider, useFinancialCommands, useFinancialRestoration, useFinancialState,
   type FinancialCommandResult,
@@ -30,6 +30,21 @@ const snapshot = {
   }],
 };
 const raw = JSON.stringify(snapshot);
+const creditSnapshot = {
+  ...snapshot,
+  schemaVersion: 2,
+  cards: [{ id: 'card:2', name: 'Crédito', type: 'credit', accountId: 'account:1',
+    creditLimit: 500, closingDay: 28, dueDay: 5, ...meta }],
+  transactions: [
+    { id: 'transaction:5', type: 'expense', amount: 80, date: '2026-11-28', categoryId: 'cat:food',
+      source: { kind: 'card', id: 'card:2' }, ...meta },
+    { id: 'transaction:7', type: 'expense', amount: 20, date: '2026-11-29', categoryId: 'cat:food',
+      source: { kind: 'card', id: 'card:2' }, ...meta },
+  ],
+  goalMovements: [{ ...snapshot.goalMovements[0], date: '2026-11-28' }],
+  invoicePayments: [{ id: 'invoice-payment:6', cardId: 'card:2', accountId: 'account:1',
+    closingDate: '2026-11-28', date: '2026-11-29', amount: 80, createdAt: '2026-11-29T12:00:00.000Z' }],
+};
 const command = {
   type: 'create', kind: 'account',
   input: { name: 'Nova', openingBalance: moneyFromCents(0), openingDate: localDate('2026-11-28') },
@@ -121,6 +136,13 @@ test.each([
   ['{"schemaVersion":3}', { kind: 'snapshot', code: 'UNSUPPORTED_VERSION', field: 'schemaVersion' }],
   [JSON.stringify({ ...snapshot, lastSequence: 0 }), { kind: 'snapshot', code: 'INVALID_SEQUENCE', field: 'lastSequence' }],
   [JSON.stringify({ ...snapshot, accounts: [] }), { kind: 'domain', code: 'MISSING_REFERENCE', field: 'accountId' }],
+  [JSON.stringify({ ...creditSnapshot, invoicePayments: [{ ...creditSnapshot.invoicePayments[0], amount: 81 }] }),
+    { kind: 'domain', code: 'PAID_INVOICE_IMMUTABLE', field: 'closingDate' }],
+  [JSON.stringify({ ...creditSnapshot, invoicePayments: [{ ...creditSnapshot.invoicePayments[0], date: '2026-11-28' }] }),
+    { kind: 'domain', code: 'INVALID_INVOICE_PAYMENT', field: 'closingDate' }],
+  [JSON.stringify({ ...creditSnapshot,
+    transactions: [{ ...creditSnapshot.transactions[0], date: '9999-12-28' }], invoicePayments: [] }),
+    { kind: 'domain', code: 'INVALID_DATA', field: 'date' }],
 ] as const)('mantém a base indisponível e o armazenamento intacto com erro %j', async (content, error) => {
   const write = jest.fn(async () => {});
   const { result } = await mount({ read: async () => content, write });
@@ -150,28 +172,94 @@ test('distingue erro de leitura e permite uma única nova tentativa, mesmo com c
   expect(write).not.toHaveBeenCalled();
 });
 
-test('usa o dia civil na conclusão da leitura, mesmo quando a data UTC é diferente', async () => {
-  const reading = deferred<string | null>();
-  const instant = new Date('2026-11-27T12:00:00.000Z');
-  jest.spyOn(instant, 'getDate').mockReturnValue(26);
-  const clock = jest.fn(() => instant);
+test.each([
+  ['na data normal', () => new Date(2026, 11, 30, 12)],
+  ['com o relógio retrocedido', () => new Date(2026, 10, 27, 15)],
+])('restaura transações, movimentos e faturas sem regravar %s', async (_, instant) => {
+  const clock = jest.fn(instant);
   const write = jest.fn(async () => {});
-  const { result } = await mount({ read: () => reading.promise, write }, clock);
+  const { result } = await mount({ read: async () => JSON.stringify(creditSnapshot), write }, clock);
   expect(clock).not.toHaveBeenCalled();
-  await act(() => { reading.resolve(raw); });
-  expect(clock).toHaveBeenCalledTimes(1);
-  expect(result.current.availability).toEqual({
-    status: 'failed', error: { kind: 'domain', code: 'GOAL_MOVEMENT_DATE_OUT_OF_RANGE', field: 'date' },
+  expect(result.current.availability).toEqual({ status: 'ready' });
+  const { collections, lastSequence } = result.current.state;
+  expect(lastSequence).toBe(creditSnapshot.lastSequence);
+  expect(collections).toMatchObject({
+    transactions: creditSnapshot.transactions, goalMovements: creditSnapshot.goalMovements,
+    invoicePayments: creditSnapshot.invoicePayments,
   });
+  const [card] = collections.cards;
+  if (card.type !== 'credit') throw new Error('Cartão de crédito não restaurado.');
+  expect(creditInvoices(card, collections, localDate('2026-11-27'))).toMatchObject([
+    { closingDate: '2026-12-28', status: 'open', amount: 20 },
+    { closingDate: '2026-11-28', status: 'paid', amount: 80 },
+  ]);
   expect(write).not.toHaveBeenCalled();
 });
 
-test('classifica falha inesperada do relógio sem publicar registros', async () => {
+test('restaura sem consultar o relógio inválido e rejeita somente o novo comando', async () => {
   const write = jest.fn(async () => {});
   const { result } = await mount({ read: async () => raw, write }, () => new Date(NaN));
-  expect(result.current.availability).toEqual({ status: 'failed', error: { kind: 'unexpected', code: 'RESTORE_FAILED' } });
-  expect(result.current.state).toBe(initialFinancialState);
+  expect(result.current.availability).toEqual({ status: 'ready' });
+  expect(result.current.state.lastSequence).toBe(10);
+  expect(await create(result.current.execute)).toMatchObject({ status: 'failed', reason: 'unexpected' });
+  expect(result.current.state.lastSequence).toBe(10);
   expect(write).not.toHaveBeenCalled();
+});
+
+test('mantém os limites de datas para comandos com histórico restaurado após retrocesso', async () => {
+  const write = jest.fn(async () => {});
+  const { result } = await mount({ read: async () => JSON.stringify(creditSnapshot), write },
+    () => new Date(2026, 10, 27, 23));
+  const before = result.current.state;
+  const purchase = {
+    type: 'expense', amount: moneyFromCents(80), date: localDate('2026-11-28'), categoryId: 'cat:food',
+    source: { kind: 'card', id: 'card:2' },
+  } as const;
+  await expect(result.current.execute({
+    type: 'create', kind: 'transaction', input: { ...purchase, date: localDate('2026-11-29') },
+  }))
+    .resolves.toMatchObject({ status: 'rejected', error: { code: 'TRANSACTION_DATE_OUT_OF_RANGE' } });
+  await expect(result.current.execute({
+    type: 'update', kind: 'transaction', id: 'transaction:5', input: { ...purchase, description: 'Alterada' },
+  })).resolves.toMatchObject({ status: 'rejected', error: { code: 'TRANSACTION_DATE_OUT_OF_RANGE' } });
+  await expect(result.current.execute({ type: 'pay-invoice', cardId: 'card:2', closingDate: localDate('2026-11-28') }))
+    .resolves.toMatchObject({ status: 'rejected', error: { code: 'INVOICE_ALREADY_PAID' } });
+  await expect(result.current.execute({ type: 'pay-invoice', cardId: 'card:2', closingDate: localDate('2026-12-28') }))
+    .resolves.toMatchObject({ status: 'rejected', error: { code: 'INVOICE_NOT_CLOSED' } });
+  expect(result.current.state).toBe(before);
+  expect(write).not.toHaveBeenCalled();
+
+  expect(await create(result.current.execute)).toMatchObject({ status: 'applied', state: { lastSequence: 11 } });
+  expect(result.current.state.collections.transactions).toEqual(before.collections.transactions);
+  expect(result.current.state.collections.goalMovements).toEqual(before.collections.goalMovements);
+  expect(result.current.state.collections.invoicePayments).toEqual(before.collections.invoicePayments);
+
+  let movement!: Promise<FinancialCommandResult>;
+  await act(() => {
+    movement = result.current.execute({ type: 'record-movement',
+      input: { goalId: 'goal:3', accountId: 'account:1', kind: 'contribution', amount: moneyFromCents(10) } });
+  });
+  await expect(movement).resolves.toMatchObject({ status: 'applied' });
+  expect(result.current.state.collections.goalMovements.at(-1)).toMatchObject({ date: '2026-11-27', amount: 10 });
+});
+
+test('restaura apenas os registros da chave do perfil ativo com o relógio retrocedido', async () => {
+  const first = getUserFinancialStorage('etapa04-perfil-a');
+  const second = getUserFinancialStorage('etapa04-perfil-b');
+  const secondRaw = JSON.stringify({ ...snapshot, accounts: [{ ...snapshot.accounts[0], name: 'Outro perfil' }] });
+  const firstRaw = JSON.stringify(creditSnapshot);
+  await first.write(firstRaw);
+  await second.write(secondRaw);
+  const earlier = () => new Date(2026, 10, 26, 12);
+  const active = await mount(first, earlier);
+  expect(active.result.current.state.collections.invoicePayments).toHaveLength(1);
+  expect(active.result.current.state.collections.accounts[0].name).toBe('Mantida');
+  await active.unmount();
+  const next = await mount(second, earlier);
+  expect(next.result.current.state.collections.invoicePayments).toBeUndefined();
+  expect(next.result.current.state.collections.accounts[0].name).toBe('Outro perfil');
+  expect(await first.read()).toBe(firstRaw);
+  expect(await second.read()).toBe(secondRaw);
 });
 
 test('Strict Mode lê uma vez e uma leitura tardia da instância desmontada não altera a nova instância', async () => {
