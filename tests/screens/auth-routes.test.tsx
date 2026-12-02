@@ -2,6 +2,7 @@ import { fireEvent, renderRouter, screen, testRouter, waitFor } from 'expo-route
 import { Text } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 
 import RootLayout from '@/app/_layout';
 import { LoginScreen, SignupScreen } from '@/screens/auth-screens';
@@ -12,7 +13,9 @@ import { useFinancialState } from '@/state/financial-provider';
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@/components/animated-icon', () => ({ AnimatedSplashOverlay: () => null }));
-jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn() }));
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(async () => { throw new Error('Splash nativo indisponível'); }),
+}));
 jest.mock('@/auth/native-auth', () => {
   const { createLocalAuth } = jest.requireActual<typeof import('@/auth/local-auth')>('@/auth/local-auth');
   const vault = new Map<string, string>();
@@ -43,6 +46,7 @@ const routes = {
 };
 
 test('bloqueia link direto, mantém a sessão e troca de conta sem exibir a base anterior', async () => {
+  expect(SplashScreen.preventAutoHideAsync).toHaveBeenCalled();
   await AsyncStorage.clear();
   await localAuth.logout();
   await localAuth.register('Ana Lima', 'ana@example.com', 'Senha de teste!', 'Senha de teste!');

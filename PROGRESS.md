@@ -777,3 +777,10 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - A confirmação informa que o histórico será removido. Com reserva ativa, a tela orienta o resgate integral em cada conta vinculada.
 - Passaram 438 testes em 30 suítes com `npm.cmd test -- --no-cache`, TypeScript com `tsc --noEmit` e `git diff --check`. Os testes cobrem múltiplas contas, preservação de outros registros, rejeição de referências órfãs e reabertura com armazenamento simulado.
 - Em 01/12/2026, o responsável confirmou a conclusão da validação manual da E04-D08 no Expo Go, com 12 de 12 itens aprovados.
+
+## 68. Estabilização da tela de abertura — 01/12/2026
+
+- O layout raiz trata a rejeição de `preventAutoHideAsync()` e mantém a abertura da sessão. A sobreposição tenta a API síncrona de ocultação se `hideAsync()` rejeitar ou ficar 1,5 segundo sem resposta. A animação de 600 ms e o visual foram preservados. Um limite de 1,2 segundo remove a sobreposição React se o callback da animação faltar.
+- Os erros de sessão e restauração financeira continuam no fluxo existente. Se a API nativa também falhar na alternativa, o aplicativo registra um aviso e remove a sobreposição React. A remoção da camada nativa depende do Expo.
+- Passaram 441 testes em 31 suítes, TypeScript, Expo Doctor (20/20) e `git diff --check`. O Expo gerou os bundles Hermes para Android e iOS. Os testes simularam sucesso, rejeições nativas e ausência de resposta ou de callback. A validação foi automatizada, sem execução em aparelho.
+- Pendências para a próxima semana. Tratar gravações pendentes durante logout e troca de perfil. Tratar a restauração financeira quando o relógio do aparelho retrocede.

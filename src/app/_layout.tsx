@@ -10,7 +10,9 @@ import { PrimaryButton } from '@/components/ui';
 import { AuthPage } from '@/screens/auth-ui';
 import { colors } from '@/theme';
 
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {
+  // O controle do splash nativo é opcional para abrir a sessão.
+});
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
