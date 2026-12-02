@@ -19,7 +19,9 @@ export function parseCivilDate(value: string, field: string) {
 export function maskDateInput(value: string, previous: string, withDay: boolean) {
   // Let a backspace at the end remove the separator before reformatting.
   if (previous === `${value}/`) return value;
-  const digits = value.replace(/\D/g, '').slice(0, withDay ? 8 : 6);
+  const digits = value.replace(/\D/g, '');
+  // Preserve an overlong draft so submitting it cannot save a different date.
+  if (digits.length > (withDay ? 8 : 6)) return value;
   return withDay
     ? digits.replace(/^(\d{2})(\d{2})?/, (_, day, month) => month ? `${day}/${month}/` : `${day}/`)
     : digits.replace(/^(\d{2})/, '$1/');

@@ -122,6 +122,34 @@ test('associa rejeições ao campo, mantém o rascunho e permite corrigir', asyn
   expect(mockRouter.replace).toHaveBeenCalledWith('/contas');
 });
 
+test('valida dias de cartão colados com mais de dois dígitos sem truncá-los', async () => {
+  const app = await mount(<AccountFormScreen />);
+  await fillAccount('100');
+  await press('Salvar');
+  await app.show(<CardFormScreen />);
+  await change('Nome', 'Cartão fictício');
+  await press('Crédito');
+  await change('Limite total', '80');
+  await press('Conta fictícia');
+
+  for (const [label, invalid, valid] of [
+    ['Dia de fechamento', '201', '20'],
+    ['Dia de vencimento', '051', '05'],
+  ]) {
+    expect(screen.getByLabelText(label).props.maxLength).toBeUndefined();
+    await change(label, invalid);
+    await press('Salvar');
+    expect(screen.getByLabelText(label).props.accessibilityHint).toBe('Informe um dia de 1 a 31.');
+    expect(screen.getByDisplayValue(invalid)).toBeOnTheScreen();
+    expect(app.storage.write).toHaveBeenCalledTimes(1);
+    await change(label, valid);
+  }
+
+  await press('Salvar');
+  expect(app.storage.write).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(app.storage.write.mock.calls[1][0]).cards).toMatchObject([{ closingDay: 20, dueDay: 5 }]);
+});
+
 test('edita os dois registros, exige confirmação e respeita o bloqueio por vínculo', async () => {
   const app = await mount(<CardsScreen />);
   expect(await screen.findByText('Nenhuma conta disponível')).toBeOnTheScreen();

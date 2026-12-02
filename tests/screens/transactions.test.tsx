@@ -141,6 +141,11 @@ test('valida o formulário e cruza período inclusivo, tipo, categoria, conta ef
   await press('Salvar');
   expect(await screen.findByText('O valor deve ser maior que zero.')).toBeOnTheScreen();
   await change('Valor', '10');
+  await change('Data', '281120261');
+  await press('Salvar');
+  expect(screen.getByLabelText('Data').props.accessibilityHint).toBe('Informe a data no formato DD/MM/AAAA.');
+  expect(screen.getByDisplayValue('281120261')).toBeOnTheScreen();
+  expect(app.storage.write).not.toHaveBeenCalled();
   await change('Data', '31/10/2026');
   await press('Salvar');
   expect(await screen.findByText('A data da transação deve estar entre a data-base da conta e o dia atual.')).toBeOnTheScreen();

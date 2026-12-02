@@ -120,7 +120,11 @@ test('atualiza o consumo em tela por categoria e mês e permite editar e excluir
 
 test('recusa mês inválido, limite zero e orçamento duplicado, preservando os campos', async () => {
   const app = await mount(<BudgetFormScreen />);
-  await fill('13/2026', '0');
+  await fill('1120261', '0');
+  await press('Salvar');
+  expect(screen.getByLabelText('Mês de referência').props.accessibilityHint).toBe('Informe o mês no formato MM/AAAA.');
+  expect(screen.getByDisplayValue('1120261')).toBeOnTheScreen();
+  await change('Mês de referência', '13/2026');
   await press('Salvar');
   expect(screen.getByLabelText('Mês de referência').props.accessibilityHint).toContain('mês');
   await change('Mês de referência', '11/2026');

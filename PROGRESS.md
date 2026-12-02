@@ -797,3 +797,9 @@ Em 28/11/2026, o responsável confirmou a aprovação da validação manual da E
 - O snapshot persistido e a revisão retida após falha de escrita passam pela mesma validação histórica, independente do relógio do aparelho. A restauração conserva datas, dados e sequência, sem migrar nem regravar o snapshot.
 - Datas civis, data-base, referências, valores, reservas, ciclos e valores de fatura continuam sendo verificados. As propostas mantêm os limites de data aplicáveis a transações novas ou alteradas, novos movimentos de meta e pagamentos. O isolamento por perfil foi preservado.
 - Passaram 449 testes em 31 suítes, TypeScript sem emissão, Expo Doctor (20/20) e `git diff --check`. Os testes usaram relógio e armazenamento simulados para verificar preservação dos registros, rejeição de dados inconsistentes, isolamento entre perfis e recuperação de uma revisão após falha de gravação.
+
+## 71. Etapa 05 — Revisão dos formulários — 01/12/2026
+
+- Datas e competências com dígitos excedentes são preservadas no campo e rejeitadas no envio. O seletor de ano mantém a confirmação indisponível com entrada inválida. Os dias de fechamento e vencimento do cartão chegam completos à validação existente de 1 a 31.
+- Quatro cenários de regressão falharam na versão anterior e passaram após a correção. A suíte completa aprovou 450 testes em 31 suítes. TypeScript sem emissão, Expo Doctor (20/20) e `git diff --check` também passaram.
+- A revisão incluiu contas, cartões, transações, faturas, metas, movimentos, orçamentos e autenticação. A revisão do truncamento nativo no campo de senha ficou pendente por exigir avaliação de compatibilidade com credenciais já cadastradas.

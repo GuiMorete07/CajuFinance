@@ -95,6 +95,9 @@ test('formata a competência, cancela sem alteração e confirma mês e ano vál
   expect(screen.getByDisplayValue('02/2024')).toBeOnTheScreen();
   await open();
   await fireEvent.press(screen.getByLabelText('Dezembro'));
+  await fireEvent.changeText(screen.getByLabelText('Ano'), '20301');
+  expect(screen.getByLabelText('Confirmar')).toBeDisabled();
+  expect(screen.getByDisplayValue('20301')).toBeOnTheScreen();
   await fireEvent.changeText(screen.getByLabelText('Ano'), '2030');
   await fireEvent.press(screen.getByLabelText('Confirmar'));
   expect(screen.getByDisplayValue('12/2030')).toBeOnTheScreen();

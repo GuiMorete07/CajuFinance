@@ -32,8 +32,8 @@ export function FormMonthField(field: DateDraftProps) {
     <DateDraftField {...field} withDay={false} open={show} />
     {open && <DateSelectionModal title={field.label} close={close}>
       <FormTextField label="Ano" placeholder="AAAA" inputMode="numeric" value={year}
-        onChangeText={(value) => setYear(value.replace(/\D/g, '').slice(0, 4))}
-        error={year.length === 4 && !validYear ? 'Informe um ano válido.' : undefined} />
+        onChangeText={setYear}
+        error={year.length >= 4 && !validYear ? 'Informe um ano válido.' : undefined} />
       <View accessibilityRole="radiogroup" accessibilityLabel="Mês" style={styles.months}>
         {months.map(([number, name]) => (
           <Pressable key={number} accessibilityRole="radio" accessibilityLabel={name}

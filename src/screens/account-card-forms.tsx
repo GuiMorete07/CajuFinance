@@ -160,9 +160,9 @@ function CardForm({ card, accounts }: { card?: Card; accounts: readonly Account[
         <FormTextField label="Limite total" value={limit} onChangeText={setLimit}
           inputMode="decimal" placeholder="Ex.: 1000,00" disabled={form.busy} error={limitError} />
         <FormTextField label="Dia de fechamento" value={closing} onChangeText={setClosing}
-          inputMode="numeric" maxLength={2} disabled={form.busy} error={closingError} />
+          inputMode="numeric" disabled={form.busy} error={closingError} />
         <FormTextField label="Dia de vencimento" value={due} onChangeText={setDue}
-          inputMode="numeric" maxLength={2} disabled={form.busy} error={dueError} />
+          inputMode="numeric" disabled={form.busy} error={dueError} />
       </>}
       <FormOptions label="Conta vinculada" value={accountId}
         options={accounts.map(({ id, name, openingDate }) => ({
